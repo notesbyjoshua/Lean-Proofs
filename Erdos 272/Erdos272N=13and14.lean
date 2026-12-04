@@ -1,11 +1,13 @@
 import Mathlib
+import Optional.CoreRules
+import Optional.SignedIncidence
+import Optional.LowerBounds
 
 /-!
 # Erdos Problem 272: n = 13 and n = 14
 
 Combined formalization draft, intended for Lean 4.19 + Mathlib.
-The original lower13 declarations were reported to compile by the user.
-New declarations have not been run in Lean in this environment.
+The lower-bound witnesses and supporting lemmas are in the Optional library.
 The exact-value theorem is conditional on the named remaining obligations.
 No search log is treated as a theorem, and no additional axioms are declared.
 Bit i encodes integer i+1; zero is excluded (harmless for maxima > 1).
@@ -13,79 +15,10 @@ Bit i encodes integer i+1; zero is excluded (harmless for maxima > 1).
 
 namespace Erdos272
 
-/-- Mask of k consecutive terms with zero-based start a and positive step d. -/
-def apMask (a d k : Nat) : Nat :=
-  ((List.range k).map fun i => 2 ^ (a + i * d)).sum
-
-/-- All k-term AP masks in [n], without duplicates. -/
-def apMasks (n k : Nat) : List Nat :=
-  ((List.range n).flatMap fun a =>
-    (List.range n).filterMap fun j =>
-      let d := j + 1
-      if 0 < k ∧ a + (k - 1) * d < n then
-        some (apMask a d k)
-      else none).eraseDups
-
-def allAPs (n : Nat) : List Nat :=
-  (List.range n).flatMap fun j => apMasks n (j + 1)
-
-def isAP (n s : Nat) : Bool := (allAPs n).contains s
-
-def contained (t s : Nat) : Bool := (t &&& s) == t
-
-def setSize (n s : Nat) : Nat :=
-  ((List.range n).filter fun i => contained (2 ^ i) s).length
-
-/-- Exact finite set-family formulation; intersections must be nonempty APs. -/
-def Valid (n : Nat) (F : Finset Nat) : Prop :=
-  (∀ a ∈ F, 0 < a ∧ a < 2 ^ n) ∧
-  (∀ a ∈ F, ∀ b ∈ F, a ≠ b → isAP n (a &&& b) = true)
-
-/-- An executable check for a finite list of masks, including distinctness. -/
-def validList (n : Nat) (F : List Nat) : Bool :=
-  decide (F.Nodup) &&
-  F.all (fun a => decide (0 < a ∧ a < 2 ^ n)) &&
-  F.all (fun a => F.all (fun b => (a == b) || isAP n (a &&& b)))
-
-/-- Explicit Szabo lower-bound witness. -/
-def witnessMasks : List Nat :=
-  [64, 65, 66, 68, 72, 80, 96, 192, 320, 576, 1088, 2112,
-   4160, 67, 69, 73, 81, 97, 193, 321, 1089, 2113, 4161, 70,
-   74, 82, 98, 194, 322, 578, 1090, 2114, 4162, 76, 84, 100,
-   196, 580, 1092, 2116, 4164, 88, 104, 200, 328, 584, 1096, 2120,
-   112, 336, 592, 2128, 4176, 224, 608, 1120, 2144, 4192, 448, 704,
-   1216, 2240, 4288, 832, 1344, 2368, 4416, 1600, 2624, 4672, 3136, 5184,
-   6208, 496, 480, 240, 1364, 1360, 340, 4681, 4680, 585]
-
-def witness13 : Finset Nat := witnessMasks.toFinset
-
--- Intended finite witness checks; require a Lean build before citing.
-theorem witnessMasks_check : validList 13 witnessMasks = true := by
-  native_decide
-
-theorem lower13 : ∃ F : Finset Nat, Valid 13 F ∧ F.card = 82 := by
-  refine ⟨witness13, ?_, ?_⟩
-  · unfold Valid
-    native_decide
-  · native_decide
-
 /-- Number of j-term AP subsets of s. -/
 def apCount (n j s : Nat) : Nat :=
   ((apMasks n j).filter fun t => contained t s).length
 
-
-def witnessMasks14 : List Nat :=
-  [64, 65, 66, 68, 72, 80, 96, 192, 320, 576, 1088, 2112, 4160, 8256, 67, 69, 73, 81, 97, 193, 321, 1089, 2113, 4161, 8257, 70, 74, 82, 98, 194, 322, 578, 1090, 2114, 4162, 8258, 76, 84, 100, 196, 580, 1092, 2116, 4164, 8260, 88, 104, 200, 328, 584, 1096, 2120, 8264, 112, 336, 592, 2128, 4176, 8272, 224, 608, 1120, 2144, 4192, 8288, 448, 704, 1216, 2240, 4288, 8384, 832, 1344, 2368, 4416, 8512, 1600, 2624, 4672, 8768, 3136, 5184, 9280, 6208, 10304, 12352, 496, 480, 240, 1364, 1360, 340, 4681, 4680, 585]
-
-def witness14 : Finset Nat := witnessMasks14.toFinset
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem lower14 : ∃ F : Finset Nat, Valid 14 F ∧ F.card = 95 := by
-  refine ⟨witness14, ?_, ?_⟩
-  · unfold Valid
-    native_decide
-  · native_decide
 
 /-- Full signed kernel for n=13,14: mu(j-1) on j-term APs. -/
 def gFull (n s : Nat) : Int :=
@@ -142,18 +75,6 @@ theorem fullExpansion14_check :
       (List.range 15).all (fun d => fullExpansionCheck 14 a d h))) = true := by
   native_decide
 
-def Starred (n : Nat) (F : Finset Nat) : Prop :=
-  ∃ i : Fin n, ∀ a ∈ F, contained (2 ^ i.val) a = true
-
-def MaximalValid (n : Nat) (F : Finset Nat) : Prop :=
-  ∀ G : Finset Nat, Valid n G → F ⊆ G → G = F
-
-def MinTwo (n : Nat) (F : Finset Nat) : Prop :=
-  ∀ a ∈ F, 2 ≤ setSize n a
-
-theorem validSubset {n : Nat} {F G : Finset Nat} (hv : Valid n F) (h : G ⊆ F) : Valid n G :=
-  ⟨fun a ha => hv.1 a (h ha), fun a ha b hb hn => hv.2 a (h ha) b (h hb) hn⟩
-
 /-- Every valid family extends to a maximal one in the finite universe. -/
 theorem maximalExtension (n : Nat) (F : Finset Nat) (hv : Valid n F) :
     ∃ G : Finset Nat, F ⊆ G ∧ Valid n G ∧ MaximalValid n G := by
@@ -174,93 +95,6 @@ theorem maximalExtension (n : Nat) (F : Finset Nat) (hv : Valid n F) :
   have hbH := bound H hH
   have hc : H.card ≤ G.card := by omega
   exact (Finset.eq_of_subset_of_card_le hGH hc).symm
-
-/- Finite facts for ruling out singleton members of a nonstarred family. -/
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem smallIsSingleton13 : ∀ a ∈ Finset.range (2^13),
-    0 < a → setSize 13 a < 2 → ∃ i : Fin 13, a = 2^i.val := by
-  native_decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem singletonForces13 : ∀ i : Fin 13, ∀ a ∈ Finset.range (2^13),
-    (a = 2^i.val ∨ isAP 13 (a &&& 2^i.val) = true) →
-    contained (2^i.val) a = true := by
-  native_decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem smallIsSingleton14 : ∀ a ∈ Finset.range (2^14),
-    0 < a → setSize 14 a < 2 → ∃ i : Fin 14, a = 2^i.val := by
-  native_decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem singletonForces14 : ∀ i : Fin 14, ∀ a ∈ Finset.range (2^14),
-    (a = 2^i.val ∨ isAP 14 (a &&& 2^i.val) = true) →
-    contained (2^i.val) a = true := by
-  native_decide
-
-theorem minTwo_of_nonstar {n : Nat} (F : Finset Nat) (hv : Valid n F)
-    (hs : ¬ Starred n F)
-    (hsmall : ∀ a ∈ Finset.range (2^n), 0 < a → setSize n a < 2 →
-      ∃ i : Fin n, a = 2^i.val)
-    (hforce : ∀ i : Fin n, ∀ a ∈ Finset.range (2^n),
-      (a = 2^i.val ∨ isAP n (a &&& 2^i.val) = true) →
-      contained (2^i.val) a = true) : MinTwo n F := by
-  intro a ha
-  by_contra h
-  have hlt : setSize n a < 2 := by omega
-  obtain ⟨i, hi⟩ := hsmall a (Finset.mem_range.mpr (hv.1 a ha).2) (hv.1 a ha).1 hlt
-  apply hs
-  refine ⟨i, ?_⟩
-  intro b hb
-  apply hforce i b (Finset.mem_range.mpr (hv.1 b hb).2)
-  by_cases he : b = a
-  · exact Or.inl (he.trans hi)
-  · right
-    rw [← hi]
-    exact hv.2 b hb a ha he
-
-/-- Candidate pool for a nonstarred family containing the forced sets. -/
-def candidatePool (n : Nat) (E : List Nat) : Finset Nat :=
-  (Finset.range (2^n)).filter fun a =>
-    0 < a ∧ 2 ≤ setSize n a ∧
-    ∀ b ∈ E.toFinset, a = b ∨ isAP n (a &&& b) = true
-
-theorem family_subset_candidatePool {n : Nat} (F : Finset Nat) (hv : Valid n F)
-    (hm : MinTwo n F) (E : List Nat) (hE : E.toFinset ⊆ F) : F ⊆ candidatePool n E := by
-  intro a ha
-  apply Finset.mem_filter.mpr
-  refine ⟨Finset.mem_range.mpr (hv.1 a ha).2, (hv.1 a ha).1, hm a ha, ?_⟩
-  intro b hb
-  by_cases h : a = b
-  · exact Or.inl h
-  · exact Or.inr (hv.2 a ha b (hE hb) h)
-
-theorem independentCover_bound {n : Nat} (F : Finset Nat) (hv : Valid n F)
-    (C : List (List Nat))
-    (hcover : ∀ a ∈ F, ∃ i : Fin C.length, a ∈ (C.get i).toFinset)
-    (hind : ∀ i : Fin C.length, ∀ a ∈ (C.get i).toFinset,
-      ∀ b ∈ (C.get i).toFinset, a ≠ b → isAP n (a &&& b) = false) :
-    F.card ≤ C.length := by
-  classical
-  let f : {a // a ∈ F} → Fin C.length := fun a =>
-    Classical.choose (hcover a.val a.property)
-  have hm (a : {a // a ∈ F}) : a.val ∈ (C.get (f a)).toFinset :=
-    Classical.choose_spec (hcover a.val a.property)
-  have hi : Function.Injective f := by
-    intro a b hab
-    apply Subtype.ext
-    by_contra hne
-    have hb := hm b
-    rw [← hab] at hb
-    have hf := hind (f a) a.val (hm a) b.val hb hne
-    have ht := hv.2 a.val a.property b.val b.property hne
-    rw [ht] at hf
-    contradiction
-  simpa using Fintype.card_le_of_injective f hi
 
 def exc13_0 : List Nat := [124, 341, 20, 80, 17, 272]
 
@@ -1222,20 +1056,6 @@ theorem exactMaskCoverage14_check :
     (directExact14 ++ membershipExact14).toFinset := by
   native_decide
 
-/-- Explicit forced nine-term configuration, zero-based start. -/
-def nineAnchors (a : Nat) : List Nat :=
-  [apMask a 1 9, apMask a 2 5, apMask a 1 8, apMask (a+1) 1 8,
-   apMask (a+1) 1 7, apMask a 2 4, apMask (a+2) 2 4, apMask (a+2) 2 3]
-
-def ForcedNine (n : Nat) (F : Finset Nat) : Prop :=
-  ∃ a : Nat, a + 8 < n ∧ (nineAnchors a).toFinset ⊆ F
-
-noncomputable def covered7 (n : Nat) (F : Finset Nat) : Finset Nat := by
-  classical
-  exact (apMasks n 7).toFinset.filter (fun p => ∃ a ∈ F, contained p a = true)
-
-def Four (n : Nat) (F : Finset Nat) : Prop := 4 ≤ (covered7 n F).card
-
 /-- The remaining upper-bound obligations are mathematical propositions,
 not custom axioms. The four field is the full unrestricted core theorem:
 for n=14 its archived proof uses 101 full masks, 8 exact masks and 48
@@ -1282,31 +1102,6 @@ theorem exact13and14_of_obligations
   ⟨exact13_of_obligations h13, exact14_of_obligations h14⟩
 
 open scoped BigOperators
-
-/-- Algebraic core of the signed-incidence method. A dependence in the
-positive features, once expanded into the sum identity, is supported only
-on zero diagonal rows and also annihilates all negative features. -/
-theorem signedDiagonal_support {I J : Type*} [Fintype I] [Fintype J]
-    (d v : I → ℝ) (q : J → ℝ) (hd : ∀ i, 0 ≤ d i)
-    (he : (∑ i, d i * (v i)^2) = -(∑ j, (q j)^2)) :
-    (∀ i, 0 < d i → v i = 0) ∧ (∀ j, q j = 0) := by
-  classical
-  have hD : 0 ≤ ∑ i, d i * (v i)^2 :=
-    Finset.sum_nonneg (fun i _ => mul_nonneg (hd i) (sq_nonneg (v i)))
-  have hQ : 0 ≤ ∑ j, (q j)^2 :=
-    Finset.sum_nonneg (fun j _ => sq_nonneg (q j))
-  have hD0 : (∑ i, d i * (v i)^2) = 0 := by linarith
-  have hQ0 : (∑ j, (q j)^2) = 0 := by linarith
-  constructor
-  · intro i hdi
-    have hz := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun i _ => mul_nonneg (hd i) (sq_nonneg (v i)))).mp hD0 i (Finset.mem_univ i)
-    have hsq : (v i)^2 = 0 := (mul_eq_zero.mp hz).resolve_left (ne_of_gt hdi)
-    simpa [pow_two] using hsq
-  · intro j
-    have hz := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun j _ => sq_nonneg (q j))).mp hQ0 j (Finset.mem_univ j)
-    simpa [pow_two] using hz
 
 def apTable13 : Array Bool := ((List.range (2^13)).map (isAP 13)).toArray
 

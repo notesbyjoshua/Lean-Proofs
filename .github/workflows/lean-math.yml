@@ -1,0 +1,38 @@
+name: Compile Erdos 272 mathematics
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "Erdos 272/Optional/**"
+      - "Erdos 272/ErdosReplay/Checker.lean"
+      - "Erdos 272/Star/**"
+      - "Erdos 272/Erdos272N=13and14.lean"
+      - "Erdos 272/lakefile.toml"
+      - "Erdos 272/lake-manifest.json"
+      - "Erdos 272/lean-toolchain"
+      - ".github/workflows/lean-math.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mathematics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: "Erdos 272"
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install pinned Lean and download Mathlib cache
+        run: |
+          lean --version
+          lake exe cache get
+      - name: Compile mathematical modules
+        run: lake build Optional
