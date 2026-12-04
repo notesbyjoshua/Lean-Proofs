@@ -1,0 +1,3 @@
+n=13: 91 core trees, 12 anchor trees, 91 covered reflection classes, 936436 nodes; packed data matches originals.
+n=14: 706 core trees, 16 anchor trees, 437 covered reflection classes, 20207383 nodes; packed data matches originals.
+Data audit passed. This is not a Lean build.

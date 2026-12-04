@@ -1,0 +1,420 @@
+import Mathlib
+
+/-! Executable port of the compact certificate replayers. This is a draft:
+    replay acceptance is NOT yet a theorem about arbitrary admissible families.
+    The original C++ certificate format is preserved by the Python packer. -/
+namespace ErdosReplay
+
+abbrev Bits := Nat
+
+def bit (s i : Nat) : Bool := (s &&& (1 <<< i)) != 0
+def add (s i : Nat) : Nat := s ||| (1 <<< i)
+def del (s i : Nat) : Nat := s ^^^ (s &&& (1 <<< i))
+def diff (a b : Nat) : Nat := a ^^^ (a &&& b)
+def full (n : Nat) : Nat := (1 <<< n) - 1
+def firstBit (s : Nat) : Nat := Nat.log2 (s ^^^ (s-1))
+def indices (s : Nat) : Array Nat := Id.run do
+  let mut r := #[]
+  let mut x := s
+  for _ in [:Nat.log2 s + 1] do
+    if x == 0 then break
+    let i := firstBit x
+    r := r.push i
+    x := x &&& (x-1)
+  return r
+
+def count (s : Nat) : Nat := (indices s).size
+def pack (xs : Array Nat) : Nat := xs.foldl add 0
+def filterBits (xs : Array Nat) (p : Nat → Bool) : Nat := Id.run do
+  let mut r := 0
+  for i in [:xs.size] do
+    if p xs[i]! then r := add r i
+  return r
+
+def submask (a b : Nat) : Bool := (a &&& b) == a
+
+def ap (s : Nat) : Bool := Id.run do
+  let xs := indices s
+  if xs.isEmpty then return false
+  if xs.size <= 2 then return true
+  let d := xs[1]! - xs[0]!
+  for i in [2:xs.size] do
+    if xs[i]! - xs[i-1]! != d then return false
+  return true
+
+def apTable (n : Nat) : Array Bool := (Array.range (1 <<< n)).map ap
+
+def seqMask (a d k : Nat) : Nat := pack ((Array.range k).map fun i => a+i*d)
+def bound (n m : Nat) : Nat := 1+n*(n-1)/2+min m (n-1-m)/2
+def target (n : Nat) : Nat := 5+n*(n-1)/2
+
+def ensure (b : Bool) (msg : String) : Except String Unit :=
+  if b then .ok () else .error msg
+
+structure CoreSpec where
+  n : Nat
+  mask : Nat
+  isExact : Bool
+  memberPat : Int
+  deriving Repr, DecidableEq
+
+-- version 0 = base/v1; 1 = v2; 2 = dynamic; 3 = dynamic2; 4 = repair.
+structure Context where
+  version : Nat
+  n : Nat
+  p : Array Nat
+  aps : Array Nat
+  apb : Array Bool
+  adj : Array Bits
+  req : Array Bits
+  qual : Array Bits
+  capacity : Array Nat
+  avoid : Array Bits
+  baseAP : Bits
+  subAP : Array Bits
+  through : Array Bits
+  apPos : Array (Option Nat)
+  dynReq : Array Bits
+  deriving Inhabited
+
+def graph (p : Array Nat) (apb : Array Bool) : Array Bits := Id.run do
+  let mut a := Array.replicate p.size 0
+  for i in [:p.size] do
+    for j in [:i] do
+      if apb[p[i]! &&& p[j]!]! then
+        a := a.set! i (add a[i]! j)
+        a := a.set! j (add a[j]! i)
+  return a
+
+def findIndex (p : Array Nat) (d : Nat) : Option Nat := Id.run do
+  for i in [:p.size] do
+    if p[i]! == d then return some i
+  return none
+
+def samePool (given expected : Array Nat) : Bool :=
+  given.size == expected.size && pack given == pack expected && count (pack given) == given.size
+
+def makeCore (version : Nat) (s : CoreSpec) (p : Array Nat) : Except String Context := do
+  ensure (decide (version <= 4)) "version"
+  ensure (s.n == 13 || s.n == 14) "ground set"
+  let n := s.n
+  let apb := apTable n
+  let all := Array.range (1 <<< n)
+  let aps := all.filter fun x => apb[x]!
+  let cores := aps.filter fun x => count x == 7
+  ensure (decide (s.mask < (1 <<< cores.size) ∧ count s.mask >= 4)) "core mask"
+  let cs := (indices s.mask).map fun i => cores[i]!
+  let fs := (indices (diff (full cores.size) s.mask)).map fun i => cores[i]!
+  ensure (decide (s.memberPat >= -1 ∧ s.memberPat < Int.ofNat (1 <<< cs.size))) "membership pattern"
+  let hasPat := decide (s.memberPat >= 0)
+  let pat := s.memberPat.toNat
+  let free := aps.filter fun x => decide (count x <= 3) || cs.any (submask x)
+  let expected := all.filter fun x =>
+    decide (count x >= 2) && cs.all (fun c => (x &&& c) == 0 || apb[x &&& c]!) &&
+    (!s.isExact || fs.all (fun c => !submask c x)) &&
+    (!hasPat || (Array.range cs.size).all fun j =>
+      if bit pat j then x == cs[j]! || apb[x &&& cs[j]!]! else x != cs[j]!)
+  ensure (decide (p.size <= 4096) && p.all (fun x => decide (x < (1 <<< n))) && samePool p expected) "candidate pool"
+  let mut req := cs.map fun c => filterBits p (submask c)
+  req := req ++ free.map (fun d => filterBits p fun x => x == d || (x &&& d) == 0)
+  if s.isExact then req := req ++ fs.map (fun c => filterBits p fun x => !apb[x &&& c]!)
+  if hasPat then
+    req := req ++ (Array.range cs.size).map (fun j => filterBits p fun x =>
+      if bit pat j then x == cs[j]! else (x &&& cs[j]!) == 0)
+  let avoid := (Array.range n).map fun m => filterBits p fun x => !bit x m
+  let qual := (Array.range n).map fun m => filterBits p fun x => !bit x m || free.contains x
+  let capacity := (Array.range n).map fun m => bound n m - (free.filter fun d => bit d m).size
+  ensure ((Array.range n).all fun m => decide ((free.filter fun d => bit d m).size <= bound n m)) "initial capacity"
+  let dyn := version == 2 || version == 3
+  let through := if dyn then (Array.range n).map (fun m => filterBits aps fun x => bit x m) else #[]
+  let subAP := if dyn then p.map (fun x => filterBits aps fun d => submask d x) else #[]
+  let apPos := if dyn then aps.map (fun d => findIndex p d) else #[]
+  let dynReq := if version == 3 then aps.map (fun d => filterBits p fun x => x == d || (x &&& d) == 0) else #[]
+  return { version, n, p, aps, apb, adj := graph p apb, req, qual, capacity, avoid,
+           baseAP := filterBits aps free.contains, subAP, through, apPos, dynReq }
+
+def greedy (adj : Array Bits) (v : Bits) : Array Bits := Id.run do
+  let mut rem := v
+  let mut cs := #[]
+  for _ in [:adj.size] do
+    if rem == 0 then break
+    let mut avail := rem
+    let mut c := 0
+    for _ in [:adj.size] do
+      if avail == 0 then break
+      let i := firstBit avail
+      c := add c i
+      rem := del rem i
+      avail := diff (del avail i) adj[i]!
+    cs := cs.push c
+  return cs
+
+def repaired (adj : Array Bits) (left : Nat) (classes : Array Bits) : Array Bits := Id.run do
+  let mut cs := classes
+  if cs.size < left ∨ cs.size > left+15 then return cs
+  for _ in [:2] do
+    for j in (Array.range cs.size).reverse do
+      if j < max 1 (left-1) then break
+      let todo := cs[j]!
+      if count todo > 5 then continue
+      for v in indices todo do
+        for i in [:j] do
+          let z := cs[i]! &&& adj[v]!
+          if z == 0 then
+            cs := cs.set! i (add cs[i]! v)
+            cs := cs.set! j (del cs[j]! v)
+            break
+          if count z != 1 then continue
+          let u := firstBit z
+          let mut found := false
+          for k in [:j] do
+            if k != i && (cs[k]! &&& adj[u]!) == 0 then
+              cs := cs.set! k (add cs[k]! u)
+              cs := cs.set! i (add (del cs[i]! u) v)
+              cs := cs.set! j (del cs[j]! v)
+              found := true
+              break
+          if found then break
+    cs := cs.filter (· != 0)
+    if cs.size < left then break
+  return cs
+
+def checkColors (adj : Array Bits) (v : Bits) (cs : Array Bits) : Bool := Id.run do
+  let mut seen := 0
+  for c in cs do
+    if (seen &&& c) != 0 then return false
+    for i in indices c do
+      if (c &&& adj[i]!) != 0 then return false
+    seen := seen ||| c
+  return seen == v
+
+structure State where
+  v : Bits
+  x : Bits
+  h : Bits
+  deriving Inhabited
+
+structure Quotas where
+  budget : Array Int
+  qual : Array Bits
+  covered : Bits
+  deriving Inhabited
+
+def quotas (c : Context) (s : State) : Quotas := Id.run do
+  if c.version != 2 && c.version != 3 then
+    return { budget := (Array.range c.n).map fun m =>
+      (c.capacity[m]! : Int) - (count (diff s.h c.qual[m]!) : Int), qual := c.qual, covered := c.baseAP }
+  let covered := (indices s.h).foldl (fun z i => z ||| c.subAP[i]!) c.baseAP
+  let freev := (indices covered).foldl (fun z i => match c.apPos[i]! with
+    | some j => add z j | none => z) 0
+  let non := (indices s.h).filter fun i => !c.apb[c.p[i]!]!
+  let b := (Array.range c.n).map fun m =>
+    (bound c.n m : Int) - (count (covered &&& c.through[m]!) : Int) -
+      ((non.filter fun i => bit c.p[i]! m).size : Int)
+  return { budget := b, qual := c.avoid.map (fun a => a ||| freev), covered }
+
+def prune (c : Context) (s : State) (q : Quotas) : State := Id.run do
+  let mut v := s.v
+  let mut x := s.x
+  if c.version == 0 then return s
+  for m in [:c.n] do
+    if q.budget[m]! == 0 then
+      x := x ||| diff v q.qual[m]!
+      v := v &&& q.qual[m]!
+  if c.version == 2 || c.version == 3 then
+    for m in [:c.n] do
+      if q.budget[m]! <= 5 then
+        for i in indices (diff v c.avoid[m]!) do
+          let newly := diff (c.subAP[i]! &&& c.through[m]!) q.covered
+          let cost := count newly + (if c.apb[c.p[i]!]! then 0 else 1)
+          if (cost : Int) > q.budget[m]! then
+            v := del v i
+            x := add x i
+  return {v, x, h := s.h}
+
+-- Each node is four ASCII bytes: tag and three base-64 digits encoding j+1.
+def readNode (data : ByteArray) (pos : Nat) : Except String (Nat × Int) := do
+  let off := 4*pos
+  ensure (decide (off+4 <= data.size)) "truncated tree"
+  let a := data[off+1]!.toNat
+  let b := data[off+2]!.toNat
+  let d := data[off+3]!.toNat
+  ensure (decide (33 <= a ∧ a <= 96 ∧ 33 <= b ∧ b <= 96 ∧ 33 <= d ∧ d <= 96)) "bad node encoding"
+  return (data[off]!.toNat, Int.ofNat (a-33 + 64*(b-33) + 4096*(d-33)) - 1)
+
+def tag (c : Char) : Nat := c.toNat
+
+def qHit (cls : Array Bits) (qual : Bits) (need : Nat) : Except String Bits := do
+  let mut es := (Array.range cls.size).filter fun i => (cls[i]! &&& qual) != 0
+  ensure (decide (need > 0 ∧ need <= es.size)) "quota hitting set"
+  let r := es.size-need+1
+  let mut hit := 0
+  for _ in [:r] do
+    let mut best := es[0]!
+    for i in es do
+      let a := count (cls[i]! &&& qual)
+      let b := count (cls[best]! &&& qual)
+      if a < b ∨ (a = b ∧ i < best) then best := i
+    hit := hit ||| (cls[best]! &&& qual)
+    es := es.filter (· != best)
+  return hit
+
+-- Structural recursion on depth; all original search trees have depth < target.
+def replayCore (c : Context) (data : ByteArray) : Nat → State → Nat → Except String Nat
+  | 0, _, _ => .error "depth exceeded"
+  | fuel+1, s, pos => do
+    let (t,jj) ← readNode data pos
+    let j := jj.toNat
+    let left := target c.n - count s.h
+    ensure (decide (left > 0)) "target reached"
+    let q := quotas c s
+    let goodIdx := fun (k : Nat) => decide (jj >= 0 ∧ j < k)
+    if t == tag 'K' then
+      ensure (c.version != 0 && goodIdx c.n && decide (q.budget[j]! < 0)) "capacity leaf"
+      return pos+1
+    if c.version != 0 then ensure (q.budget.all (fun z => decide (z >= 0))) "unclosed capacity"
+    let s := prune c s q
+    if t == tag 'S' then
+      ensure (decide (count s.v < left)) "size leaf"
+      return pos+1
+    if t == tag 'R' then
+      ensure (goodIdx c.req.size && (c.req[j]! &&& (s.h ||| s.v)) == 0) "requirement leaf"
+      return pos+1
+    if t == tag 'P' then
+      ensure (goodIdx c.p.size && bit (s.v ||| s.x) j && diff s.v c.adj[j]! == 0) "pivot leaf"
+      return pos+1
+    if t == tag 'D' then
+      ensure (c.version == 3 && goodIdx c.aps.size && bit q.covered j && (c.dynReq[j]! &&& (s.h ||| s.v)) == 0) "dynamic leaf"
+      return pos+1
+    if t == tag 'W' then
+      ensure (c.version != 0 && goodIdx (1 <<< c.n) && decide (j > 0)) "weighted mask"
+      let rem := (indices j).foldl (fun z m => z &&& q.qual[m]!) s.v
+      let cap := (indices j).foldl (fun z m => z+q.budget[m]!) 0
+      let cls := greedy c.adj rem
+      ensure (checkColors c.adj rem cls && decide ((cls.size : Int)+cap < (left : Int))) "weighted leaf"
+      return pos+1
+    let cls := greedy c.adj s.v
+    let cls := if c.version == 4 then repaired c.adj left cls else cls
+    ensure (checkColors c.adj s.v cls) "bad coloring"
+    if t == tag 'C' then
+      ensure (decide (cls.size < left)) "color leaf"
+      return pos+1
+    let needs := (Array.range c.n).map fun m => ((left : Int)-q.budget[m]!).toNat
+    if t == tag 'Q' then
+      ensure (goodIdx c.n && decide ((cls.filter fun z => (z &&& q.qual[j]!) != 0).size < needs[j]!)) "quota leaf"
+      return pos+1
+    if t == tag 'U' then
+      let score := fun i => ((Array.range c.n).filter fun m => bit q.qual[m]! i).size
+      let sum := cls.foldl (fun z b => z+(indices b).foldl (fun k i => max k (score i)) 0) 0
+      ensure (decide (sum < needs.foldl (·+·) 0)) "sum quota leaf"
+      return pos+1
+    let hit ← if t == tag 'r' then do
+        ensure (goodIdx c.req.size && (s.h &&& c.req[j]!) == 0) "requirement branch"
+        pure (s.v &&& c.req[j]!)
+      else if t == tag 'p' then do
+        ensure (goodIdx c.p.size && bit (s.v ||| s.x) j) "pivot branch"
+        pure (diff s.v c.adj[j]!)
+      else if t == tag 'q' then do
+        ensure (goodIdx c.n) "quota branch index"
+        qHit cls q.qual[j]! needs[j]!
+      else if t == tag 'd' then do
+        ensure (c.version == 3 && goodIdx c.aps.size && bit q.covered j && (s.h &&& c.dynReq[j]!) == 0) "dynamic branch"
+        pure (s.v &&& c.dynReq[j]!)
+      else if t == tag 'B' then pure s.v
+      else throw "unknown core tag"
+    ensure (t == tag 'B' || hit != 0) "empty hitting branch"
+    let mut v := s.v
+    let mut x := s.x
+    let mut pos := pos+1
+    for i in (Array.range cls.size).reverse do
+      if t == tag 'B' && decide (i+1 < left) then break
+      let child := cls[i]! &&& hit
+      for k in indices child do
+        ensure (bit v k) "child absent"
+        pos ← replayCore c data fuel {v := v &&& c.adj[k]!, x := x &&& c.adj[k]!, h := add s.h k} pos
+        v := del v k
+        x := add x k
+    return pos
+
+def runCore (version : Nat) (s : CoreSpec) (p : Array Nat) (tree : String) : Except String Nat := do
+  let c ← makeCore version s p
+  let data := tree.toUTF8
+  let k ← replayCore c data (target s.n + 1) {v := full p.size, x := 0, h := 0} 0
+  ensure (4*k == data.size) "trailing nodes"
+  return k
+
+structure AnchorSpec where
+  n : Nat
+  kind : Nat
+  m : Nat
+  d : Nat
+  e : Nat
+  deriving Repr, DecidableEq
+
+def anchors (s : AnchorSpec) : Except String (Array Nat) := do
+  if s.kind == 0 then
+    ensure (decide (0 < s.d ∧ s.d < s.e ∧ 2*s.e <= s.m ∧ s.m+2*s.e < s.n)) "exceptional header"
+    return #[seqMask (s.m-2*s.d) s.d 5, add (1 <<< s.m) (s.m-2*s.d), add (1 <<< s.m) (s.m+2*s.d),
+             seqMask (s.m-2*s.e) s.e 5, add (1 <<< s.m) (s.m-2*s.e), add (1 <<< s.m) (s.m+2*s.e)]
+  ensure (s.kind == 1 && decide (s.m+8 < s.n) && s.d == 0 && s.e == 0) "nine header"
+  let a := s.m
+  return #[seqMask a 1 9, seqMask a 2 5, seqMask a 1 8, seqMask (a+1) 1 8,
+           seqMask (a+1) 1 7, seqMask a 2 4, seqMask (a+2) 2 4, seqMask (a+2) 2 3]
+
+def replayAnchor (n base : Nat) (p adj avoid : Array Bits) (data : ByteArray) :
+    Nat → Bits → Nat → Nat → Nat → Except String Nat
+  | 0, _, _, _, _ => .error "anchor depth"
+  | fuel+1, v, h, common, pos => do
+    let (t,jj) ← readNode data pos
+    let j := jj.toNat
+    let left := target n-base-h
+    ensure (decide (left > 0)) "anchor target reached"
+    if t == tag 'S' then
+      ensure (decide (count v < left)) "anchor size"
+      return pos+1
+    if t == tag 'A' then
+      ensure (decide (jj >= 0 ∧ j < n) && bit common j && (v &&& avoid[j]!) == 0) "anchor avoid leaf"
+      return pos+1
+    let cls := greedy adj v
+    ensure (checkColors adj v cls) "anchor coloring"
+    if t == tag 'C' then
+      ensure (decide (cls.size < left)) "anchor color bound"
+      return pos+1
+    let hit ← if t == tag 'a' then do
+        ensure (decide (jj >= 0 ∧ j < n) && bit common j && (v &&& avoid[j]!) != 0) "anchor avoid branch"
+        pure (v &&& avoid[j]!)
+      else if t == tag 'B' then pure v else throw "unknown anchor tag"
+    let mut v := v
+    let mut pos := pos+1
+    for i in (Array.range cls.size).reverse do
+      if t == tag 'B' && decide (i+1 < left) then break
+      for k in indices (cls[i]! &&& hit) do
+        ensure (bit v k) "anchor child absent"
+        pos ← replayAnchor n base p adj avoid data fuel (v &&& adj[k]!) (h+1) (common &&& p[k]!) pos
+        v := del v k
+    return pos
+
+def runAnchor (s : AnchorSpec) (p : Array Nat) (tree : String) : Except String Nat := do
+  ensure (s.n == 13 || s.n == 14) "anchor ground set"
+  let a ← anchors s
+  let apb := apTable s.n
+  ensure (count (pack a) == a.size && a.all (fun x => a.all fun y => x == y || apb[x &&& y]!)) "anchor compatibility"
+  let expected := (Array.range (1 <<< s.n)).filter fun x => decide (count x >= 2) && !a.contains x && a.all (fun y => apb[x &&& y]!)
+  ensure (p.all (fun x => decide (x < (1 <<< s.n))) && samePool p expected) "anchor pool"
+  let data := tree.toUTF8
+  let avoid := (Array.range s.n).map fun m => filterBits p fun x => !bit x m
+  let k ← replayAnchor s.n a.size p (graph p apb) avoid data (target s.n+1) (full p.size) 0 (a.foldl (·&&&·) (full s.n)) 0
+  ensure (4*k == data.size) "anchor trailing nodes"
+  return k
+
+def acceptsCore (version : Nat) (s : CoreSpec) (p : Array Nat) (tree : String) (nodes : Nat) : Bool :=
+  match runCore version s p tree with
+  | .ok k => k == nodes
+  | .error _ => false
+
+def acceptsAnchor (s : AnchorSpec) (p : Array Nat) (tree : String) (nodes : Nat) : Bool :=
+  match runAnchor s p tree with
+  | .ok k => k == nodes
+  | .error _ => false
+
+end ErdosReplay
