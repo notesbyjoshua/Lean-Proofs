@@ -203,7 +203,7 @@ structure Quotas where
 def quotas (c : Context) (s : State) : Quotas := Id.run do
   if c.version != 2 && c.version != 3 then
     return { budget := (Array.range c.n).map fun m =>
-      (c.capacity[m]! : Int) - (count (diff s.h c.qual[m]!) : Int), qual := c.qual, covered := c.baseAP }
+      Int.ofNat (c.capacity[m]!) - (count (diff s.h c.qual[m]!) : Int), qual := c.qual, covered := c.baseAP }
   let covered := (indices s.h).foldl (fun z i => z ||| c.subAP[i]!) c.baseAP
   let freev := (indices covered).foldl (fun z i => match c.apPos[i]! with
     | some j => add z j | none => z) 0
