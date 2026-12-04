@@ -1,0 +1,41 @@
+
+name: Verify Erdos 272
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    env:
+      LEAN_NUM_THREADS: "2"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Lean and Mathlib
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+
+      - name: Check Lean version
+        run: lean --version
+
+      - name: Build certificate checker
+        run: lake build ErdosReplay.Checker
+
+      - name: Verify first certificate
+        run: lake build ErdosReplay.Cases.Case0000
+
+      - name: Verify entire project
+        run: lake build
