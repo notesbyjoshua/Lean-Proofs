@@ -1,4 +1,5 @@
-# Erdős Problem #272: the cases n = 13 and n = 14
+# Erdős Problem #272: exact values for n = 13 and n = 14
+
 ## Result
 
 Let $t(n)$ be the maximum cardinality of a family $\mathcal F$ of distinct subsets of $[n]=\{1,\ldots,n\}$ such that $A\cap B$ is a nonempty arithmetic progression (AP) for every distinct $A,B\in\mathcal F$. Singletons and pairs are APs. The conjectured extremal value, attained by Szabó's construction, is
@@ -25,7 +26,7 @@ $$
 B_m(n)=1+\binom n2+\left\lfloor\frac{\min(m-1,n-m)}2\right\rfloor.
 $$
 
-The 27 archived independent-color partitions cover all subsets containing their respective centers. The checked partitions prove the bound $B_m(n)\le B(n)$ for every family whose members all contain $m$. Consequently an oversized family can be extended to an inclusion-maximal nonstarred family. It has no singleton member, as that would force a common point.
+For each center $m$, the certificate partitions the subsets containing $m$ into at most $B_m(n)$ classes. Two distinct sets in the same class have incompatible intersections, so an admissible family can take at most one set from each class. This handles every family with a common element because $B_m(n)\le B(n)$. Any family larger than $B(n)$ can then be extended to an inclusion-maximal family with no common element. Such a family contains no singleton, since every other member would have to meet it.
 
 ## Signed-incidence reduction
 
@@ -62,10 +63,10 @@ $$
 
 Feature-indexed rows form a basis by triangularity. Substitute the displayed identities in the dependence and equate coefficients in this basis, including coordinates for features not in the family. It is **not** assumed that every row on the right belongs to the family. A uniquely contributing nonzero coordinate forces its feature to be a member by cancellation. Maximality also forces membership of a subprogression of a known AP member if it meets every allowable nonempty AP trace inside that member.
 
-The proved support scan in `Optional/RankSupport.lean`, combined with `Optional/RankReduction.lean` and `Optional/RankCases.lean`, yields the following exhaustive alternatives for an oversized maximal nonstarred family:
+The support scan enumerates candidate collections of five- and nine-term APs with nonzero coefficients. At each step it checks that the proposed members can coexist, counts the seven-term APs they already cover, and uses unique contributions and the maximality rule to infer further members. These checks either eliminate the proposed support or force an anchor configuration. Together with the active-coordinate count, this gives three alternatives for an oversized maximal family with no common element.
 
 1. An exceptional configuration: two eligible five-term APs of distinct steps with a common center, together with their four endpoint-center pairs.
-2. A forced nine-term configuration with eight specified AP members.
+2. A forced nine-term configuration. For some $1\le a\le n-8$, the family contains the eight APs with $(\text{start},\text{step},\text{length})$ equal to $(a,1,9)$, $(a,2,5)$, $(a,1,8)$, $(a+1,1,8)$, $(a+1,1,7)$, $(a,2,4)$, $(a+2,2,4)$, and $(a+2,2,3)$.
 3. At least four distinct covered seven-term APs.
 
 The first two alternatives are excluded by sound packed anchor certificates. The third is excluded by the core archive.
@@ -97,42 +98,44 @@ There are eight seven-term APs for $n=13$ and ten for $n=14$. Reflection $i\maps
 
 These are archive counts, not a fresh benchmark. The packed data were compared against the original text certificates; the C++ replays and the Lean checker provide distinct verification layers. The search generator is not a trusted proof dependency. The general packed checker proves the bounds from acceptance, rather than assuming that an external program returned success.
 
-## Lean proof and reproducibility
+## What Lean verifies
 
-The implementation uses Lean 4.19.0 and Mathlib 4.19.0. Subsets are represented by bounded binary masks; bitwise AND represents intersection. The AP predicate enumerates masks with positive length and positive common difference. The correspondence follows because such progressions encode distinct bits, and every nonempty AP in the ground set occurs in the enumeration (singletons can use difference one). The repository's separate fully formalized set-theoretic AP equivalence should be confirmed before advertising that bridge as a Lean theorem.
+The implementation uses Lean 4.19.0 and Mathlib 4.19.0. Subsets are represented by bounded binary masks; bitwise AND represents intersection. The AP predicate enumerates masks with positive length and positive common difference. The correspondence follows because such progressions encode distinct bits, and every nonempty AP in the ground set occurs in the enumeration (singletons can use difference one). Lean proves this correspondence in `isAP_iff_bounded_nonemptyAP`, using a set-theoretic predicate defined by a start, positive difference, and positive length. The decoding bijection preserves intersections and family cardinality. A family containing the empty set has at most one member, so requiring all members to be nonempty preserves both maxima.
 
-Key modules:
+The main declarations and their dependencies are listed in these modules.
 
 | File | Role |
 |---|---|
 | `Optional/LowerBounds.lean` | Lower-bound witnesses |
-| `Optional/StarBridge.lean` | Centered-family bounds |
+| [`Optional/StarBridge.lean`](Optional/StarBridge.lean) | Centered-family bounds |
 | `Optional/RankCases.lean` | Rank-reduction theorems |
 | `ErdosReplay/NineBounds.lean` | Forced-nine bounds |
-| `ErdosReplay/Checker.lean` | Executable packed replayer |
-| `Optional/CoreContextQuotas.lean` | General core-checker soundness and coverage application |
+| [`ErdosReplay/Checker.lean`](ErdosReplay/Checker.lean) | Executable packed replayer |
+| [`Optional/CoreContextQuotas.lean`](Optional/CoreContextQuotas.lean) | Core-checker soundness and coverage application |
 | `ErdosReplay/CoreBounds.lean` | Archived four-core bound |
-| `ErdosReplay/Exact.lean` | Unconditional exact-value declarations |
+| `ErdosReplay/Exact.lean` | Unconditional mask-based exact values |
+| [`Optional/SetStatement.lean`](Optional/SetStatement.lean) | AP equivalence, family transfer, and empty-set proof |
+| `ErdosReplay/SetExact.lean` | Unconditional set-theoretic exact values |
 
-The final declarations are
+The set-theoretic declarations are
 
 ```lean
-theorem Erdos272.exact13 : Erdos272.ExactValue 13 82
-theorem Erdos272.exact14 : Erdos272.ExactValue 14 95
+theorem Erdos272.setExact13 : Erdos272.SetExactValue 13 82
+theorem Erdos272.setExact14 : Erdos272.SetExactValue 14 95
 ```
 
-To reproduce the complete verification, from the repository's `Erdos 272` directory, using the committed dependency manifest:
+Run the mask-proof verification from `Erdos 272` with the committed dependency manifest. The formalization record gives the additional commands to check the set-theoretic statements.
 
 ```sh
 lake exe cache get
 bash ErdosReplay/build-exact.sh
 ```
 
-Alternatively run the parallel `Verify Erdos 272 in parallel` workflow on the release commit. Record the actual successful build and `#print axioms` output for both theorems. Finite checks use `native_decide` and hence Lean 4.19.0's native-computation trust mechanism (`Lean.ofReduceBool`). No unproved mathematical hypotheses should remain; the audit must reject `sorryAx` and custom axioms outside the intended trust base.
+The parallel verification checked all 825 certificate modules. The local set-theoretic audit reused those compiled modules. Lean reported `propext`, `Classical.choice`, `Quot.sound`, and `Lean.ofReduceBool` for both exact values and their versions with nonempty sets. The bridge itself uses only the first three. [Successful parallel run](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/47466767193) · [Verification record](FORMALIZATION_PROGRESS.md) · [Statement audit commands](FORMALIZATION_PROGRESS.md#10-formal-statement-audit)
 
 ## Scope and references
 
-The proof establishes the two exact values, not the general conjecture, a characterization of all extremal families, or the $n=15$ case.
+The $n=15$ case is a separate investigation.
 
 - M. Simonovits and V. T. Sós, *Intersection properties of subsets of integers*, European Journal of Combinatorics 2 (1981), 363–372.
 - T. Szabó, *Intersection properties of subsets of integers*, European Journal of Combinatorics 20 (1999), 429–444.

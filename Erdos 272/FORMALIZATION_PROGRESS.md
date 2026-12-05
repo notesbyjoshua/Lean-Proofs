@@ -3,7 +3,7 @@
 
 ## 1. Result and verification status
 
-**Status: Full Lean verification passed.**
+**Status.** The full certificate replay and the set-theoretic statement audit passed.
 
 The exact-value targets are
 
@@ -18,9 +18,12 @@ successfully compiled on December 4, 2026 (PST), using Lean
 All 825 certificate modules were verified, and both final
 theorems passed the automated type and axiom dependency audits.
 
-The remaining statement audit concerns the explicit formal
-equivalence between the encoded arithmetic progression
-predicate and an independent set-theoretic definition.
+The formal statement audit proves the same exact values for
+families of subsets of `{1, ..., n}` using an independent
+set-theoretic definition of an arithmetic progression.
+
+The [reader's proof summary](Erdos272N=13and14summary.md) explains the lower
+construction, rank reduction, and certificate coverage.
 
 ## 2. Mathematical obligations
 
@@ -34,6 +37,7 @@ predicate and an independent set-theoretic definition.
 | `four` | Proved for both sizes. The general checker soundness theorem `acceptsCore_sound`, all 797 core certificate acceptance declarations, and reflection-aware archive coverage compiled successfully. The resulting `archivedFourBound` discharges the four-core obligation. |
 | `exact13` | Unconditional theorem compiled and passed the axiom audit. |
 | `exact14` | Unconditional theorem compiled and passed the axiom audit. |
+| `setExact13`, `setExact14` | Both set-theoretic theorems and both variants with nonempty members compiled and passed the axiom audit. |
 
 All mathematical obligations required by the encoded exact-value
 theorems have been discharged.
@@ -60,9 +64,8 @@ empty set, it cannot contain any other member, since their
 intersection would be empty. Such a family therefore has
 cardinality at most one.
 
-A separate fully formalized equivalence between the enumerated
-AP masks and an independent set-theoretic AP predicate remains
-to be completed.
+Lean proves the equivalence between the enumerated AP masks
+and the independent predicate `NonemptyAP`.
 
 ### 3.2. Signed-incidence kernel
 
@@ -554,17 +557,19 @@ dependency of either exact-value theorem.
 
 ## 8. Reproduction
 
-### 8.1. Clone the verified source
+### 8.1. Select the checkout
 
 ```bash
 git clone https://github.com/notesbyjoshua/Lean-Proofs.git
 cd Lean-Proofs
-git checkout 99e1d820c53e4f6a0b06f771bfd190a5b740d0c0
 cd "Erdos 272"
 ```
 
 The repository pins Lean and Mathlib to version
 4.19.0 through its toolchain and dependency files.
+The original mask-proof workflow passed at commit
+`99e1d820c53e4f6a0b06f771bfd190a5b740d0c0`. The set-theoretic
+modules were added at commit `9331d0c`.
 
 ### 8.2. Prepare dependencies
 
@@ -579,7 +584,9 @@ lake exe cache get
 The mathematical modules can be checked separately:
 
 ```bash
-lake build Optional
+lake build Optional ErdosReplay.AnchorExample
+bash ErdosReplay/build-nine.sh
+lake env lean 'Erdos272N=13and14.lean'
 ```
 
 This verifies the supporting mathematical
@@ -622,65 +629,90 @@ The workflow:
 9. Audits their axiom dependencies.
 10. Preserves the final proof audit.
 
-The complete workflow passed on December 4, 2026 (PST).
+The recorded workflow passed on December 4, 2026 (PST), on the mask proof
+commit above. The local set-theoretic audit is recorded in section 10.
 
 ## 9. Key source files
 
 | File | Purpose |
 | --- | --- |
 | `Optional/LowerBounds.lean` | Explicit lower-bound witnesses |
-| `Optional/StarBridge.lean` | Centered-family upper bounds |
+| [`Optional/StarBridge.lean`](Optional/StarBridge.lean) | Centered-family upper bounds |
 | `Optional/ExpansionMembership.lean` | Counterexamples to unconditional expansion membership |
 | `Optional/ExpansionRows.lean` | Five-term and nine-term expansion identities |
 | `Optional/RankRows.lean` | Incidence row substitution and classification |
 | `Optional/RankSupport.lean` | Support classification and forced membership |
 | `Optional/RankReduction.lean` | Signed-incidence kernel and rank reduction |
 | `Optional/RankCases.lean` | Structural reduction theorems |
-| `Optional/CoreBits.lean` | Bit-level checker semantics |
-| `Optional/CoreContext.lean` | Candidate-pool and context correctness |
-| `Optional/CoreContextQuotas.lean` | Static and dynamic quota soundness |
-| `Optional/CoreDispatcher.lean` | Local certificate node soundness |
-| `Optional/CoreTraversal.lean` | Recursive checker soundness |
-| `ErdosReplay/Checker.lean` | Executable packed certificate checker |
+| [`Optional/CoreBits.lean`](Optional/CoreBits.lean) | Bit-level checker semantics |
+| [`Optional/CoreContext.lean`](Optional/CoreContext.lean) | Candidate-pool and context correctness |
+| [`Optional/CoreContextQuotas.lean`](Optional/CoreContextQuotas.lean) | Static and dynamic quota soundness |
+| [`Optional/CoreDispatcher.lean`](Optional/CoreDispatcher.lean) | Local certificate node soundness |
+| [`Optional/CoreTraversal.lean`](Optional/CoreTraversal.lean) | Recursive checker soundness |
+| [`ErdosReplay/Checker.lean`](ErdosReplay/Checker.lean) | Executable packed certificate checker |
 | `ErdosReplay/NineBounds.lean` | Forced-nine configuration bounds |
 | `ErdosReplay/CoreBounds.lean` | Verified core archive and four-core bounds |
 | `Erdos272N=13and14.lean` | Combined mathematical proof |
-| `ErdosReplay/Exact.lean` | Unconditional exact-value theorems |
+| `ErdosReplay/Exact.lean` | Unconditional mask-based exact values |
+| [`Optional/SetStatement.lean`](Optional/SetStatement.lean) | AP equivalence, family transfer, and empty-set proof |
+| `ErdosReplay/SetExact.lean` | Unconditional set-theoretic exact values |
 | `ErdosReplay/build-exact.sh` | Complete verification script |
 
-## 10. Remaining statement audit
+## 10. Formal statement audit
 
-The encoded exact-value theorems are unconditional
-and have passed the final Lean verification.
+[`Optional/SetStatement.lean`](Optional/SetStatement.lean) defines `NonemptyAP` by a start,
+a positive common difference, and a positive number of terms.
+The theorem `isAP_iff_bounded_nonemptyAP` proves equivalence with
+the mask enumerator. The numbering map sends bit `i` to
+`i + 1`. It preserves intersections and family cardinalities,
+so the exact values transfer to families of subsets of
+`{1, ..., n}` with nonempty AP intersections between distinct
+members.
 
-The remaining formal statement task is to establish
-the explicit equivalence between the existing
-mask-based representation and an independent
-set-theoretic formulation of Erdős Problem #272.
+The theorem `card_le_one_of_empty_mem` shows that any admissible
+family containing the empty set has at most one member.
+The theorem `setExactValue_iff_nonempty` equates the exact-value
+statements with and without the empty set when the maximum
+exceeds one. This applies to both 82 and 95.
 
-The existing formalization establishes:
+`ErdosReplay/SetExact.lean` proves `setExact13 : SetExactValue 13 82`
+and `setExact14 : SetExactValue 14 95`, together with the
+corresponding declarations for families of nonempty sets.
+Both files compiled locally on Lean 4.19.0. The build reused
+all 825 compiled certificate modules and the exact-value
+module from the successful [parallel verification run](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/47466767193).
+The archive coverage modules were rebuilt locally from the
+restored modules without replaying the certificates.
 
-- A bijection between bounded masks and subsets.
-- Agreement between mask intersection and set
-  intersection.
-- Agreement between the executable AP table and
-  the internal mathematical AP table.
+`#print axioms` reports `propext`, `Classical.choice`, and
+`Quot.sound` for the AP equivalence and the generic transfer.
+Both exact set-theoretic values, with either convention on
+empty sets, additionally depend on `Lean.ofReduceBool`
+through the existing finite checks. The local audit printed the following.
 
-The remaining tasks are:
+```text
+'Erdos272.exactValue_iff_setExactValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.setExact13' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.setExact14' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.setExact13_nonempty' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.setExact14_nonempty' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+```
 
-- [ ] Define or identify an independent set-theoretic
-  predicate for a nonempty arithmetic progression.
-- [ ] Prove its equivalence to the enumerated AP
-  mask predicate.
-- [ ] Transfer both exact-value theorems to the
-  original set-theoretic formulation.
-- [ ] Formalize the harmlessness of excluding the
-  empty set in the original formulation.
-- [ ] Compile and audit the transferred theorems.
+The local set-theoretic audit used the Lean sources introduced at commit
+[`9331d0c`](https://github.com/notesbyjoshua/Lean-Proofs/commit/9331d0c).
+From `Erdos 272`, run these commands after building the archive or
+restoring its compiled artifacts.
 
-This distinction concerns the explicit formal
-statement bridge, rather than an unresolved
-obligation in the encoded exact-value theorems.
+```sh
+lake build Optional.SetStatement
+lake env lean -o .lake/build/lib/lean/ErdosReplay/Exact.olean ErdosReplay/Exact.lean
+lake env lean ErdosReplay/SetExact.lean
+```
+
+If `ErdosReplay.Exact` and its transitive imports are already compiled
+on the Lean search path, the last command reuses them. When restoring to
+an alternate build directory, place the compiled `Optional/SetStatement.olean`
+alongside the restored `Optional` modules.
 
 ## 11. Publication status
 
@@ -694,7 +726,7 @@ obligation in the encoded exact-value theorems.
 | Unconditional encoded exact-value theorems | Complete |
 | Full parallel Lean verification | Complete |
 | Axiom dependency audit | Complete |
-| Explicit set-theoretic statement bridge | Pending |
+| Explicit set-theoretic statement bridge | Complete |
 | Permanent release and verification archive | Pending |
 | Final literature and originality review | Pending |
 | Independent mathematical review | Pending |
