@@ -1,144 +1,146 @@
+# Erdős Problem #272: the cases n = 13 and n = 14
+## Result
 
-# Erdős Problem #272: N = 13 and N = 14
-
-## Problem and Targets
-
-Let $t(N)$ denote the maximum cardinality of a family $\mathcal F$ of distinct subsets of $[N]$ such that the intersection of any two distinct members is a nonempty arithmetic progression (AP).
-
-The conjectured value is
+Let $t(n)$ be the maximum cardinality of a family $\mathcal F$ of distinct subsets of $[n]=\{1,\ldots,n\}$ such that $A\cap B$ is a nonempty arithmetic progression (AP) for every distinct $A,B\in\mathcal F$. Singletons and pairs are APs. The conjectured extremal value, attained by Szabó's construction, is
 
 $$
-t(N)=1+\binom N2+\left\lfloor\frac{N-1}{4}\right\rfloor.
+B(n)=1+\binom n2+\left\lfloor\frac{n-1}{4}\right\rfloor.
 $$
 
-The two exact-value targets are
+We establish the two exact values by a signed-incidence reduction and certified finite exclusions:
 
 $$
 \boxed{t(13)=82,\qquad t(14)=95.}
 $$
 
-Lean verifies the lower-bound witnesses, the centered-family upper bounds, the exceptional and forced-nine exclusions, and the rank reduction. Lean proves soundness of the packed four-core checker. The unrestricted four-core bound and exact values are wired to the archive acceptance declarations. The full build is pending.
+Yang established the unrestricted cases through $n=12$ and the starred-family bound for all $n$. Albayrak subsequently reported $t(13)=82$ (December 3, 2026), although the value for $n=13$ was derived independently of Albayrak's results. The contributions here are a signed-incidence proof approach, the determination for $n=14$, and formal verification of both finite cases. No claim of priority for $n=14$ is made without a final literature check.
 
-## Proof Overview
+## Lower bounds and centered families
 
-The proof uses signed incidence matrices to reduce Erdős Problem #272 to a linear algebra problem.
+Take all sets of size at most three containing $7$. For each $d=1,2,3$, remove the two triples $\{7-2d,7,7+d\}$ and $\{7-d,7,7+2d\}$, and insert the five-term AP centered at $7$ with step $d$ and its two four-term endpoint deletions. Each replacement adds one set. Distinct small sets intersect in at most two points; the only non-AP triples through $7$ in the new five-term APs are the removed triples. The added APs contain $7$ and have AP intersections. Thus this gives $1+\binom n2+3$ members for both sizes. The explicit witnesses are checked in `Optional/LowerBounds.lean`.
 
-Let $a_j(S)$ denote the number of $j$-term arithmetic progressions contained in $S$. Define the Möbius-coefficient kernel
-
-$$
-g_N(S)=1-|S|+\sum_{j=2}^{N}\mu(j-1)a_j(S),
-$$
-
-where $\mu$ is the Möbius function.
-
-For $N=13,14$, Lean checks that $g_N(S)$ is nonnegative for every nonempty subset $S\subseteq[N]$ and vanishes precisely when $S$ is an arithmetic progression.
-
-Separating the positive and negative terms into incidence matrices $P$ and $Q$ gives
+For each possible center $m\in[n]$, define
 
 $$
-(PP^\top-QQ^\top)_{A,B}=g_N(A\cap B).
+B_m(n)=1+\binom n2+\left\lfloor\frac{\min(m-1,n-m)}2\right\rfloor.
 $$
 
-For an admissible family, this matrix is diagonal and positive semidefinite. Consequently, for any $v\in\ker(P^\top)$,
+The 27 archived independent-color partitions cover all subsets containing their respective centers. The checked partitions prove the bound $B_m(n)\le B(n)$ for every family whose members all contain $m$. Consequently an oversized family can be extended to an inclusion-maximal nonstarred family. It has no singleton member, as that would force a common point.
+
+## Signed-incidence reduction
+
+For $S\subseteq[n]$, let $a_j(S)$ count its $j$-term AP subsets, and let $\mu$ be the Möbius function. Define
 
 $$
-\sum_{A\in\mathcal F}g_N(A)v_A^2
-=-\|Q^\top v\|^2.
+g_n(S)=1-|S|+\sum_{j=2}^n\mu(j-1)a_j(S).
 $$
 
-Since both sides must vanish, every such linear dependence is supported entirely on arithmetic progression members of $\mathcal F$.
+For $n=13,14$, the finite kernel check establishes $g_n(S)\ge0$ on every nonempty subset, with equality exactly for APs. The positive features are the empty set and APs of lengths $2,7,11$; the negative features have lengths $1,3,4,6,8,12,14$ (only lengths at most $n$ occur). The matrices $P,Q$ record containment of these features in members of $\mathcal F$. For an admissible family,
 
-Lean proves that every oversized maximal nonstarred family falls into one of three configurations.
+$$
+PP^{\mathsf T}-QQ^{\mathsf T}=\operatorname{diag}(g_n(A):A\in\mathcal F).
+$$
 
-1. Two eligible five-term AP configurations.
-2. A forced nine-term AP configuration.
+If $P^{\mathsf T}v=0$, then
+
+$$
+\sum_{A\in\mathcal F}g_n(A)v_A^2=-\|Q^{\mathsf T}v\|^2.
+$$
+
+Both sides must vanish. Hence a dependence is supported only on AP members and annihilates all signed features.
+
+Call a seven-term AP *covered* if it lies in a family member. With at most three covered seven-term APs, no eleven-term AP can be covered and there are at most $1+\binom n2+3=B(n)$ active positive coordinates. An oversized family therefore yields a nonzero dependence. Under this hypothesis, AP members have length at most nine; the only AP lengths missing from the full feature basis are five and nine.
+
+Write $R(W)$ for the full incidence row of $W$. For a $(2h+1)$-term AP $W$ ($h=2$ or $4$) with endpoints $l,r$ and center $c$, one has
+
+$$
+\begin{aligned}
+R(W)={}&R(W\setminus\{r\})+R(W\setminus\{l\})-R(W\setminus\{l,r\})\\
+&+R(\{l,c,r\})-R(\{l,c\})-R(\{c,r\})+R(\{c\}).
+\end{aligned}
+$$
+
+Feature-indexed rows form a basis by triangularity. Substitute the displayed identities in the dependence and equate coefficients in this basis, including coordinates for features not in the family. It is **not** assumed that every row on the right belongs to the family. A uniquely contributing nonzero coordinate forces its feature to be a member by cancellation. Maximality also forces membership of a subprogression of a known AP member if it meets every allowable nonempty AP trace inside that member.
+
+The proved support scan in `Optional/RankSupport.lean`, combined with `Optional/RankReduction.lean` and `Optional/RankCases.lean`, yields the following exhaustive alternatives for an oversized maximal nonstarred family:
+
+1. An exceptional configuration: two eligible five-term APs of distinct steps with a common center, together with their four endpoint-center pairs.
+2. A forced nine-term configuration with eight specified AP members.
 3. At least four distinct covered seven-term APs.
 
-A row expansion uses coordinates indexed by masks in the full feature space. A mask with a unique nonzero contribution from the five- and nine-term support must belong to the family for its coefficient to cancel. A second rule forces membership when a contained progression intersects every possible trace inside a known member. Lean proves both rules and exhaustively checks the remaining candidate supports. Families with a common element are handled by the centered-family bounds.
+The first two alternatives are excluded by sound packed anchor certificates. The third is excluded by the core archive.
 
-## Computational Exclusions
+## Certified computational exclusions
 
-Each remaining configuration is represented as a clique problem in a compatibility graph, where vertices correspond to subsets of $[N]$ and edges represent nonempty AP intersections.
+Use the compatibility graph on nonempty subsets of $[n]$, with edges precisely for nonempty AP intersections. A covered core $C$ restricts every candidate $S$ to have $C\cap S$ empty or an AP: intersect $C$ with the intersection of $S$ and a family member covering $C$. An exact core mask also forbids candidates covering any excluded core. For each absent core maximality requires an incompatible witness. For a covered core that is not itself a member, the witness must be disjoint. Membership-pattern splits cover both possibilities.
 
-The exhaustive searches use:
-
-- Reflection symmetry.
-- Independent graph-coloring bounds.
-- Maximality and nonstarredness constraints.
-- Centered-family capacity bounds.
-- Dynamic pruning based on covered arithmetic progressions.
-- Exhaustive membership-pattern branching.
-
-In particular, for a center $m$, the centered upper bound is
+For any collection $\mathcal D$ of APs guaranteed to meet each family member in an AP or the empty set, put $\mathcal D_m=\{D\in\mathcal D:m\in D\}$. Augment the family members containing $m$ by $\mathcal D_m$. The centered bound then gives
 
 $$
-B_m(N)=1+\binom N2+
-\left\lfloor\frac{\min(m-1,N-m)}2\right\rfloor.
+|\{A\in\mathcal F\setminus\mathcal D:m\in A\}|\le B_m(n)-|\mathcal D_m|.
 $$
 
-If $\mathcal D_m$ consists of guaranteed compatible APs containing $m$, then
+Initially $\mathcal D$ contains the APs of length at most three and the AP subsets of required cores. During replay it can grow to include all AP subsets of selected members. The resulting capacities, maximality witnesses, and independent-color bounds justify pruning and exhaustive branching. At a node with $H$ selected, a proper independent-class partition of the residual pool into $q$ classes bounds every completion by $|H|+q$. Every accepted branch must cover every possible completion and every leaf must rule out a completion of size $B(n)+1$.
 
-$$
-|\{A\in\mathcal F\setminus\mathcal D:m\in A\}|
-\le B_m(N)-|\mathcal D_m|.
-$$
+There are eight seven-term APs for $n=13$ and ten for $n=14$. Reflection $i\mapsto n+1-i$ reduces the exact covered-core masks with at least four cores to 91 and 437 classes, respectively. A checked header-coverage scan handles exact masks, partial masks and membership subcases. `acceptsCore_sound` turns each successful replay into the corresponding mathematical bound; `archivedFourBound` combines these bounds with the coverage proof. The final theorem combines the starred, rank-reduction, exceptional, nine-term and four-core bounds with the lower witnesses.
 
-This inequality provides additional pruning constraints that strengthen ordinary graph-coloring bounds.
+## Verification statistics
 
-The archive records exclusions for every configuration in the proposed $N=13,14$ reduction. The final difficult configurations for $N=14$, corresponding to masks 15, 30, and 60, were resolved by exhaustive membership-pattern splitting.
-
-## Verification Statistics
-
-| Component | N = 13 | N = 14 | Total |
+| Component | n = 13 | n = 14 | Total |
 |---|---:|---:|---:|
 | Core certificate trees | 91 | 706 | 797 |
-| Exceptional and nine-term certificates | 12 | 16 | 28 |
-| Total certificate trees | 103 | 722 | 825 |
-| Exact-core reflection classes | 91/91 | 437/437 | 528/528 |
+| Exceptional and nine-term trees | 12 | 16 | 28 |
+| Total packed trees | 103 | 722 | 825 |
+| Exact-core reflection classes covered | 91/91 | 437/437 | 528/528 |
 | Starred-family partitions | 13 | 14 | 27 |
 | Search nodes | 936,436 | 20,207,383 | 21,143,819 |
-| Unresolved computational configurations | 0 | 0 | 0 |
 
-The exclusion certificates were replayed using independent C++ verifiers and subsequently incorporated into an executable Lean certificate checker.
+These are archive counts, not a fresh benchmark. The packed data were compared against the original text certificates; the C++ replays and the Lean checker provide distinct verification layers. The search generator is not a trusted proof dependency. The general packed checker proves the bounds from acceptance, rather than assuming that an external program returned success.
 
-## Lean Verification
+## Lean proof and reproducibility
 
-The Lean project contains all 825 certificate trees, together with executable verification routines that reconstruct candidate pools, check graph colorings, enforce pruning constraints, and replay exhaustive search branches.
+The implementation uses Lean 4.19.0 and Mathlib 4.19.0. Subsets are represented by bounded binary masks; bitwise AND represents intersection. The AP predicate enumerates masks with positive length and positive common difference. The correspondence follows because such progressions encode distinct bits, and every nonempty AP in the ground set occurs in the enumeration (singletons can use difference one). The repository's separate fully formalized set-theoretic AP equivalence should be confirmed before advertising that bridge as a Lean theorem.
 
-Each certificate acceptance declaration uses `native_decide`. The theorem `acceptsCore_sound` turns core acceptance into a bound on every maximal nonstarred family fitting its header.
+Key modules:
 
-The project targets Lean 4.19.0 and Mathlib 4.19.0.
+| File | Role |
+|---|---|
+| `Optional/LowerBounds.lean` | Lower-bound witnesses |
+| `Optional/StarBridge.lean` | Centered-family bounds |
+| `Optional/RankCases.lean` | Rank-reduction theorems |
+| `ErdosReplay/NineBounds.lean` | Forced-nine bounds |
+| `ErdosReplay/Checker.lean` | Executable packed replayer |
+| `Optional/CoreContextQuotas.lean` | General core-checker soundness and coverage application |
+| `ErdosReplay/CoreBounds.lean` | Archived four-core bound |
+| `ErdosReplay/Exact.lean` | Unconditional exact-value declarations |
 
-Relevant files include:
+The final declarations are
 
-- `Erdos272N=13and14.lean`: mathematical formalization.
-- `ErdosReplay/Checker.lean`: executable certificate checker.
-- `ErdosReplay/Cases/`: all 825 certificate modules.
-- `ErdosReplay/Coverage.lean`: configuration coverage checks.
-- `ErdosReplay/Finite.lean`: finite enumeration checks.
-- `ErdosReplay/StarData.lean`: starred-family coloring certificates.
-- `Optional/StarBridge.lean`: proved starred-family bounds using the 27 checked partitions.
-- `Optional/AnchorRules.lean` and `Optional/AnchorReplay.lean`: sound anchor rules and packed-tree rechecking.
-- `ErdosReplay/NineBounds.lean`: upper bounds from all 11 forced-nine certificates.
-- `Optional/RankCases.lean`: signed-incidence rank reduction at both sizes.
-- `Optional/CoreCoverage.lean`: sound header-coverage check using reflection.
-- `Optional/PackedCoreExample.lean` and `Optional/CoreColorExample.lean`: family bounds for two archived core cases.
-- `Optional/CoreTraversal.lean` and `Optional/CorePruning.lean`: soundness of the recursive replay and pruning under the local decision and quota invariants.
+```lean
+theorem Erdos272.exact13 : Erdos272.ExactValue 13 82
+theorem Erdos272.exact14 : Erdos272.ExactValue 14 95
+```
 
-The independent mathematics CI job builds the proof modules and anchor example, checks the forced-nine certificates, and compiles the combined file. The replay status and axiom inspections are recorded in [FORMALIZATION_PROGRESS.md](FORMALIZATION_PROGRESS.md).
+To reproduce the complete verification, from the repository's `Erdos 272` directory, using the committed dependency manifest:
 
-## Remaining Formalization
+```sh
+lake exe cache get
+bash ErdosReplay/build-exact.sh
+```
 
-The general packed checker theorem accounts for context construction, dynamic pruning, quota and coloring rules, and the recursion through required children. The archive module supplies the four-core hypotheses to `exact13_of_four` and `exact14_of_four`. Compiling the unconditional exact values and auditing their axioms requires the full archive replay.
+Alternatively run the parallel `Verify Erdos 272 in parallel` workflow on the release commit. Record the actual successful build and `#print axioms` output for both theorems. Finite checks use `native_decide` and hence Lean 4.19.0's native-computation trust mechanism (`Lean.ofReduceBool`). No unproved mathematical hypotheses should remain; the audit must reject `sorryAx` and custom axioms outside the intended trust base.
 
-The general conjecture remains open. Extending the approach to arbitrary $N$ requires controlling the rank contributions of longer arithmetic progressions without exceeding the conjectured upper bound.
+## Scope and references
 
-## References
+The proof establishes the two exact values, not the general conjecture, a characterization of all extremal families, or the $n=15$ case.
 
-- [Erdős Problem #272](https://www.erdosproblems.com/272)
-- [Yang's preprint, arXiv:2607.23004](https://arxiv.org/abs/2607.23004)
-- [Lean verification repository](https://github.com/notesbyjoshua/Lean-Proofs)
+- M. Simonovits and V. T. Sós, *Intersection properties of subsets of integers*, European Journal of Combinatorics 2 (1981), 363–372.
+- T. Szabó, *Intersection properties of subsets of integers*, European Journal of Combinatorics 20 (1999), 429–444.
+- Z. Yang, *Exact values and exact upper bounds for families of integers with arithmetic progression intersections (Erdős Problem #272)*, [arXiv:2607.23004](https://arxiv.org/abs/2607.23004), July 25, 2026.
+- A. Albayrak, *The value t(13) = 82 in Erdős Problem #272 and families with no common element*, version 1.0, December 3, 2026, [Zenodo record 24780738](https://zenodo.org/records/24780738).
+- [Erdős Problem #272](https://www.erdosproblems.com/272).
+- [Lean source and certificate archive](https://github.com/notesbyjoshua/Lean-Proofs/tree/main/Erdos%20272).
 
-## AI Disclosure
+## AI disclosure
 
-ChatGPT GPT-6.2 was used to help develop mathematical arguments, design and implement computational searches, generate verification certificates, develop Lean formalizations, and prepare the manuscript and documentation.
+ChatGPT GPT-6.2 and Codex (ChatGPT GPT-6.2 Sol) assisted with mathematical arguments, computational searches, certificate design and implementation, Lean formalization, and preparation of the manuscript and documentation. The author is responsible for the final mathematical claims, reproducibility, and attribution.
