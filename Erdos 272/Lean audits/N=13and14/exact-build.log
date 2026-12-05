@@ -1,0 +1,5 @@
+99e1d820c53e4f6a0b06f771bfd190a5b740d0c0
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Lake version 5.0.0-6caaee8 (Lean version 4.19.0)
+'Erdos272.exact13' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.exact14' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
