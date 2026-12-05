@@ -1,10 +1,32 @@
 import Optional.StarBridge
 import Optional.AnchorRules
+import Mathlib.Data.Nat.Find
 
 namespace Erdos272
 
 def MaximalValid (n : Nat) (F : Finset Nat) : Prop :=
   ∀ G : Finset Nat, Valid n G → F ⊆ G → G = F
+
+/-- Every valid family extends to a maximal one in the finite universe. -/
+theorem maximalExtension (n : Nat) (F : Finset Nat) (hv : Valid n F) :
+    ∃ G : Finset Nat, F ⊆ G ∧ Valid n G ∧ MaximalValid n G := by
+  classical
+  have bound (G : Finset Nat) (hg : Valid n G) : G.card ≤ 2^n := by
+    have hsub : G ⊆ Finset.range (2^n) := fun a ha => Finset.mem_range.mpr (hg.1 a ha).2
+    simpa using Finset.card_le_card hsub
+  let P : Nat → Prop := fun k => ∃ G : Finset Nat,
+    F ⊆ G ∧ Valid n G ∧ 2^n - G.card = k
+  have hP : ∃ k, P k := ⟨2^n - F.card, F, fun _ h => h, hv, rfl⟩
+  obtain ⟨G, hFG, hG, hd⟩ := Nat.find_spec hP
+  refine ⟨G, hFG, hG, ?_⟩
+  intro H hH hGH
+  have hm : P (2^n - H.card) :=
+    ⟨H, fun a ha => hGH (hFG ha), hH, rfl⟩
+  have hmin := Nat.find_min' hP hm
+  have hbG := bound G hG
+  have hbH := bound H hH
+  have hc : H.card ≤ G.card := by omega
+  exact (Finset.eq_of_subset_of_card_le hGH hc).symm
 
 theorem valid_insert_of_compatible {n d : Nat} {F : Finset Nat} (hv : Valid n F)
     (hd : 0 < d ∧ d < 2^n)
@@ -69,6 +91,31 @@ theorem compatible_with_covered_core {n a b c : Nat} {F : Finset Nat}
   · have hap := hv.2 a ha b hb he
     have hi := hinter (a &&& b) c hap hc
     rwa [Nat.and_assoc, Nat.and_comm b c, hcb] at hi
+
+theorem coveredAP_mem_iff_hits {n a c : Nat} {F : Finset Nat}
+    (hv : Valid n F) (hm : MaximalValid n F) (ha : a ∈ F) (hc : isAP n c = true)
+    (hsub : contained c a = true) (hpos : 0 < c) (hzero : isAP n 0 = false)
+    (hinter : ∀ x y, isAP n x = true → isAP n y = true →
+      x &&& y = 0 ∨ isAP n (x &&& y) = true) :
+    c ∈ F ↔ ∀ x ∈ F, x &&& c ≠ 0 := by
+  have hca : c &&& a = c := beq_iff_eq.mp hsub
+  constructor
+  · intro hmem x hx hz
+    by_cases hxc : x = c
+    · subst x
+      simp [Nat.ne_of_gt hpos] at hz
+    · have h := hv.2 x hx c hmem hxc
+      simp [hz, hzero] at h
+  · intro hhit
+    by_contra hmiss
+    have hlt : c < 2^n := by
+      have hb : c &&& a ≤ a := Nat.and_le_right
+      rw [hca] at hb
+      exact lt_of_le_of_lt hb (hv.1 a ha).2
+    obtain ⟨x, hx, hxC⟩ := incompatible_of_not_mem hv hm ⟨hpos, hlt⟩ hmiss
+    have hp := (compatible_with_covered_core hv hx ha hc hsub hinter).resolve_left (hhit x hx)
+    rw [Nat.and_comm] at hp
+    simp [hp] at hxC
 
 noncomputable def covered7 (n : Nat) (F : Finset Nat) : Finset Nat := by
   classical

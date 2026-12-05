@@ -17,7 +17,7 @@ $$
 \boxed{t(13)=82,\qquad t(14)=95.}
 $$
 
-The lower-bound witnesses have been independently checked. The certificate archive contains the finite exclusions used in the proposed upper bounds. Lean verifies the centered-family upper bounds, and the unrestricted exact-value proofs remain conditional.
+Lean verifies the lower-bound witnesses, the centered-family upper bounds, the exceptional and forced-nine exclusions, and the rank reduction. Lean proves soundness of the packed four-core checker. The unrestricted four-core bound and exact values are wired to the archive acceptance declarations. The full build is pending.
 
 ## Proof Overview
 
@@ -31,7 +31,7 @@ $$
 
 where $\mu$ is the Möbius function.
 
-For $N=13,14$, the proposed finite kernel checks test that $g_N(S)$ is nonnegative for every nonempty subset $S\subseteq[N]$ and vanishes precisely when $S$ is an arithmetic progression.
+For $N=13,14$, Lean checks that $g_N(S)$ is nonnegative for every nonempty subset $S\subseteq[N]$ and vanishes precisely when $S$ is an arithmetic progression.
 
 Separating the positive and negative terms into incidence matrices $P$ and $Q$ gives
 
@@ -48,13 +48,13 @@ $$
 
 Since both sides must vanish, every such linear dependence is supported entirely on arithmetic progression members of $\mathcal F$.
 
-The proposed rank reduction uses rank-nullity and row-expansion identities for five- and nine-term APs to put an oversized maximal nonstarred family into one of three configurations.
+Lean proves that every oversized maximal nonstarred family falls into one of three configurations.
 
 1. Two eligible five-term AP configurations.
 2. A forced nine-term AP configuration.
 3. At least four distinct covered seven-term APs.
 
-Families with a common element are handled separately through centered-family upper bounds.
+A row expansion uses coordinates indexed by masks in the full feature space. A mask with a unique nonzero contribution from the five- and nine-term support must belong to the family for its coefficient to cancel. A second rule forces membership when a contained progression intersects every possible trace inside a known member. Lean proves both rules and exhaustively checks the remaining candidate supports. Families with a common element are handled by the centered-family bounds.
 
 ## Computational Exclusions
 
@@ -105,7 +105,7 @@ The exclusion certificates were replayed using independent C++ verifiers and sub
 
 The Lean project contains all 825 certificate trees, together with executable verification routines that reconstruct candidate pools, check graph colorings, enforce pruning constraints, and replay exhaustive search branches.
 
-Each certificate acceptance declaration uses `native_decide`. A soundness proof must then connect the checker’s Boolean result to the bound on families.
+Each certificate acceptance declaration uses `native_decide`. The theorem `acceptsCore_sound` turns core acceptance into a bound on every maximal nonstarred family fitting its header.
 
 The project targets Lean 4.19.0 and Mathlib 4.19.0.
 
@@ -119,13 +119,17 @@ Relevant files include:
 - `ErdosReplay/StarData.lean`: starred-family coloring certificates.
 - `Optional/StarBridge.lean`: proved starred-family bounds using the 27 checked partitions.
 - `Optional/AnchorRules.lean` and `Optional/AnchorReplay.lean`: sound anchor rules and packed-tree rechecking.
-- `Optional/SignedIncidence.lean` and `Optional/CoreRules.lean`: supporting algebra and core-case lemmas.
+- `ErdosReplay/NineBounds.lean`: upper bounds from all 11 forced-nine certificates.
+- `Optional/RankCases.lean`: signed-incidence rank reduction at both sizes.
+- `Optional/CoreCoverage.lean`: sound header-coverage check using reflection.
+- `Optional/PackedCoreExample.lean` and `Optional/CoreColorExample.lean`: family bounds for two archived core cases.
+- `Optional/CoreTraversal.lean` and `Optional/CorePruning.lean`: soundness of the recursive replay and pruning under the local decision and quota invariants.
 
-The independent mathematics CI job builds the proof modules with `lake build Optional`. The replay status and axiom inspections are recorded in [FORMALIZATION_PROGRESS.md](FORMALIZATION_PROGRESS.md).
+The independent mathematics CI job builds the proof modules and anchor example, checks the forced-nine certificates, and compiles the combined file. The replay status and axiom inspections are recorded in [FORMALIZATION_PROGRESS.md](FORMALIZATION_PROGRESS.md).
 
 ## Remaining Formalization
 
-The `star` bounds are proved. The remaining work includes closing the forced-nine cases, instantiating the signed-incidence reduction and proving the soundness and coverage of the four-core exclusions. The combined exact-value theorems still require `UpperObligations`.
+The general packed checker theorem accounts for context construction, dynamic pruning, quota and coloring rules, and the recursion through required children. The archive module supplies the four-core hypotheses to `exact13_of_four` and `exact14_of_four`. Compiling the unconditional exact values and auditing their axioms requires the full archive replay.
 
 The general conjecture remains open. Extending the approach to arbitrary $N$ requires controlling the rank contributions of longer arithmetic progressions without exceeding the conjectured upper bound.
 

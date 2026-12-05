@@ -5,9 +5,6 @@ namespace ErdosReplay
 def reflected (n s : Nat) : Nat :=
   (indices s).foldl (fun z i => add z (n-1-i)) 0
 
-def coreList (n : Nat) : Array Nat :=
-  (Array.range (1 <<< n)).filter (fun x => count x == 7 && ap x)
-
 def reflectCore (n : Nat) (cs : Array Nat) (s : Nat) : Nat :=
   (indices s).foldl (fun z i => match findIndex cs (reflected n cs[i]!) with
     | some j => add z j | none => z) 0

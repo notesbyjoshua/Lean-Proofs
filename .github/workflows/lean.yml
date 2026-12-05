@@ -49,6 +49,9 @@ jobs:
       - name: Verify entire project
         run: lake build
 
+      - name: Compile exact values and audit axioms
+        run: bash ErdosReplay/build-exact.sh
+
       - name: Upload dependency manifest
         if: always()
         uses: actions/upload-artifact@v4

@@ -13,3 +13,6 @@ name = "ErdosReplay"
 [[lean_lib]]
 name = "Optional"
 globs = ["Optional.+"]
+
+[[lean_lib]]
+name = "AnchorCompute"

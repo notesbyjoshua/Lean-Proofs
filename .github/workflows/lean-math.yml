@@ -5,6 +5,13 @@ on:
   pull_request:
     paths:
       - "Erdos 272/Optional/**"
+      - "Erdos 272/AnchorCompute.lean"
+      - "Erdos 272/ErdosReplay/AnchorExample.lean"
+      - "Erdos 272/ErdosReplay/Cases/Case0000.lean"
+      - "Erdos 272/ErdosReplay/Cases/Case0208.lean"
+      - "Erdos 272/ErdosReplay/Finite.lean"
+      - "Erdos 272/ErdosReplay/NineBounds.lean"
+      - "Erdos 272/ErdosReplay/build-nine.sh"
       - "Erdos 272/ErdosReplay/Checker.lean"
       - "Erdos 272/Star/**"
       - "Erdos 272/Erdos272N=13and14.lean"
@@ -36,3 +43,9 @@ jobs:
           lake exe cache get
       - name: Compile mathematical modules
         run: lake build Optional
+      - name: Check the packed anchor example
+        run: lake build ErdosReplay.AnchorExample
+      - name: Verify the forced-nine bounds
+        run: bash ErdosReplay/build-nine.sh
+      - name: Compile the combined mathematical proof
+        run: lake env lean Erdos272N=13and14.lean

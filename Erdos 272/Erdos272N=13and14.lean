@@ -1,6 +1,8 @@
-import Mathlib
+import ErdosReplay.NineBounds
+import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Nat.Choose.Basic
 import Optional.CoreRules
-import Optional.SignedIncidence
+import Optional.RankCases
 import Optional.LowerBounds
 
 /-!
@@ -8,12 +10,32 @@ import Optional.LowerBounds
 
 Combined formalization draft, intended for Lean 4.19 + Mathlib.
 The lower-bound witnesses and supporting lemmas are in the Optional library.
-The exact-value theorem is conditional on the named remaining obligations.
+Both exact-value theorems still require the four-core upper bound.
 No search log is treated as a theorem, and no additional axioms are declared.
 Bit i encodes integer i+1; zero is excluded (harmless for maxima > 1).
 -/
 
 namespace Erdos272
+
+def apTable13 : Array Bool := apLookup 13
+
+def fastAP13 (s : Nat) : Bool := apFromTable 13 apTable13 s
+
+theorem fastAP13_eq (s : Nat) : fastAP13 s = isAP 13 s :=
+  apFromTable_eq 13 s
+
+theorem apTable13_correct : ∀ s ∈ Finset.range (2^13), fastAP13 s = isAP 13 s :=
+  fun s _ => fastAP13_eq s
+
+def apTable14 : Array Bool := apLookup 14
+
+def fastAP14 (s : Nat) : Bool := apFromTable 14 apTable14 s
+
+theorem fastAP14_eq (s : Nat) : fastAP14 s = isAP 14 s :=
+  apFromTable_eq 14 s
+
+theorem apTable14_correct : ∀ s ∈ Finset.range (2^14), fastAP14 s = isAP 14 s :=
+  fun s _ => fastAP14_eq s
 
 /-- Number of j-term AP subsets of s. -/
 def apCount (n j s : Nat) : Nat :=
@@ -21,82 +43,78 @@ def apCount (n j s : Nat) : Nat :=
 
 
 /-- Full signed kernel for n=13,14: mu(j-1) on j-term APs. -/
-def gFull (n s : Nat) : Int :=
+private def gFromAPLists (aps : Nat → List Nat) (n s : Nat) : Int :=
+  let count := fun j => ((aps j).filter fun t => contained t s).length
   let k := setSize n s
   1 - (k : Int) + (Nat.choose k 2 : Int)
-    - (apCount n 3 s : Int) - (apCount n 4 s : Int)
-    - (apCount n 6 s : Int) + (apCount n 7 s : Int)
-    - (apCount n 8 s : Int) + (apCount n 11 s : Int)
-    - (apCount n 12 s : Int) - (apCount n 14 s : Int)
+    - (count 3 : Int) - (count 4 : Int)
+    - (count 6 : Int) + (count 7 : Int)
+    - (count 8 : Int) + (count 11 : Int)
+    - (count 12 : Int) - (count 14 : Int)
 
-def fullKernelCheck (n s : Nat) : Bool :=
-  if 0 < s then decide (0 ≤ gFull n s ∧ (gFull n s = 0 ↔ isAP n s = true))
+def gFull (n s : Nat) : Int := gFromAPLists (apMasks n) n s
+
+private def kernelCheckWith (aps : Nat → List Nat) (test : Nat → Bool) (n s : Nat) : Bool :=
+  if 0 < s then
+    let g := gFromAPLists aps n s
+    decide (0 ≤ g ∧ (g = 0 ↔ test s = true))
   else true
 
-def incidence (s t : Nat) : Int := if contained t s then 1 else 0
+def fullKernelCheck (n s : Nat) : Bool := kernelCheckWith (apMasks n) (isAP n) n s
 
-def fullFeatures (n : Nat) : List Nat :=
-  0 :: ([1, 2, 3, 4, 6, 7, 8, 11, 12, 14].flatMap (apMasks n))
+private def kernelScan (n : Nat) : Bool :=
+  let aps := ((List.range 15).map (apMasks n)).toArray
+  let table := apLookup n
+  (List.range (2^n)).all (kernelCheckWith (fun j => aps[j]?.getD []) (apFromTable n table) n)
 
-def fullExpansionCheck (n a d h : Nat) : Bool :=
-  if 0 < d ∧ a + 2*h*d < n then
-    (fullFeatures n).all fun t => decide (
-      incidence (apMask a d (2*h+1)) t =
-        incidence (apMask a d (2*h)) t +
-        incidence (apMask (a+d) d (2*h)) t -
-        incidence (apMask (a+d) d (2*h-1)) t +
-        incidence (apMask a (h*d) 3) t -
-        incidence (apMask a (h*d) 2) t -
-        incidence (apMask (a+h*d) (h*d) 2) t +
-        incidence (2^(a+h*d)) t)
-  else true
+private theorem kernelScan_eq (n : Nat) :
+    kernelScan n = (List.range (2^n)).all (fullKernelCheck n) := by
+  have h (j : Nat) (hj : j < 15) :
+      (((List.range 15).map (apMasks n)).toArray)[j]?.getD [] = apMasks n j := by
+    simp [List.getElem?_toArray, List.getElem?_map, List.getElem?_range hj]
+  unfold kernelScan
+  apply congrArg ((List.range (2^n)).all)
+  funext s
+  simp only [fullKernelCheck, kernelCheckWith, apFromTable_eq, gFromAPLists, h 3 (by decide),
+    h 4 (by decide), h 6 (by decide), h 7 (by decide), h 8 (by decide), h 11 (by decide),
+    h 12 (by decide), h 14 (by decide)]
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem fullKernel13_check : (List.range (2 ^ 13)).all (fullKernelCheck 13) = true := by
+  rw [← kernelScan_eq]
   native_decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem fullExpansion13_check :
-    ([2,4] : List Nat).all (fun h => (List.range 13).all (fun a =>
-      (List.range 14).all (fun d => fullExpansionCheck 13 a d h))) = true := by
-  native_decide
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem fullKernel14_check : (List.range (2 ^ 14)).all (fullKernelCheck 14) = true := by
+  rw [← kernelScan_eq]
   native_decide
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem fullExpansion14_check :
-    ([2,4] : List Nat).all (fun h => (List.range 14).all (fun a =>
-      (List.range 15).all (fun d => fullExpansionCheck 14 a d h))) = true := by
-  native_decide
 
-/-- Every valid family extends to a maximal one in the finite universe. -/
-theorem maximalExtension (n : Nat) (F : Finset Nat) (hv : Valid n F) :
-    ∃ G : Finset Nat, F ⊆ G ∧ Valid n G ∧ MaximalValid n G := by
-  classical
-  have bound (G : Finset Nat) (hg : Valid n G) : G.card ≤ 2^n := by
-    have hsub : G ⊆ Finset.range (2^n) := fun a ha => Finset.mem_range.mpr (hg.1 a ha).2
-    simpa using Finset.card_le_card hsub
-  let P : Nat → Prop := fun k => ∃ G : Finset Nat,
-    F ⊆ G ∧ Valid n G ∧ 2^n - G.card = k
-  have hP : ∃ k, P k := ⟨2^n - F.card, F, fun _ h => h, hv, rfl⟩
-  obtain ⟨G, hFG, hG, hd⟩ := Nat.find_spec hP
-  refine ⟨G, hFG, hG, ?_⟩
-  intro H hH hGH
-  have hm : P (2^n - H.card) :=
-    ⟨H, fun a ha => hGH (hFG ha), hH, rfl⟩
-  have hmin := Nat.find_min' hP hm
-  have hbG := bound G hG
-  have hbH := bound H hH
-  have hc : H.card ≤ G.card := by omega
-  exact (Finset.eq_of_subset_of_card_le hGH hc).symm
+private theorem checkedColorCover {P : Finset Nat} {C : List (List Nat)}
+    (h : (P.sort (· ≤ ·)).isSublist C.flatten.mergeSort = true) :
+    ∀ a ∈ P, ∃ i : Fin C.length, a ∈ (C.get i).toFinset := by
+  intro a ha
+  have hmem := (List.isSublist_iff_sublist.mp h).subset ((Finset.mem_sort (· ≤ ·)).mpr ha)
+  obtain ⟨cls, hcls, hm⟩ := List.mem_flatten.mp (List.mem_mergeSort.mp hmem)
+  obtain ⟨i, rfl⟩ := List.mem_iff_get.mp hcls
+  exact ⟨i, List.mem_toFinset.mpr hm⟩
 
-def exc13_0 : List Nat := [124, 341, 20, 80, 17, 272]
+private def checkColorIndependence (n : Nat) (C : List (List Nat)) : Bool :=
+  let table := apLookup n
+  C.all fun cls => cls.all fun a => cls.all fun b => a == b || !(apFromTable n table (a &&& b))
+
+private theorem checkedColorIndependence {n : Nat} {C : List (List Nat)}
+    (h : checkColorIndependence n C = true) :
+    ∀ i : Fin C.length, ∀ a ∈ (C.get i).toFinset, ∀ b ∈ (C.get i).toFinset,
+      a ≠ b → isAP n (a &&& b) = false := by
+  simp only [checkColorIndependence, List.all_eq_true, Bool.or_eq_true,
+    beq_iff_eq, Bool.not_eq_true', apFromTable_eq] at h
+  intro i a ha b hb hne
+  exact (h _ (List.get_mem C i) _ (List.mem_toFinset.mp ha) _
+    (List.mem_toFinset.mp hb)).resolve_left hne
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -111,8 +129,6 @@ theorem exc13_0_bound (F : Finset Nat) (hv : Valid 13 F) (hs : ¬ Starred 13 F)
   intro a ha
   exact exc13_0_star a (family_subset_candidatePool F hv hm exc13_0 he ha)
 
-def exc13_1 : List Nat := [248, 682, 40, 160, 34, 544]
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc13_1_star : ∀ a ∈ candidatePool 13 exc13_1, contained (2^5) a = true := by
@@ -126,8 +142,6 @@ theorem exc13_1_bound (F : Finset Nat) (hv : Valid 13 F) (hs : ¬ Starred 13 F)
   intro a ha
   exact exc13_1_star a (family_subset_candidatePool F hv hm exc13_1 he ha)
 
-def exc13_2 : List Nat := [496, 1364, 80, 320, 68, 1088]
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc13_2_star : ∀ a ∈ candidatePool 13 exc13_2, contained (2^6) a = true := by
@@ -140,8 +154,6 @@ theorem exc13_2_bound (F : Finset Nat) (hv : Valid 13 F) (hs : ¬ Starred 13 F)
   refine ⟨⟨6, by decide⟩, ?_⟩
   intro a ha
   exact exc13_2_star a (family_subset_candidatePool F hv hm exc13_2 he ha)
-
-def exc13_3 : List Nat := [496, 4681, 80, 320, 65, 4160]
 
 def exc13_3_colors : List (List Nat) := [
   [65],
@@ -231,15 +243,15 @@ def exc13_3_colors : List (List Nat) := [
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc13_3_cover : ∀ a ∈ candidatePool 13 exc13_3,
-    ∃ i : Fin exc13_3_colors.length, a ∈ (exc13_3_colors.get i).toFinset := by
-  native_decide
+    ∃ i : Fin exc13_3_colors.length, a ∈ (exc13_3_colors.get i).toFinset :=
+  checkedColorCover (P := candidatePool 13 exc13_3) (C := exc13_3_colors) (by native_decide)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc13_3_ind : ∀ i : Fin exc13_3_colors.length,
     ∀ a ∈ (exc13_3_colors.get i).toFinset, ∀ b ∈ (exc13_3_colors.get i).toFinset,
-    a ≠ b → isAP 13 (a &&& b) = false := by
-  native_decide
+    a ≠ b → isAP 13 (a &&& b) = false :=
+  checkedColorIndependence (n := 13) (C := exc13_3_colors) (by native_decide)
 
 theorem exc13_3_bound (F : Finset Nat) (hv : Valid 13 F) (_hs : ¬ Starred 13 F)
     (hm : MinTwo 13 F) (he : exc13_3.toFinset ⊆ F) : F.card ≤ 82 := by
@@ -247,8 +259,6 @@ theorem exc13_3_bound (F : Finset Nat) (hv : Valid 13 F) (_hs : ¬ Starred 13 F)
     (fun a ha => exc13_3_cover a (family_subset_candidatePool F hv hm exc13_3 he ha)) exc13_3_ind
   have hl : exc13_3_colors.length ≤ 82 := by native_decide
   exact le_trans hc hl
-
-def exc13_4 : List Nat := [1364, 4681, 68, 1088, 65, 4160]
 
 def exc13_4_colors : List (List Nat) := [
   [4680],
@@ -337,15 +347,15 @@ def exc13_4_colors : List (List Nat) := [
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc13_4_cover : ∀ a ∈ candidatePool 13 exc13_4,
-    ∃ i : Fin exc13_4_colors.length, a ∈ (exc13_4_colors.get i).toFinset := by
-  native_decide
+    ∃ i : Fin exc13_4_colors.length, a ∈ (exc13_4_colors.get i).toFinset :=
+  checkedColorCover (P := candidatePool 13 exc13_4) (C := exc13_4_colors) (by native_decide)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc13_4_ind : ∀ i : Fin exc13_4_colors.length,
     ∀ a ∈ (exc13_4_colors.get i).toFinset, ∀ b ∈ (exc13_4_colors.get i).toFinset,
-    a ≠ b → isAP 13 (a &&& b) = false := by
-  native_decide
+    a ≠ b → isAP 13 (a &&& b) = false :=
+  checkedColorIndependence (n := 13) (C := exc13_4_colors) (by native_decide)
 
 theorem exc13_4_bound (F : Finset Nat) (hv : Valid 13 F) (_hs : ¬ Starred 13 F)
     (hm : MinTwo 13 F) (he : exc13_4.toFinset ⊆ F) : F.card ≤ 82 := by
@@ -353,8 +363,6 @@ theorem exc13_4_bound (F : Finset Nat) (hv : Valid 13 F) (_hs : ¬ Starred 13 F)
     (fun a ha => exc13_4_cover a (family_subset_candidatePool F hv hm exc13_4 he ha)) exc13_4_ind
   have hl : exc13_4_colors.length ≤ 82 := by native_decide
   exact le_trans hc hl
-
-def exc13_5 : List Nat := [992, 2728, 160, 640, 136, 2176]
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -369,8 +377,6 @@ theorem exc13_5_bound (F : Finset Nat) (hv : Valid 13 F) (hs : ¬ Starred 13 F)
   intro a ha
   exact exc13_5_star a (family_subset_candidatePool F hv hm exc13_5 he ha)
 
-def exc13_6 : List Nat := [1984, 5456, 320, 1280, 272, 4352]
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc13_6_star : ∀ a ∈ candidatePool 13 exc13_6, contained (2^8) a = true := by
@@ -383,11 +389,6 @@ theorem exc13_6_bound (F : Finset Nat) (hv : Valid 13 F) (hs : ¬ Starred 13 F)
   refine ⟨⟨8, by decide⟩, ?_⟩
   intro a ha
   exact exc13_6_star a (family_subset_candidatePool F hv hm exc13_6 he ha)
-
-def exceptionalMasks13 : List (List Nat) := [exc13_0, exc13_1, exc13_2, exc13_3, exc13_4, exc13_5, exc13_6]
-
-def Exceptional13 (F : Finset Nat) : Prop :=
-  ∃ E ∈ exceptionalMasks13, E.toFinset ⊆ F
 
 theorem exceptional13_bound (F : Finset Nat) (hv : Valid 13 F)
     (hs : ¬ Starred 13 F) (he : Exceptional13 F) : F.card ≤ 82 := by
@@ -411,8 +412,6 @@ theorem exceptional13_bound (F : Finset Nat) (hv : Valid 13 F)
   · subst E
     exact exc13_6_bound F hv hs hm hsub
 
-def exc14_0 : List Nat := [124, 341, 20, 80, 17, 272]
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_0_star : ∀ a ∈ candidatePool 14 exc14_0, contained (2^4) a = true := by
@@ -425,8 +424,6 @@ theorem exc14_0_bound (F : Finset Nat) (hv : Valid 14 F) (hs : ¬ Starred 14 F)
   refine ⟨⟨4, by decide⟩, ?_⟩
   intro a ha
   exact exc14_0_star a (family_subset_candidatePool F hv hm exc14_0 he ha)
-
-def exc14_1 : List Nat := [248, 682, 40, 160, 34, 544]
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -441,8 +438,6 @@ theorem exc14_1_bound (F : Finset Nat) (hv : Valid 14 F) (hs : ¬ Starred 14 F)
   intro a ha
   exact exc14_1_star a (family_subset_candidatePool F hv hm exc14_1 he ha)
 
-def exc14_2 : List Nat := [496, 1364, 80, 320, 68, 1088]
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_2_star : ∀ a ∈ candidatePool 14 exc14_2, contained (2^6) a = true := by
@@ -455,8 +450,6 @@ theorem exc14_2_bound (F : Finset Nat) (hv : Valid 14 F) (hs : ¬ Starred 14 F)
   refine ⟨⟨6, by decide⟩, ?_⟩
   intro a ha
   exact exc14_2_star a (family_subset_candidatePool F hv hm exc14_2 he ha)
-
-def exc14_3 : List Nat := [496, 4681, 80, 320, 65, 4160]
 
 def exc14_3_colors : List (List Nat) := [
   [65],
@@ -559,15 +552,15 @@ def exc14_3_colors : List (List Nat) := [
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_3_cover : ∀ a ∈ candidatePool 14 exc14_3,
-    ∃ i : Fin exc14_3_colors.length, a ∈ (exc14_3_colors.get i).toFinset := by
-  native_decide
+    ∃ i : Fin exc14_3_colors.length, a ∈ (exc14_3_colors.get i).toFinset :=
+  checkedColorCover (P := candidatePool 14 exc14_3) (C := exc14_3_colors) (by native_decide)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_3_ind : ∀ i : Fin exc14_3_colors.length,
     ∀ a ∈ (exc14_3_colors.get i).toFinset, ∀ b ∈ (exc14_3_colors.get i).toFinset,
-    a ≠ b → isAP 14 (a &&& b) = false := by
-  native_decide
+    a ≠ b → isAP 14 (a &&& b) = false :=
+  checkedColorIndependence (n := 14) (C := exc14_3_colors) (by native_decide)
 
 theorem exc14_3_bound (F : Finset Nat) (hv : Valid 14 F) (_hs : ¬ Starred 14 F)
     (hm : MinTwo 14 F) (he : exc14_3.toFinset ⊆ F) : F.card ≤ 95 := by
@@ -575,8 +568,6 @@ theorem exc14_3_bound (F : Finset Nat) (hv : Valid 14 F) (_hs : ¬ Starred 14 F)
     (fun a ha => exc14_3_cover a (family_subset_candidatePool F hv hm exc14_3 he ha)) exc14_3_ind
   have hl : exc14_3_colors.length ≤ 95 := by native_decide
   exact le_trans hc hl
-
-def exc14_4 : List Nat := [1364, 4681, 68, 1088, 65, 4160]
 
 def exc14_4_colors : List (List Nat) := [
   [65],
@@ -679,15 +670,15 @@ def exc14_4_colors : List (List Nat) := [
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_4_cover : ∀ a ∈ candidatePool 14 exc14_4,
-    ∃ i : Fin exc14_4_colors.length, a ∈ (exc14_4_colors.get i).toFinset := by
-  native_decide
+    ∃ i : Fin exc14_4_colors.length, a ∈ (exc14_4_colors.get i).toFinset :=
+  checkedColorCover (P := candidatePool 14 exc14_4) (C := exc14_4_colors) (by native_decide)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_4_ind : ∀ i : Fin exc14_4_colors.length,
     ∀ a ∈ (exc14_4_colors.get i).toFinset, ∀ b ∈ (exc14_4_colors.get i).toFinset,
-    a ≠ b → isAP 14 (a &&& b) = false := by
-  native_decide
+    a ≠ b → isAP 14 (a &&& b) = false :=
+  checkedColorIndependence (n := 14) (C := exc14_4_colors) (by native_decide)
 
 theorem exc14_4_bound (F : Finset Nat) (hv : Valid 14 F) (_hs : ¬ Starred 14 F)
     (hm : MinTwo 14 F) (he : exc14_4.toFinset ⊆ F) : F.card ≤ 95 := by
@@ -695,8 +686,6 @@ theorem exc14_4_bound (F : Finset Nat) (hv : Valid 14 F) (_hs : ¬ Starred 14 F)
     (fun a ha => exc14_4_cover a (family_subset_candidatePool F hv hm exc14_4 he ha)) exc14_4_ind
   have hl : exc14_4_colors.length ≤ 95 := by native_decide
   exact le_trans hc hl
-
-def exc14_5 : List Nat := [992, 2728, 160, 640, 136, 2176]
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -710,8 +699,6 @@ theorem exc14_5_bound (F : Finset Nat) (hv : Valid 14 F) (hs : ¬ Starred 14 F)
   refine ⟨⟨7, by decide⟩, ?_⟩
   intro a ha
   exact exc14_5_star a (family_subset_candidatePool F hv hm exc14_5 he ha)
-
-def exc14_6 : List Nat := [992, 9362, 160, 640, 130, 8320]
 
 def exc14_6_colors : List (List Nat) := [
   [130],
@@ -813,15 +800,15 @@ def exc14_6_colors : List (List Nat) := [
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_6_cover : ∀ a ∈ candidatePool 14 exc14_6,
-    ∃ i : Fin exc14_6_colors.length, a ∈ (exc14_6_colors.get i).toFinset := by
-  native_decide
+    ∃ i : Fin exc14_6_colors.length, a ∈ (exc14_6_colors.get i).toFinset :=
+  checkedColorCover (P := candidatePool 14 exc14_6) (C := exc14_6_colors) (by native_decide)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_6_ind : ∀ i : Fin exc14_6_colors.length,
     ∀ a ∈ (exc14_6_colors.get i).toFinset, ∀ b ∈ (exc14_6_colors.get i).toFinset,
-    a ≠ b → isAP 14 (a &&& b) = false := by
-  native_decide
+    a ≠ b → isAP 14 (a &&& b) = false :=
+  checkedColorIndependence (n := 14) (C := exc14_6_colors) (by native_decide)
 
 theorem exc14_6_bound (F : Finset Nat) (hv : Valid 14 F) (_hs : ¬ Starred 14 F)
     (hm : MinTwo 14 F) (he : exc14_6.toFinset ⊆ F) : F.card ≤ 95 := by
@@ -829,8 +816,6 @@ theorem exc14_6_bound (F : Finset Nat) (hv : Valid 14 F) (_hs : ¬ Starred 14 F)
     (fun a ha => exc14_6_cover a (family_subset_candidatePool F hv hm exc14_6 he ha)) exc14_6_ind
   have hl : exc14_6_colors.length ≤ 95 := by native_decide
   exact le_trans hc hl
-
-def exc14_7 : List Nat := [2728, 9362, 136, 2176, 130, 8320]
 
 def exc14_7_colors : List (List Nat) := [
   [130],
@@ -933,15 +918,15 @@ def exc14_7_colors : List (List Nat) := [
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_7_cover : ∀ a ∈ candidatePool 14 exc14_7,
-    ∃ i : Fin exc14_7_colors.length, a ∈ (exc14_7_colors.get i).toFinset := by
-  native_decide
+    ∃ i : Fin exc14_7_colors.length, a ∈ (exc14_7_colors.get i).toFinset :=
+  checkedColorCover (P := candidatePool 14 exc14_7) (C := exc14_7_colors) (by native_decide)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_7_ind : ∀ i : Fin exc14_7_colors.length,
     ∀ a ∈ (exc14_7_colors.get i).toFinset, ∀ b ∈ (exc14_7_colors.get i).toFinset,
-    a ≠ b → isAP 14 (a &&& b) = false := by
-  native_decide
+    a ≠ b → isAP 14 (a &&& b) = false :=
+  checkedColorIndependence (n := 14) (C := exc14_7_colors) (by native_decide)
 
 theorem exc14_7_bound (F : Finset Nat) (hv : Valid 14 F) (_hs : ¬ Starred 14 F)
     (hm : MinTwo 14 F) (he : exc14_7.toFinset ⊆ F) : F.card ≤ 95 := by
@@ -949,8 +934,6 @@ theorem exc14_7_bound (F : Finset Nat) (hv : Valid 14 F) (_hs : ¬ Starred 14 F)
     (fun a ha => exc14_7_cover a (family_subset_candidatePool F hv hm exc14_7 he ha)) exc14_7_ind
   have hl : exc14_7_colors.length ≤ 95 := by native_decide
   exact le_trans hc hl
-
-def exc14_8 : List Nat := [1984, 5456, 320, 1280, 272, 4352]
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -965,8 +948,6 @@ theorem exc14_8_bound (F : Finset Nat) (hv : Valid 14 F) (hs : ¬ Starred 14 F)
   intro a ha
   exact exc14_8_star a (family_subset_candidatePool F hv hm exc14_8 he ha)
 
-def exc14_9 : List Nat := [3968, 10912, 640, 2560, 544, 8704]
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem exc14_9_star : ∀ a ∈ candidatePool 14 exc14_9, contained (2^9) a = true := by
@@ -979,11 +960,6 @@ theorem exc14_9_bound (F : Finset Nat) (hv : Valid 14 F) (hs : ¬ Starred 14 F)
   refine ⟨⟨9, by decide⟩, ?_⟩
   intro a ha
   exact exc14_9_star a (family_subset_candidatePool F hv hm exc14_9 he ha)
-
-def exceptionalMasks14 : List (List Nat) := [exc14_0, exc14_1, exc14_2, exc14_3, exc14_4, exc14_5, exc14_6, exc14_7, exc14_8, exc14_9]
-
-def Exceptional14 (F : Finset Nat) : Prop :=
-  ∃ E ∈ exceptionalMasks14, E.toFinset ⊆ F
 
 theorem exceptional14_bound (F : Finset Nat) (hv : Valid 14 F)
     (hs : ¬ Starred 14 F) (he : Exceptional14 F) : F.card ≤ 95 := by
@@ -1056,10 +1032,8 @@ theorem exactMaskCoverage14_check :
     (directExact14 ++ membershipExact14).toFinset := by
   native_decide
 
-/-- The remaining upper-bound obligations are mathematical propositions,
-not custom axioms. The four field is the full unrestricted core theorem:
-for n=14 its archived proof uses 101 full masks, 8 exact masks and 48
-membership subcases. Compiling this file does not discharge these fields. -/
+/-- Upper-bound steps for valid families. The instances at 13 and 14
+require the four-core bound. -/
 structure UpperObligations (n B : Nat) (Exceptional : Finset Nat → Prop) : Prop where
   star : ∀ F : Finset Nat, Valid n F → Starred n F → F.card ≤ B
   rankReduction : ∀ F : Finset Nat, Valid n F → MaximalValid n F → ¬ Starred n F →
@@ -1101,37 +1075,37 @@ theorem exact13and14_of_obligations
     ExactValue 13 82 ∧ ExactValue 14 95 :=
   ⟨exact13_of_obligations h13, exact14_of_obligations h14⟩
 
+theorem exact13_of_rankReduction_and_four
+    (rankReduction : ∀ F : Finset Nat, Valid 13 F → MaximalValid 13 F → ¬ Starred 13 F →
+      82 < F.card → Exceptional13 F ∨ ForcedNine 13 F ∨ Four 13 F)
+    (four : ∀ F : Finset Nat, Valid 13 F → MaximalValid 13 F → ¬ Starred 13 F →
+      Four 13 F → F.card ≤ 82) :
+    ExactValue 13 82 :=
+  exact13_of_obligations
+    ⟨ErdosReplay.StarBridge.star13_bound, rankReduction, ErdosReplay.nine13_bound, four⟩
+
+theorem exact14_of_rankReduction_and_four
+    (rankReduction : ∀ F : Finset Nat, Valid 14 F → MaximalValid 14 F → ¬ Starred 14 F →
+      95 < F.card → Exceptional14 F ∨ ForcedNine 14 F ∨ Four 14 F)
+    (four : ∀ F : Finset Nat, Valid 14 F → MaximalValid 14 F → ¬ Starred 14 F →
+      Four 14 F → F.card ≤ 95) :
+    ExactValue 14 95 :=
+  exact14_of_obligations
+    ⟨ErdosReplay.StarBridge.star14_bound, rankReduction, ErdosReplay.nine14_bound, four⟩
+
+theorem exact13_of_four
+    (four : ∀ F : Finset Nat, Valid 13 F → MaximalValid 13 F → ¬ Starred 13 F →
+      Four 13 F → F.card ≤ 82) :
+    ExactValue 13 82 :=
+  exact13_of_rankReduction_and_four rankReduction13 four
+
+theorem exact14_of_four
+    (four : ∀ F : Finset Nat, Valid 14 F → MaximalValid 14 F → ¬ Starred 14 F →
+      Four 14 F → F.card ≤ 95) :
+    ExactValue 14 95 :=
+  exact14_of_rankReduction_and_four rankReduction14 four
+
 open scoped BigOperators
-
-def apTable13 : Array Bool := ((List.range (2^13)).map (isAP 13)).toArray
-
-def fastAP13 (s : Nat) : Bool :=
-  if s < 2^13 then apTable13[s]! else isAP 13 s
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem apTable13_correct : ∀ s ∈ Finset.range (2^13), fastAP13 s = isAP 13 s := by
-  native_decide
-
-theorem fastAP13_eq (s : Nat) : fastAP13 s = isAP 13 s := by
-  by_cases h : s < 2^13
-  · exact apTable13_correct s (Finset.mem_range.mpr h)
-  · simp only [fastAP13, if_neg h]
-
-def apTable14 : Array Bool := ((List.range (2^14)).map (isAP 14)).toArray
-
-def fastAP14 (s : Nat) : Bool :=
-  if s < 2^14 then apTable14[s]! else isAP 14 s
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem apTable14_correct : ∀ s ∈ Finset.range (2^14), fastAP14 s = isAP 14 s := by
-  native_decide
-
-theorem fastAP14_eq (s : Nat) : fastAP14 s = isAP 14 s := by
-  by_cases h : s < 2^14
-  · exact apTable14_correct s (Finset.mem_range.mpr h)
-  · simp only [fastAP14, if_neg h]
 
 def fastAP (n s : Nat) : Bool :=
   if n = 13 then fastAP13 s else if n = 14 then fastAP14 s else isAP n s
@@ -1296,3 +1270,9 @@ end Erdos272
 #print axioms Erdos272.lower14
 #print axioms Erdos272.exact13and14_of_obligations
 #print axioms Erdos272.checkCliqueCert_sound
+
+#print axioms Erdos272.exact13_of_rankReduction_and_four
+#print axioms Erdos272.exact14_of_rankReduction_and_four
+
+#print axioms Erdos272.exact13_of_four
+#print axioms Erdos272.exact14_of_four
