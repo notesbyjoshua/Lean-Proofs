@@ -1,0 +1,258 @@
+name: Verify Erdos 272 in parallel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erdos272-final-${{ github.sha }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: "Erdos 272"
+
+env:
+  LEAN_NUM_THREADS: "2"
+
+jobs:
+  mathematics:
+    name: Mathematical modules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Install pinned Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Prepare pinned dependencies
+        run: |
+          lean --version
+          lake --version
+          lake exe cache get
+          git diff --exit-code -- lean-toolchain lake-manifest.json
+      - name: Verify mathematical proofs and forced-nine bounds
+        run: |
+          set -euo pipefail
+          {
+            git rev-parse HEAD
+            lake build Optional ErdosReplay.AnchorExample ErdosReplay.Finite ErdosReplay.StarData
+            bash ErdosReplay/build-nine.sh
+            lake env lean -o '.lake/build/lib/lean/Erdos272N=13and14.olean' 'Erdos272N=13and14.lean'
+          } 2>&1 | tee mathematics.log
+          tar -czf mathematics.tar.gz -C .lake/build/lib/lean .
+      - name: Upload mathematical build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: erdos272-mathematics
+          path: Erdos 272/mathematics.tar.gz
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 30
+      - name: Preserve mathematical build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erdos272-mathematics-log
+          path: Erdos 272/mathematics.log
+          if-no-files-found: ignore
+          overwrite: true
+
+  certificates:
+    name: Certificate shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Install pinned Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Prepare pinned dependencies
+        run: |
+          lean --version
+          lake --version
+          lake exe cache get
+          git diff --exit-code -- lean-toolchain lake-manifest.json
+      - name: Assign certificates by estimated workload
+        run: |
+          python3 - "$SHARD" <<'PY' > modules.txt
+          import csv
+          import sys
+          from pathlib import Path
+
+          with open('manifest.tsv', newline='') as f:
+              rows = list(csv.DictReader(f, delimiter='\t'))
+          expected = {f'Case{i:04d}' for i in range(825)}
+          actual = {p.stem for p in Path('ErdosReplay/Cases').glob('Case*.lean')}
+          names = [row['module'] for row in rows]
+          if len(names) != 825 or set(names) != expected or actual != expected:
+              raise SystemExit('Certificate manifest or source coverage mismatch')
+
+          # Node count plus a fixed per-module cost is a scheduling heuristic only.
+          groups = [[] for _ in range(12)]
+          loads = [0] * 12
+          for row in sorted(rows, key=lambda r: (-int(r['nodes']), r['module'])):
+              shard = min(range(12), key=lambda i: (loads[i], i))
+              groups[shard].append(row['module'])
+              loads[shard] += int(row['nodes']) + 5000
+          for name in sorted(groups[int(sys.argv[1])]):
+              print('ErdosReplay.Cases.' + name)
+          PY
+          cat modules.txt
+      - name: Verify assigned certificates
+        run: |
+          set -euo pipefail
+          mapfile -t targets < modules.txt
+          test "${#targets[@]}" -gt 0
+          lake build "${targets[@]}" 2>&1 | tee "shard-$SHARD.log"
+
+          # Transfer only this shard's compiled certificate modules.
+          sed 's|\.|/|g; s|$|.olean|' modules.txt > case-oleans.txt
+          tar -czf "cases-$SHARD.tar.gz" -C .lake/build/lib/lean -T "$PWD/case-oleans.txt"
+      - name: Upload compiled certificates
+        uses: actions/upload-artifact@v4
+        with:
+          name: erdos272-cases-${{ matrix.shard }}
+          path: Erdos 272/cases-${{ matrix.shard }}.tar.gz
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 30
+      - name: Preserve shard log and assignment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erdos272-log-${{ matrix.shard }}
+          path: |
+            Erdos 272/shard-${{ matrix.shard }}.log
+            Erdos 272/modules.txt
+          if-no-files-found: ignore
+          overwrite: true
+
+  exact:
+    name: Prove exact values and audit axioms
+    needs: [mathematics, certificates]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Install pinned Lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Prepare pinned dependencies
+        run: |
+          lean --version
+          lake --version
+          lake exe cache get
+          git diff --exit-code -- lean-toolchain lake-manifest.json
+      - name: Download mathematical build
+        uses: actions/download-artifact@v4
+        with:
+          name: erdos272-mathematics
+          path: ${{ github.workspace }}/proof-artifacts/math
+      - name: Download certificate shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: erdos272-cases-*
+          merge-multiple: true
+          path: ${{ github.workspace }}/proof-artifacts/cases
+      - name: Check all 825 modules and restore compiled artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p .lake/build/lib/lean
+          tar -xzf "$GITHUB_WORKSPACE/proof-artifacts/math/mathematics.tar.gz" -C .lake/build/lib/lean
+          : > actual-oleans.txt
+          for shard in $(seq 0 11); do
+            archive="$GITHUB_WORKSPACE/proof-artifacts/cases/cases-$shard.tar.gz"
+            test -s "$archive"
+            tar -tzf "$archive" >> actual-oleans.txt
+            tar -xzf "$archive" -C .lake/build/lib/lean
+          done
+          for i in $(seq 0 824); do
+            printf 'ErdosReplay/Cases/Case%04d.olean\n' "$i"
+          done > expected-oleans.txt
+          LC_ALL=C sort actual-oleans.txt > sorted-oleans.txt
+          diff -u expected-oleans.txt sorted-oleans.txt
+          echo 'All 825 certificate modules present exactly once across shards.'
+      - name: Compile archive and unconditional exact-value theorems
+        run: |
+          set -euo pipefail
+          # Direct Lean imports reuse the checked .olean files; invoking a fresh
+          # Lake build here could invalidate build traces and replay the archive.
+          {
+            git rev-parse HEAD
+            lean --version
+            lake --version
+            lake env lean -o .lake/build/lib/lean/ErdosReplay/Coverage.olean ErdosReplay/Coverage.lean
+            lake env lean -o .lake/build/lib/lean/ErdosReplay/CoreBounds.olean ErdosReplay/CoreBounds.lean
+            lake env lean -o .lake/build/lib/lean/ErdosReplay/Exact.olean ErdosReplay/Exact.lean
+          } 2>&1 | tee exact-build.log
+      - name: Check exact theorem types and axiom dependencies
+        run: |
+          set -euo pipefail
+          cat > FinalAudit.lean <<'LEAN'
+          import ErdosReplay.Exact
+
+          example : Erdos272.ExactValue 13 82 := Erdos272.exact13
+          example : Erdos272.ExactValue 14 95 := Erdos272.exact14
+
+          #print axioms Erdos272.exact13
+          #print axioms Erdos272.exact14
+          LEAN
+          lake env lean FinalAudit.lean 2>&1 | tee final-axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          log = Path('final-axioms.log').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound', 'Lean.ofReduceBool'}
+          for theorem in ('Erdos272.exact13', 'Erdos272.exact14'):
+              name = re.escape(theorem)
+              match = re.search(r"'" + name + r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
+              if match:
+                  axioms = {a.strip() for a in match.group(1).split(',') if a.strip()}
+              elif re.search(r"'" + name + r"'\s+does not depend on any axioms", log):
+                  axioms = set()
+              else:
+                  raise SystemExit(f'Missing axiom audit for {theorem}')
+              unexpected = axioms - allowed
+              if unexpected:
+                  raise SystemExit(f'{theorem}: unexpected axioms {sorted(unexpected)}')
+              print(f'{theorem}: PASS ({", ".join(sorted(axioms))})')
+          PY
+      - name: Preserve proof audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erdos272-final-proof-audit
+          path: |
+            Erdos 272/exact-build.log
+            Erdos 272/final-axioms.log
+            Erdos 272/FinalAudit.lean
+            Erdos 272/actual-oleans.txt
+            Erdos 272/lake-manifest.json
+            Erdos 272/lean-toolchain
+            Erdos 272/.lake/build/lib/lean/ErdosReplay/Exact.olean
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
