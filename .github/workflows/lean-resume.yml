@@ -1,0 +1,67 @@
+name: Resume Erdos 272 verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - start: 552
+            end: 619
+          - start: 620
+            end: 689
+          - start: 690
+            end: 759
+          - start: 760
+            end: 824
+
+    defaults:
+      run:
+        working-directory: "Erdos 272"
+
+    env:
+      LEAN_NUM_THREADS: "2"
+
+    steps:
+      - name: Checkout original proof version
+        uses: actions/checkout@v4
+        with:
+          ref: 50d3ecd4817fb4f6a5ca69823863c93ad284559b
+
+      - name: Install Elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install Lean
+        run: elan toolchain install leanprover/lean4:v4.19.0
+
+      - name: Prepare dependencies
+        run: |
+          lake update
+          lake exe cache get
+
+      - name: Verify remaining certificates
+        shell: bash
+        run: |
+          targets=()
+
+          if [ "${{ matrix.start }}" = "552" ]; then
+            targets+=("ErdosReplay.Cases.Case0549")
+          fi
+
+          for i in $(seq ${{ matrix.start }} ${{ matrix.end }}); do
+            printf -v target 'ErdosReplay.Cases.Case%04d' "$i"
+            targets+=("$target")
+          done
+
+          lake build "${targets[@]}"
