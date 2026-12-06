@@ -8,8 +8,8 @@ abbrev Partition := List (List Nat)
 private def partitions (source : String) : Array Partition :=
   ((Lean.Json.parse source >>= Lean.fromJson?).toOption).getD #[]
 
-def partitions13 := partitions (include_str "../Star/star13.json")
-def partitions14 := partitions (include_str "../Star/star14.json")
+def partitions13 := partitions (include_str "../N13N14/Star/star13.json")
+def partitions14 := partitions (include_str "../N13N14/Star/star14.json")
 
 def partitionOK (n m : Nat) (C : Partition) : Bool :=
   let table := apLookup n

@@ -42,9 +42,9 @@ jobs:
           set -euo pipefail
           {
             git rev-parse HEAD
-            lake build Optional ErdosReplay.AnchorExample ErdosReplay.Finite ErdosReplay.StarData
-            bash ErdosReplay/build-nine.sh
-            lake env lean -o '.lake/build/lib/lean/Erdos272N=13and14.olean' 'Erdos272N=13and14.lean'
+            lake build Optional N13N14Math ErdosReplay.AnchorExample ErdosReplay.Finite ErdosReplay.StarData
+            bash N13N14/ErdosReplay/build-nine.sh
+            lake env lean -R N13N14 -o '.lake/build/lib/lean/Erdos272N=13and14.olean' 'N13N14/Erdos272N=13and14.lean'
           } 2>&1 | tee mathematics.log
           tar -czf mathematics.tar.gz -C .lake/build/lib/lean .
       - name: Upload mathematical build artifacts
@@ -96,10 +96,10 @@ jobs:
           import sys
           from pathlib import Path
 
-          with open('manifest.tsv', newline='') as f:
+          with open('N13N14/manifest.tsv', newline='') as f:
               rows = list(csv.DictReader(f, delimiter='\t'))
           expected = {f'Case{i:04d}' for i in range(825)}
-          actual = {p.stem for p in Path('ErdosReplay/Cases').glob('Case*.lean')}
+          actual = {p.stem for p in Path('N13N14/ErdosReplay/Cases').glob('Case*.lean')}
           names = [row['module'] for row in rows]
           if len(names) != 825 or set(names) != expected or actual != expected:
               raise SystemExit('Certificate manifest or source coverage mismatch')
@@ -202,21 +202,30 @@ jobs:
             git rev-parse HEAD
             lean --version
             lake --version
-            lake env lean -o .lake/build/lib/lean/ErdosReplay/Coverage.olean ErdosReplay/Coverage.lean
-            lake env lean -o .lake/build/lib/lean/ErdosReplay/CoreBounds.olean ErdosReplay/CoreBounds.lean
-            lake env lean -o .lake/build/lib/lean/ErdosReplay/Exact.olean ErdosReplay/Exact.lean
+            lake env lean -R N13N14 -o .lake/build/lib/lean/ErdosReplay/Coverage.olean N13N14/ErdosReplay/Coverage.lean
+            lake env lean -R N13N14 -o .lake/build/lib/lean/ErdosReplay/CoreBounds.olean N13N14/ErdosReplay/CoreBounds.lean
+            lake env lean -R N13N14 -o .lake/build/lib/lean/ErdosReplay/Exact.olean N13N14/ErdosReplay/Exact.lean
+            lake env lean -R N13N14 -o .lake/build/lib/lean/ErdosReplay/SetExact.olean N13N14/ErdosReplay/SetExact.lean
           } 2>&1 | tee exact-build.log
       - name: Check exact theorem types and axiom dependencies
         run: |
           set -euo pipefail
           cat > FinalAudit.lean <<'LEAN'
-          import ErdosReplay.Exact
+          import ErdosReplay.SetExact
 
           example : Erdos272.ExactValue 13 82 := Erdos272.exact13
           example : Erdos272.ExactValue 14 95 := Erdos272.exact14
+          example : Erdos272.SetExactValue 13 82 := Erdos272.setExact13
+          example : Erdos272.SetExactValue 14 95 := Erdos272.setExact14
+          example : Erdos272.SetExactValueNonempty 13 82 := Erdos272.setExact13_nonempty
+          example : Erdos272.SetExactValueNonempty 14 95 := Erdos272.setExact14_nonempty
 
           #print axioms Erdos272.exact13
           #print axioms Erdos272.exact14
+          #print axioms Erdos272.setExact13
+          #print axioms Erdos272.setExact14
+          #print axioms Erdos272.setExact13_nonempty
+          #print axioms Erdos272.setExact14_nonempty
           LEAN
           lake env lean FinalAudit.lean 2>&1 | tee final-axioms.log
           python3 - <<'PY'
@@ -225,7 +234,8 @@ jobs:
 
           log = Path('final-axioms.log').read_text()
           allowed = {'propext', 'Classical.choice', 'Quot.sound', 'Lean.ofReduceBool'}
-          for theorem in ('Erdos272.exact13', 'Erdos272.exact14'):
+          for name in ('exact13', 'exact14', 'setExact13', 'setExact14', 'setExact13_nonempty', 'setExact14_nonempty'):
+              theorem = f'Erdos272.{name}'
               name = re.escape(theorem)
               match = re.search(r"'" + name + r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
               if match:
@@ -252,6 +262,7 @@ jobs:
             Erdos 272/lake-manifest.json
             Erdos 272/lean-toolchain
             Erdos 272/.lake/build/lib/lean/ErdosReplay/Exact.olean
+            Erdos 272/.lake/build/lib/lean/ErdosReplay/SetExact.olean
           include-hidden-files: true
           if-no-files-found: error
           overwrite: true

@@ -6,15 +6,9 @@ on:
     paths:
       - "Erdos 272/Optional/**"
       - "Erdos 272/AnchorCompute.lean"
-      - "Erdos 272/ErdosReplay/AnchorExample.lean"
-      - "Erdos 272/ErdosReplay/Cases/Case0000.lean"
-      - "Erdos 272/ErdosReplay/Cases/Case0208.lean"
       - "Erdos 272/ErdosReplay/Finite.lean"
-      - "Erdos 272/ErdosReplay/NineBounds.lean"
-      - "Erdos 272/ErdosReplay/build-nine.sh"
       - "Erdos 272/ErdosReplay/Checker.lean"
-      - "Erdos 272/Star/**"
-      - "Erdos 272/Erdos272N=13and14.lean"
+      - "Erdos 272/N13N14/**"
       - "Erdos 272/lakefile.toml"
       - "Erdos 272/lake-manifest.json"
       - "Erdos 272/lean-toolchain"
@@ -42,10 +36,10 @@ jobs:
           lean --version
           lake exe cache get
       - name: Compile mathematical modules
-        run: lake build Optional
+        run: lake build Optional N13N14Math
       - name: Check the packed anchor example
         run: lake build ErdosReplay.AnchorExample
       - name: Verify the forced-nine bounds
-        run: bash ErdosReplay/build-nine.sh
+        run: bash N13N14/ErdosReplay/build-nine.sh
       - name: Compile the combined mathematical proof
-        run: lake env lean Erdos272N=13and14.lean
+        run: lake env lean -R N13N14 'N13N14/Erdos272N=13and14.lean'

@@ -1,0 +1,10 @@
+ℹ [571/571] Built Optional.SetStatement
+info: ././././Optional/SetStatement.lean:313:0: 'Erdos272.isAP_iff_bounded_nonemptyAP' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Optional/SetStatement.lean:314:0: 'Erdos272.setExactValueNonempty_iff_masks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Optional/SetStatement.lean:315:0: 'Erdos272.setExactValue_iff_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully.
+'Erdos272.exactValue_iff_setExactValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.setExact13' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.setExact14' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.setExact13_nonempty' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.setExact14_nonempty' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]

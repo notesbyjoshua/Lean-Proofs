@@ -1,0 +1,7 @@
+'Erdos272.N15.rank_certificate_bound' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.N15.scaled_reciprocal_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.N15.scaled_residual_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.N15.quota_multiplier_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.N15.rank_signature_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.N15.coreRepresentatives15_count' depends on axioms: [propext, Lean.ofReduceBool, Quot.sound]
+'Erdos272.N15.coreRepresentatives15_exhaustive' depends on axioms: [propext, Lean.ofReduceBool, Quot.sound]

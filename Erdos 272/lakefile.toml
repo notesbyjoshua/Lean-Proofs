@@ -9,10 +9,31 @@ rev = "v4.19.0"
 
 [[lean_lib]]
 name = "ErdosReplay"
+srcDir = "N13N14"
+
+[[lean_lib]]
+name = "ReplayShared"
+roots = ["ErdosReplay.Checker", "ErdosReplay.Finite"]
 
 [[lean_lib]]
 name = "Optional"
 globs = ["Optional.+"]
+
+[[lean_lib]]
+name = "N13N14Math"
+srcDir = "N13N14"
+roots = []
+globs = [
+  "Optional.CoreColorExample",
+  "Optional.ExpansionMembership",
+  "Optional.ExpansionRows",
+  "Optional.LowerBounds",
+  "Optional.PackedCoreExample",
+  "Optional.RankCases",
+  "Optional.RankReduction",
+  "Optional.RankRows",
+  "Optional.RankSupport",
+]
 
 [[lean_lib]]
 name = "AnchorCompute"
