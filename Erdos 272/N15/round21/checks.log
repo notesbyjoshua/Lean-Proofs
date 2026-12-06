@@ -1,0 +1,4 @@
+Round 21 archive.py replay: 9 exact-mask rank certificates accepted by the extended verifier, totaling 1,967,909 nodes.
+The unchanged original verifier accepted zero of these certificates.
+SHA-256, exact mask headers, and the disjoint 129-mask unresolved ledger were checked after archive.
+No Lean declarations were added in Round 21.
