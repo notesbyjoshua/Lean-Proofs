@@ -23,8 +23,7 @@ families of subsets of `{1, ..., n}` using an independent
 set-theoretic definition of an arithmetic progression.
 
 The [reader's proof summary](Erdos272N=13and14summary.md) explains the lower
-construction, rank reduction, and certificate coverage. The
-[$n=15$ research checkpoint](../N15/README.md) tracks a separate open case.
+construction, rank reduction, and certificate coverage.
 
 ## 2. Mathematical obligations
 

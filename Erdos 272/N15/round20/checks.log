@@ -1,4 +1,0 @@
-Round 20 certificate archive: 56 exact-mask certificates selected and independently replayed by archive.py.
-Extended-checker totals: 55 rank certificates and one recoloring certificate.
-Original-verifier check: zero of the new certificates were accepted by the unchanged verifier.
-Generator outcomes and fixed budgets are recorded per mask in attempts.jsonl.

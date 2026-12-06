@@ -137,8 +137,6 @@ The follow-up GitHub Actions run checked both set-theoretic values and the corol
 
 ## Scope and references
 
-The $n=15$ case is a separate investigation. [Current checkpoint](../N15/README.md)
-
 - M. Simonovits and V. T. Sós, *Intersection properties of subsets of integers*, European Journal of Combinatorics 2 (1981), 363–372.
 - T. Szabó, *Intersection properties of subsets of integers*, European Journal of Combinatorics 20 (1999), 429–444.
 - Z. Yang, *Exact values and exact upper bounds for families of integers with arithmetic progression intersections (Erdős Problem #272)*, [arXiv:2607.23004](https://arxiv.org/abs/2607.23004), July 25, 2026.

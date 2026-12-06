@@ -192,7 +192,8 @@ jobs:
                   ':(exclude)Erdos 272/Optional/FormalConjecturesBridge.lean',
                   ':(exclude)Erdos 272/N13N14/ErdosReplay/SetExact.lean',
                   ':(exclude)Erdos 272/ErdosReplay/FinalAudit.lean',
-                  ':(exclude)Erdos 272/N15']
+                  ':(exclude)Erdos 272/N15',
+                  ':(exclude)Erdos 272/Nonstarred']
           changed = set(subprocess.check_output(args, text=True).split('\0')) - {''}
           if changed - comment_only:
               raise SystemExit(f'Archive inputs changed: {sorted(changed - comment_only)}')

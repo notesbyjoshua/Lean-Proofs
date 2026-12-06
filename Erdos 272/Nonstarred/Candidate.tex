@@ -1,0 +1,589 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{candidate}[theorem]{Candidate theorem}
+\theoremstyle{remark}
+\newtheorem*{audit}{Audit note}
+\newtheorem{obligation}[theorem]{Audit obligation}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Sfam}{\mathcal S}
+\newcommand{\Pfam}{\mathcal P}
+\newcommand{\Efam}{\mathcal E}
+\newcommand{\AP}{\mathrm{AP}}
+\newcommand{\Hull}{\operatorname{hull}}
+\newcommand{\tNS}{t_{\mathrm{ns}}}
+\newcommand{\eps}{\varepsilon}
+
+\title{Erd\H{o}s Problem \#272: Candidate Proof of the Eventual Nonstarred Maximum\\\large Audit and formalization draft}
+\author{Joshua Bie}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $t_{\mathrm{ns}}(n)$ denote the maximum size of a family of distinct nonempty subsets of $[n]$ with nonempty arithmetic-progression pairwise intersections and empty total intersection. We give a candidate proof that $t_{\mathrm{ns}}(n)=\binom n2+1$ for all sufficiently large $n$. The approach strengthens the exceptional-triplet estimate in Szab\'o's argument to $O(n(1+\log n)^2)$, retains a quadratic deficit in the mixed-family bound, and reduces the problem to nearly full members avoiding a fixed center. An explicit counting argument, conditional on Yang's defect-one inequality, handles this near-star regime. The extraction of quantitative mixed-family estimates from Szab\'o's proof is a principal audit obligation. This is an AI-assisted research draft, not an announcement of a completed general proof.
+\end{abstract}
+\section{Statement and proof dependencies}
+Write $[n]=\{1,\ldots,n\}$. A family $\F$ of distinct nonempty subsets of $[n]$ is \emph{admissible} if $A\cap B$ is a nonempty arithmetic progression (AP) for distinct $A,B\in\F$. Sets of one or two elements are APs. A family is starred if $\bigcap\F\ne\varnothing$, and nonstarred otherwise. Write $t(n)$ and $\tNS(n)$ for the unrestricted and nonstarred maximum, respectively.
+\begin{conjecture}\label{conj:ns}
+For every $n\ge3$, $\tNS(n)=\binom n2+1$.
+\end{conjecture}
+\begin{candidate}\label{thm:main}
+There exists $N_0$ such that $\tNS(n)=\binom n2+1$ for all $n\ge N_0$.
+\end{candidate}
+The dependency chain for Candidate Theorem~\ref{thm:main} is as follows:
+\begin{enumerate}
+\item Establish private hull witnesses and a linear bound on large non-AP members (Section~\ref{sec:private}).
+\item Prove the improved exceptional-triplet bound (Lemma~\ref{lem:exceptional}).
+\item Extract the uniform mixed-family estimates from Szab\'o's proof, preserving the prescribed choices of determining triples (Obligation~\ref{obl:mixed}). Deduce stability (Proposition~\ref{prop:stability}).
+\item Using Yang's defect-one inequality, prove the rooted budget and the near-star theorem for $n\ge20h$ (Section~\ref{sec:nearstar}).
+\item Combine stability and near-star counting (Section~\ref{sec:conclusion}).
+\end{enumerate}
+The final theorem is conditional on the audit of the cited inputs and the deductions below. No explicit $N_0$ is established. In particular, even a completed proof of Candidate Theorem~\ref{thm:main} would not settle Conjecture~\ref{conj:ns} for every $n$.
+\begin{lemma}[Lower bound]\label{lem:lower}
+For $n\ge3$, $\tNS(n)\ge\binom n2+1$.
+\end{lemma}
+\begin{proof}
+Fix $c\in[n]$. Take all two- and three-element subsets containing $c$,
+together with $[n]\setminus\{c\}$. Two distinct rooted members intersect
+in one or two points, and each intersects the additional member in one or
+two points. The total intersection is empty, and the cardinality is
+$(n-1)+\binom{n-1}{2}+1=\binom n2+1$.
+\end{proof}
+
+\section{Private triples and large members}\label{sec:private}
+For a set $T$ of at least two integers, write $g(T)$ for the gcd of its
+pairwise differences. Its arithmetic hull is
+\[
+ \Hull(T)=\{\min T+jg(T):0\le j\le (\max T-\min T)/g(T)\}.
+\]
+For a singleton let its hull be itself. If an AP contains $T$, it contains
+$\Hull(T)$. A triple $T\subseteq A$ is \emph{defective in $A$} if
+$\Hull(T)\not\subseteq A$.
+\begin{lemma}\label{lem:private}
+A defective triple of a member $A\in\F$ belongs to no other member of an
+admissible family $\F$.
+\end{lemma}
+\begin{proof}
+Otherwise $A\cap A'$ would be an AP containing the triple and hence its
+hull, a contradiction.
+\end{proof}
+\begin{lemma}[Consecutive-gap witnesses]\label{lem:gap}
+If $A=\{a_1<\cdots<a_s\}$ is not an AP, each consecutive pair
+$\{a_i,a_{i+1}\}$ lies in a defective triple of $A$.
+\end{lemma}
+\begin{proof}
+Put $u=a_i$, $v=a_{i+1}$ and $d=v-u$. Suppose that for every
+$x\in A\setminus\{u,v\}$ the hull of $\{u,v,x\}$ is contained in $A$.
+Its difference $g=\gcd(d,|x-u|)$ must equal $d$, since otherwise the hull
+contains a point strictly between the consecutive elements $u,v$.
+Thus $A\subseteq u+d\mathbb Z$. Taking hulls with its extreme elements
+fills the complete progression between them, making $A$ an AP.
+\end{proof}
+\begin{lemma}[Rooted witnesses]\label{lem:rootwitness}
+If $A$ is not an AP and $c\in A$, some defective triple of $A$ contains $c$.
+\end{lemma}
+\begin{proof}
+Translate $c$ to zero and reflect if necessary so that $A$ has a positive
+point. Let $d$ be its least positive point. If all triples through zero
+had their hulls in $A$, then for every $x\in A\setminus\{0,d\}$,
+$\gcd(d,|x|)$ would be a positive point of $A$, and hence equal $d$.
+The hulls of $\{0,d,x\}$ then fill the progression of difference $d$
+between the extremes of $A$, a contradiction.
+\end{proof}
+The private-rooted-witness idea is also present in Yang's Theorem 5.2
+\cite{Yang}; Lemma~\ref{lem:gap} uses consecutive pairs instead.
+
+\begin{proposition}\label{prop:large}
+Let $L_b$ count the non-AP members of $\F$ of size at least $b\ge3$.
+For any integer $D\in[1,n-1]$ for which the denominator is positive,
+\[
+ L_b\le\frac{\sum_{d=1}^D(n-d)(n-d-1)}
+ {b-1-\lfloor(n-b)/D\rfloor}.
+\]
+In particular, for each fixed $\alpha>0$, $L_{\lceil\alpha n\rceil}=O_\alpha(n)$.
+\end{proposition}
+\begin{proof}
+For a non-AP member $A$ of size $s$, let $q_D(A)$ count its consecutive
+gaps of size at most $D$. The sum of its gaps is at most $n-1$, so
+$q_D(A)\ge s-1-\lfloor(n-s)/D\rfloor$. Assign each such gap to a
+witness from Lemma~\ref{lem:gap}. The witness is private to $A$ by
+Lemma~\ref{lem:private}. A triple $x<y<z$ can be used only for the
+consecutive pairs $\{x,y\}$ and $\{y,z\}$, and at most once for each.
+For a gap of size $d$ there are $n-d$ choices of its left endpoint and
+$n-d-1$ choices of a third point outside the gap's closed interval.
+Consequently
+\[
+ \sum_{\substack{A\in\F\\ A\text{ not an AP}}}q_D(A)
+ \le\sum_{d=1}^D(n-d)(n-d-1).
+\]
+For $s\ge b$ the lower bound on $q_D(A)$ is nondecreasing in $s$.
+This gives the displayed estimate. Taking a fixed integer $D>2/\alpha$
+for sufficiently large $n$ makes the denominator $\Omega_\alpha(n)$.
+\end{proof}
+
+
+\section{A uniform exceptional-triplet estimate}\label{sec:exception}
+\begin{lemma}[Improved determining-triplet bound]\label{lem:exceptional}
+Let $c\in[n]$ and let $P\subseteq[n]\setminus\{c\}$ meet every member of an admissible family $\mathcal N$ of non-AP sets containing $c$. Put $H_n=\sum_{j=1}^n1/j$. All but at most
+\[
+2nH_n^2+4nH_n
+\]
+members of $\mathcal N$ have a defective triple $\{c,u,v\}$ with $\{u,v\}\cap P\ne\varnothing$. Defectiveness is intrinsic to the member, so each such triple is private even in any larger admissible family containing $\mathcal N$.
+\end{lemma}
+\begin{proof}
+Translate $c$ to zero. For each exceptional member $A$, choose $b\in A\cap P$, and reflect temporarily if necessary so that $b>0$. Every triple $\{0,b,z\}\subseteq A$ with distinct points has its hull inside $A$. For each divisor $d\mid b$, put $P_d=\{0,d,2d,\ldots,b\}$.
+
+If $A\cap[0,b]$ is an AP of difference $d$, the hull condition for $\{0,b,z\}$ implies $d\mid z$ for every $z\in A$. Indeed, $\gcd(b,|z|)$ belongs to $A\cap[0,b]$ and is therefore a multiple of $d$ (the cases $z=0,b$ are immediate). In particular $d\in A$. If every triple $\{0,d,z\}\subseteq A$ had its hull in $A$, those hulls, together with $\{0,d\}$, would fill the entire progression of difference $d$ between the extreme points of $A$. Thus some triple $\{0,d,z\}$ is defective. It is private, and its two nonzero coordinates have absolute values $d$ and $|z|$ with $d\mid |z|$. Returning to the original orientation, at most four sign assignments are possible for each pair of positive magnitudes. The number of potential triples is at most
+\[
+4\sum_{k\le n}\tau(k)=4\sum_{d\le n}\lfloor n/d\rfloor\le4nH_n.
+\]
+
+Otherwise define $D_A=\{d\mid b:P_d\subseteq A\}$. The hull condition implies $A\cap[0,b]=\bigcup_{d\in D_A}P_d$: for $z\in A\cap(0,b)$ use the progression of difference $\gcd(b,z)$; the endpoints already lie in $P_b$. If $D_A$ were closed under gcd, this union would be a single AP, namely $P_{\gcd(D_A)}$. Hence some distinct $d_1,d_2\in D_A$ have $g=\gcd(d_1,d_2)\notin D_A$. Necessarily $g\notin A$, since $\{0,b,g\}$ would otherwise force $P_g\subseteq A$ (if $g=b$ it is already in $D_A$). Therefore $\{0,d_1,d_2\}$ is defective and private. As $d_1,d_2\mid b$, their lcm is at most $n$. Write $d_1=gu$, $d_2=gv$, where $\gcd(u,v)=1$. Then $guv\le n$. Ignoring coprimality, ordering, and the distinctness constraints only enlarges the count. There are at most
+\[
+2\sum_{uv\le n}\left\lfloor\frac{n}{uv}\right\rfloor\le2nH_n^2
+\]
+possible triples after accounting for both orientations. Crucially, this counts private triples globally, without a separate factor for each hitting-set point $b$. Adding both cases proves the bound.
+\end{proof}
+\begin{audit}
+This proof supplies defective triples, a stronger property than determining triples. For use in Szab\'o's Theorem 4.1, it bounds the number of members lacking an available determining triple through $c$ and $P$; it does not authorize replacing Szab\'o's priority rule by an arbitrary selection of defective triples. Keep his original priority rule and his subsequent deletion of members with determining triples whose hulls are contained in the member (Lemma 3.2). In the final stability step, where no priority rule is needed, Lemma~\ref{lem:exceptional} can be used directly.
+\end{audit}
+\section{Rooted-family accounting}\label{sec:rooted}
+For a chosen center $c$, use translated coordinates
+$[-\lambda,\rho]\cap\mathbb Z$, where $\lambda=c-1$, $\rho=n-c$.
+Write $\F_0=\{A\in\F:0\in A\}$ and $\G=\F\setminus\F_0$.
+For nonempty $\G$ put
+\[
+ U=\{x\ne0:\text{some }B\in\G\text{ omits }x\}.
+\]
+A pair $\{u,v\}$ of nonzero points is called bad if $\{0,u,v\}$ is
+not an AP. It is defective in a rooted set if the hull of that triple
+is not contained in the set. For each positive integer $d$, let $D_d$
+be the number of rooted AP members of size at least four and difference
+$d$. Such a member is $d[-l,r]\cap\mathbb Z$ (that is,
+$\{jd:-l\le j\le r\}$), with $l+r\ge3$.
+Let $P_d$ be the set of bad pairs in those members whose absolute gcd is
+$d$, and put $p_d=|P_d|$. These sets of pairs are disjoint as $d$ varies.
+Yang's defect-one inequality (Lemma 3.3 of \cite{Yang}) states
+\begin{equation}\label{eq:yang}
+ D_d-p_d\le1,\qquad
+ D_d-p_d\le0\quad\text{if }\min(\lfloor\lambda/d\rfloor,
+ \lfloor\rho/d\rfloor)\le1.
+\end{equation}
+Call a line $d$ \emph{positive} when $D_d-p_d=1$, and let $p$ count
+positive lines.
+
+\begin{lemma}[Positive windows]\label{lem:windows}
+If $d$ is positive, all three windows
+$W_d^- =\{-2d,-d,0,d\}$, $W_d^+=\{-d,0,d,2d\}$, and
+$W_d=\{-2d,-d,0,d,2d\}$ are members of $\F_0$.
+\end{lemma}
+\begin{proof}
+Rescale by $d$. Suppose no member on the line contains $[-2,1]$.
+Every mixed-sign member $[-l,r]$ then has $l=1$. Assign one-sided
+negative members to $\{-1,-l\}$, mixed members $[-1,r]$ to
+$\{-1,r\}$, and one-sided positive members to $\{1,r\}$. The
+size condition guarantees that each assigned pair is primitive and bad.
+They are distinct, giving $D_d\le p_d$, a contradiction. Reflecting
+proves that both windows are covered. If either covered window is not
+already a member on the line, add its interval to the abstract interval
+family of \eqref{eq:yang}; this raises $D_d$ without changing $p_d$,
+contradicting that inequality. This use of \eqref{eq:yang} does not
+require the window to be compatible with the avoiders in advance.
+For the five-term window, if no member contains it, every mixed member
+has $l=1$ or $r=1$. Use the preceding assignments for one-sided members,
+assign $[-1,r]$ to $\{-1,r\}$ and $[-l,1]$ to $\{-l,1\}$. The size
+restriction excludes $l=r=1$; all assignments are distinct primitive bad
+pairs. This contradicts positivity. Once the five-term window is covered,
+adding it if absent again contradicts \eqref{eq:yang}.
+\end{proof}
+
+\begin{lemma}[Rooted budget]\label{lem:budget}
+If $\G\ne\varnothing$, then
+\[
+ |\F_0|\le\binom n2-|U|+p.
+\]
+\end{lemma}
+\begin{proof}
+The singleton $\{0\}$ is excluded; each $x\in U$ excludes the rooted
+pair $\{0,x\}$. There are therefore at most $n-1-|U|$ rooted pairs.
+Each rooted non-AP member of size at least four consumes a defective
+pair, by Lemma~\ref{lem:rootwitness}. Such a pair is private by
+Lemma~\ref{lem:private}, is bad, and cannot lie in any $P_d$.
+Each consumed pair excludes the corresponding rooted triple from
+$\F_0$, because the triple would be a non-AP intersection with a distinct
+larger member. The pairs in $P_d$ likewise exclude their triples.
+Thus, writing $Z$ for the number of rooted non-AP members of size at
+least four, we have
+\begin{align*}
+ |\F_0|&\le n-1-|U|+\binom{n-1}{2}-Z-\sum_d p_d
+             +Z+\sum_dD_d\\
+ &\le\binom n2-|U|+p.
+\end{align*}
+\end{proof}
+\begin{corollary}\label{cor:oneavoider}
+If some member avoids $c$, then $|\F_c|\le\binom n2$.
+In particular, the conjectured nonstarred upper bound holds whenever
+exactly one member avoids $c$.
+\end{corollary}
+\begin{proof}
+Fix $B\in\G$. For a positive line $d$, either at least one of $\pm d$
+is absent from $B$, or both are present. In the latter case $\pm2d$
+are both absent: otherwise intersection with one of the actual windows
+from Lemma~\ref{lem:windows} would be a non-AP triple.
+Assign the line a missing point at distance $d$ in the first case, and
+at distance $2d$ in the second. At any distance at most two lines
+request a point, and if two do, both signs are missing. Hence all requests
+can be satisfied by distinct points of $U$, so $p\le |U|$. Apply
+Lemma~\ref{lem:budget}.
+\end{proof}
+
+\section{An asymptotic stability reduction}\label{sec:stability}
+The following proposition is the literature-dependent part of the
+argument. The estimates used in its proof are extracted from the cited
+proofs, not asserted to be the stated conclusions of those papers.
+\begin{proposition}[Candidate stability estimate]\label{prop:stability}
+For sufficiently large $n$, every nonstarred admissible
+family $\F$ with $|\F|\ge\binom n2$ has a point $c$ such that
+\[
+ \max_{A\in\F,\ c\notin A}(n-|A|)=O(\sqrt n(1+\log n)).
+\]
+The implied constant is absolute.
+\end{proposition}
+\begin{proof}[Proposed proof]
+Put $E=n(1+\log n)^2$ and $H=\sqrt E$. Lemma~\ref{lem:exceptional} gives a uniform $O(E)$ bound for the exceptional members in the determining-triplet selection of Szab\'o's Lemma 3.1; retain the original selection priorities and Lemma 3.2 deletion. The latter costs $O(n\log n)$. The per-difference errors in the summation on p.~17 and Lemma 4.3 sum to $O(E)$. These replacements in the proof of Theorem 4.1 and the straddling cases are collected as the following explicit audit obligation, not an independently established black-box theorem.
+
+Let $\Sfam$ consist of the non-AP members of cardinality at most $n/20$.
+Proposition~\ref{prop:large} bounds the remaining non-AP members by $O(n)$.
+If $\bigcap\Sfam=\varnothing$, Theorem B in \cite[Section 2]{Szabo}
+(the theorem of Simonovits and S\'os) yields
+$|\Sfam|\le n^2/20+O(n^{5/3}\log^3 n)$. The AP-member bound from
+\cite[Corollary 2.4]{Szabo} gives at most
+$\pi^2 n^2/24+O(n\log n)$ AP members. Since
+$1/20+\pi^2/24<1/2$, these estimates contradict the size hypothesis
+for sufficiently large $n$. Thus $\Sfam$ has a common point $c$.
+The subfamily $\Sfam$ is nonempty for sufficiently large $n$, by the same
+AP count and Proposition~\ref{prop:large}. There are only $O(n)$ non-AP
+avoiders of $c$. Szab\'o explicitly notes at the beginning of Section~4
+that the earlier size restriction on the members of $\Sfam$ is no longer
+needed once a common point has been chosen.
+
+Let $\Pfam$ denote the AP avoiders and $\Efam$ the rooted AP members.
+The subfamily $\Pfam\cup\Efam\cup\Sfam$ is admissible and has size
+$|\F|-O(n)$. The only substantive extraction from the literature is the following obligation.
+\begin{obligation}\label{obl:mixed}
+For an admissible union $\Pfam\cup\Efam\cup\Sfam$ in the notation above, with $\Sfam$ consisting of non-AP sets containing $c$, establish uniformly the weighted inequality in the one-sided case below and the stated strict quadratic deficit in the straddling case. Check every step of Szab\'o's Theorem 4.1, estimates (i)--(vi), Theorem 4.2, and Lemma 4.3 after changing the exceptional-member estimate to $O(E)$. In particular the chosen determining triples must retain the original selection priorities before the later deletions. The formula on p.~17 has been checked against the source; uniform propagation through the earlier steps is not independently certified here.
+\end{obligation}
+Assume this obligation. If $\Pfam\ne\varnothing$ and every member of $\Pfam$ straddles $c$,
+then that calculation gives a strict quadratic deficit. For an avoiding
+AP of difference $k\ge3$, Theorem 4.2 together with Corollary 2.4
+bounds the leading coefficient by
+\[
+ \frac{5}{18}+\frac{\pi^2}{24}-\frac14<\frac12.
+\]
+If every avoiding AP has difference two, the degree-two part of the
+last summation in Section 4 is at most $n^2/16+O(n)$ instead of
+$3n^2/(4\pi^2)$; the remaining degree contributions are bounded by
+Lemma 4.3. This again gives a fixed positive deficit. In either case
+the errors are $O(E)$, contradicting $|\F|\ge\binom n2$ for large $n$.
+
+Hence, if $\Pfam$ is nonempty, reflect so that one avoiding AP is strictly
+to the right of $c$. Define
+\[
+ L=\max_{P\in\Pfam}\min P,\qquad R=\min_{P\in\Pfam}\max P.
+\]
+In the proof of Theorem 4.1 of \cite{Szabo}, write $q=L-c$,
+$r=R-L$, $x=n-R$, and $z=r-s$ for the auxiliary variable $0\le s\le r$.
+Write $\alpha=\pi^2/6$ and $w_d=6/(\pi^2d^2)$, so that
+$\sum_{d\ge1}w_d=1$. In the author's preprint version of \cite{Szabo},
+pp.~17--18, the summation of estimates (i)--(vi) in the proof of
+Theorem~4.1 has leading term
+\[
+ \alpha x(q+c)+rx+\sum_{d=1}^n w_d f(r,q,c,s_d),
+ \qquad 0\le s_d\le r,
+\]
+up to $O(E)$, including the deleted members. Here, writing $z=r-s$,
+\[
+ f(r,q,c,s)=\alpha cz+s(q+c+s+z)-\frac{s^2}{2}\ge0.
+\]
+We may extend the sum to infinity by choosing arbitrary $s_d\in[0,r]$
+for $d>n$. With $a=L=c+q$, $b=x+z$, and $a+b+s=n$, each summand after
+absorbing the constant term into the weights satisfies
+\begin{align*}
+ G&=\alpha ax+(s+z)x+\alpha cz+s(a+s+z)-\frac{s^2}{2}\\
+ &\le\alpha ab+xz+s(a+b)+\frac{s^2}{2}\\
+ &\le\alpha ab+\frac{b^2}{4}+s(a+b)+\frac{s^2}{2}\\
+ &=\frac{n^2}{2}-Q(a,b),
+\end{align*}
+where
+\begin{equation}\label{eq:quadratic}
+ Q(a,b)=\frac{a^2}{2}+\frac{b^2}{4}-(\alpha-1)ab.
+\end{equation}
+The form $Q$ is positive definite, since
+\[
+ Q(a,b)=\left(\frac b2-(\alpha-1)a\right)^2
+ +\left[\frac12-(\alpha-1)^2\right]a^2.
+\]
+In fact $Q(a,b)\ge(a^2+b^2)/40$: subtracting this term leaves a
+positive-definite form, with determinant
+$(19/40)(9/40)-(\alpha-1)^2/4>0$. Thus take $\kappa=1/40$. In
+particular $Q(a,b)\ge\kappa(L^2+x^2)$ for every admissible $s$, since
+$b=x+z\ge x$. Taking the weighted sum and restoring the $O(n)$ omitted
+large non-AP members gives
+\[
+ |\F|\le\frac{n^2}{2}-\kappa(L^2+(n-R)^2)+O(E).
+\]
+In particular $L,n-R=O(H)$. For fixed common difference $d$, all
+avoiding APs are in one residue class by pairwise intersection; their
+endpoints give at most $(L/d+1)((n-R+1)/d+1)$ choices. Summing for
+$1\le d<n$ gives $|\Pfam|=O(E)$. (A singleton cannot occur in a
+nonstarred admissible family with at least two members.) If $\Pfam$ is
+empty the same conclusion is immediate. In either case,
+\begin{equation}\label{eq:rootlower}
+ |\F_c|\ge n^2/2-O(E).
+\end{equation}
+
+We now bound the number of rooted AP members by a direct gcd count,
+without needing the analytic tail in Yang's defect-one proof.
+Let $\mathcal N$ be the non-AP members of $\F_c$, and fix an arbitrary
+avoider $B$. Every member of $\mathcal N$ meets $B$. By Lemma~\ref{lem:exceptional} applied with $P=B$, there is a subfamily $\mathcal H\subseteq\mathcal N$ with $|\mathcal N\setminus\mathcal H|=O(E)$ such that every $A\in\mathcal H$ has a chosen defective triple $\{c,u_A,v_A\}$ meeting $B$. The triples are private in all of $\F$ by Lemma~\ref{lem:private}.
+
+Translate $c$ to zero. For $d\ge1$, let $\mathcal H_d$ consist of the
+chosen members whose pair has absolute gcd $d$, and let $\Efam_d$ consist
+of the rooted AP members of size at least two with difference $d$.
+Let $l_d,r_d$ be the attained maximal left and right extents of members
+of $\Efam_d$ in units of $d$, setting both to zero for an empty group.
+Put $T_d=l_d+r_d$, and let $M_d$ count all unordered pairs of distinct
+nonzero offsets of absolute gcd $d$ in the translated universe. Then
+\[
+ \sum_{d=1}^{n-1}M_d=\binom{n-1}{2}.
+\]
+Let $C_d$ count the primitive unordered pairs of distinct nonzero
+coordinates in $[-l_d,r_d]$. For a positive integer $k$, the number of
+nonzero coordinates divisible by $k$ is at most $T_d/k$. Every
+noncoprime ordered pair has both coordinates divisible by $2$ or an
+odd integer at least three. Thus there are at most
+$T_d^2(\pi^2/8-3/4)$ such ordered pairs. Removing at most two coprime
+diagonal pairs and dividing by two gives the elementary estimate
+\[
+ C_d\ge(7/8-\pi^2/16)T_d^2-1.
+\]
+At most $M_d-C_d$ chosen pairs lie outside the attained window.
+Inside the window, no chosen pair has two positive or two negative
+coordinates: a member of $\Efam_d$ attaining the corresponding extent
+would contain its private triple. The mixed-sign chosen pairs and the
+endpoint pairs of mixed-sign members of $\Efam_d$ are mutually distinct,
+so together number at most $l_dr_d$. The remaining AP members have zero
+as one endpoint and number at most $T_d$. Consequently,
+\begin{align*}
+ |\mathcal H_d|+|\Efam_d|
+ &\le M_d-C_d+l_dr_d+T_d\\
+ &\le M_d-\gamma T_d^2+T_d+1,
+ \qquad \gamma=\frac{10-\pi^2}{16}>0.
+\end{align*}
+As $T_d\le(n-1)/d$, the sum of these error terms is $O(n\log n)$.
+Summing and restoring the omitted non-AP members (and allowing a rooted
+singleton for an upper bound) yields
+\begin{equation}\label{eq:gcdslack}
+ |\F_c|\le\binom{n-1}{2}-\gamma\sum_dT_d^2+O(E).
+\end{equation}
+By \eqref{eq:rootlower}, $\sum_d T_d^2=O(E)$.
+Moreover $|\Efam_d|\le(l_d+1)(r_d+1)-1\le T_d^2/4+T_d$,
+so the rooted AP members number $O(E)$ in total. Hence
+\[
+ |\mathcal N|\ge\binom n2-O(E).
+\]
+
+Return to the chosen hitting set $B$ and put $q_B=n-1-|B|$.
+The private pairs assigned to members of $\mathcal H$ all meet $B$,
+so there are at most $\binom{n-1}{2}-\binom{q_B}{2}$ such pairs.
+It follows that
+\[
+ \binom n2-O(E)\le |\mathcal N|
+ \le\binom{n-1}{2}-\binom{q_B}{2}+O(E).
+\]
+Thus $q_B=O(\sqrt E)$, uniformly over $B$. This proves the proposed
+stability estimate.
+\end{proof}
+\begin{audit}
+The stability estimate is conditional on Obligation~\ref{obl:mixed}. The common-center argument uses Simonovits--S\'os as stated in Szab\'o's Theorem B. The strengthened exceptional estimate, quadratic optimization and rooted gcd loss are explicitly derived here. The theorem's conclusion is uniform over all avoiders, not merely an average estimate.
+\end{audit}
+\section{Sharp counting for nearly full avoiders}\label{sec:nearstar}
+We first isolate the counting argument used in the near-star theorem. All coordinates are translated as in Section~\ref{sec:rooted}.
+
+\subsection{Private points and cancellation}
+Suppose $r=|\G|\ge2$, every intersection of distinct avoiders is an
+interval, and their common intersection $C$ is a nonempty interval to the
+right of zero (after reflection if necessary). For $B\in\G$ let $J_B$
+be its maximal consecutive interval containing $C$. Assume also that
+$\max J_B\ge\lambda$ for every $B$.
+Every point in $B\setminus J_B$ is private among the avoiders: an
+intersection containing it and $C$ would extend $J_B$. In particular
+negative points are private. Choose one such point from every
+noninterval avoider, and denote the set of chosen points by $X$.
+Then $X\subseteq U$ and $|X|$ is the number of noninterval avoiders.
+
+If $r\ge4$ and no avoider is an interval, each positive line $d$ has the actual
+rooted window $W_d^-$ of Lemma~\ref{lem:windows}. Its two negative points
+meet at most two avoiders, so $d$ belongs to at least two avoiders.
+Assign the line to $-d$ if $-d\notin X$. Otherwise let $B$ own the
+selected private point $-d$. If $d\in B$, it must be in $J_B$, and
+$2d\le\lambda\le\max J_B$ implies $2d\in J_B$. Then
+$B\cap W_d^+=\{-d,d,2d\}$ is not an AP. Thus $d\notin B$ and we can
+assign the line to $d$ instead. In either case the assigned point is in
+$U\setminus X$; different lines have different absolute distances.
+Consequently $|U|\ge r+p$ and Lemma~\ref{lem:budget} gives
+$|\F|\le\binom n2$. This case requires no assumptions about the sizes
+of the avoiders beyond the intersection and extent hypotheses just stated.
+
+Otherwise let $\Pfam$ consist of the interval avoiders. Each lies to the
+right of zero. Write
+\[
+ a_0=\min_{[a,b]\in\Pfam}a,\quad L=\max_{[a,b]\in\Pfam}a,\quad
+ R=\min_{[a,b]\in\Pfam}b,\quad b_0=\max_{[a,b]\in\Pfam}b.
+\]
+Since the intervals share $C$, $L\le R$. Define
+\begin{align*}
+ S&=[a_0,L-1]\cup[R+1,b_0],\\
+ Q&=\{\{a-1,b+1\}:[a,b]\in\Pfam,\ a>a_0,\ b<b_0\}.
+\end{align*}
+Empty ranges are allowed. The points of $S$ are in $U$, and every reserved
+pair $\{u,v\}\in Q$ satisfies $0<u<L\le R<v\le\rho$ and forbids the
+rooted triple $\{0,u,v\}$ by disjointness from $[u+1,v-1]$. The interior
+intervals are in bijection with $Q$; those with $a=a_0$ or $b=b_0$ number
+at most $|S|+1$. Therefore
+\begin{equation}\label{eq:avoidAP}
+ r\le |Q|+|S|+|X|+1.
+\end{equation}
+Also $X\cap S=\varnothing$, since $X$ is private and belongs to
+noninterval avoiders, while the union of the interval avoiders is
+$[a_0,b_0]$. Every positive line has $d\in[L,R]$, as its window $W_d^-$
+must meet every interval avoider. Assign it $-d$ unless this is in $X$;
+if it is, let $B$ own $-d$. The same $W_d^+$ contradiction as above
+shows $d\notin B$: indeed if $d\in B$, it is shared with an interval
+avoider, so $d\in J_B$ and $2d\in J_B$. Assign $d$ in that case.
+All assignments are in $U\setminus(S\cup X)$ and distinct. Thus
+\begin{equation}\label{eq:missing}
+ |U|\ge|S|+|X|+p.
+\end{equation}
+
+\begin{lemma}[Cancellation criterion]\label{lem:cancel}
+Under the preceding hypotheses with interval avoiders, suppose:
+\begin{enumerate}
+\item each rooted non-AP member of size at least four has a defective
+pair outside $Q$;
+\item for every $d$ with $Q\cap P_d\ne\varnothing$,
+$D_d+|Q\cap P_d|\le p_d$.
+\end{enumerate}
+Then $|\F|\le\binom n2+1$.
+\end{lemma}
+\begin{proof}
+Choose the defective pairs from condition (1). They are mutually
+private and disjoint from $\bigcup_d P_d$. They and the pairs of $Q$
+and $\bigcup_d(P_d\setminus Q)$ forbid the corresponding rooted triples.
+On lines meeting $Q$, condition (2) pays for $D_d$; otherwise
+\eqref{eq:yang} leaves at most one surplus, only on a positive line.
+The proof of Lemma~\ref{lem:budget} with these disjoint resources gives
+$|\F_0|\le\binom n2-|U|-|Q|+p$. Adding \eqref{eq:avoidAP} and using
+\eqref{eq:missing} proves the result.
+\end{proof}
+
+
+\subsection{Replacement of defective pairs}
+\begin{lemma}\label{lem:replacement}
+In the interval-avoider setting above, suppose $R\ge6L$. Every rooted non-AP member of size at least four has a defective pair outside $Q$.
+\end{lemma}
+\begin{proof}
+Suppose all defective pairs of a rooted non-AP member $H$ lie in $Q$. Choose one, $\{u,v\}$, using Lemma~\ref{lem:rootwitness}. If $H$ misses $[L,R]$, its largest positive point $u'<L$ and smallest point $v'>R$ form a defective pair: their hull through zero contains $u'+\gcd(u',v')$, strictly between $u'$ and $v'$ since $2u'<R<v'$, and absent from $H$. Hence $\{u',v'\}\in Q$. The corresponding interval avoider $[u'+1,v'-1]$ is disjoint from $H$, a contradiction.
+
+Choose $w\in H\cap[L,R]$ and let $d$ be the least positive point of $H$, so $d\le u<L$. For every positive $y\in H$ with $d<y\le R$, the pair $\{d,y\}$ lies outside $Q$. Its hull through zero lies in $H$, forcing $d\mid y$ by minimality of $d$, and filling the progression from zero to $y$. Thus $H\cap[0,R]$ is an initial progression of step $d$. Also $\{w,v\}$ lies outside $Q$. Put $f=\gcd(w,v)$. Its hull supplies all multiples of $f$ from zero through $v$. In particular $f\le w\le R$, so $d\mid f$ and $d\mid v$. This initial progression of step $d$ reaches at least $f\lfloor R/f\rfloor\ge R/2\ge3L$ (if $f>R/2$, use the first multiple; otherwise use the last).
+
+Set $j=\lceil L/d\rceil$. Then $jd,(j+1)d\in H\cap[L,R]$, since $(j+1)d<L+2d<3L$. By the definition of $Q$, an interval avoider $B'$ ends at $b_0\ge v$ and starts at or before $L$. Its intersection with $H$ contains $jd,(j+1)d,v$ and is an AP. Its step divides $d$ and cannot be smaller than $d$, since every point of $H$ between the two consecutive multiples belongs to $d\mathbb Z$. Hence it fills the progression from $jd$ to $v$. Combining with the initial progression gives every multiple of $d$ from zero to $v$. Since $d\mid u$, this includes the hull of $\{0,u,v\}$, a contradiction.
+\end{proof}
+\subsection{Capacity of primitive pairs}
+\begin{lemma}\label{lem:capacity}
+Suppose every avoider has size at least $n-h$, with $h\ge1$ and $n\ge20h$. In the interval-avoider setting above, for every $d$ with $Q\cap P_d\ne\varnothing$,
+\[
+D_d+|Q\cap P_d|\le p_d.
+\]
+\end{lemma}
+\begin{proof}
+Because there is a right-side interval avoider, $\lambda\le h-1$, and every interval avoider has left endpoint at most $h$ and right endpoint at least $n-h$ in the translated coordinates. Thus $L\le h$, $R\ge n-h$. On a line meeting $Q$, put $t=\lfloor(h-1)/d\rfloor$ and let $M$ be the maximum attained right extent (in units of $d$) of a rooted AP of difference $d$ counted by $D_d$. A reserved pair in $P_d$ has positive coordinates $u<L\le h$, $v>R\ge n-h$, both multiples of $d$. It follows that $t\ge1$, $M\ge19t\ge19$. The available left extent is at most $t$. Therefore $D_d\le(t+1)(M+1)$. Each reserved pair corresponds to an interval of length at least $n-h$, so $v-u\ge n-h+1$ and $v\le n-1$. For each of the at most $t$ positive multiples $u$ below $L$, there are at most $t+1$ choices of $v$: the admissible range for $v$ has at most $h-1$ integers. Hence $|Q\cap P_d|\le t(t+1)$, giving
+\[
+D_d+|Q\cap P_d|\le(t+1)(M+t+1)\le2t(M+2t)\le\frac{42}{361}M^2.
+\]
+For comparison, consider ordered pairs in $[M]^2$. The number with gcd greater than one is at most $M^2\sum_{k\ge2}1/k^2\le3M^2/4$, by the integral bound $\sum_{k\ge3}k^{-2}\le\int_2^\infty x^{-2}dx$. Remove the coprime diagonal $(1,1)$, divide by two, then remove the sole primitive good positive pair $\{1,2\}$. All the remaining pairs occur in an AP attaining $M$. Consequently
+\[
+p_d\ge M^2/8-3/2\ge\frac{42}{361}M^2,
+\]
+where the last inequality follows for $M\ge19$ by substitution at $M=19$ and monotonicity of the difference. This proves the claim.
+\end{proof}
+
+\subsection{Sharp near-star theorem}
+\begin{theorem}[At most three avoiders]\label{thm:three}
+If $1\le r\le3$, then $|\F|\le\binom n2+1$.
+\end{theorem}
+\begin{proof}
+For every positive line $d$ the five-term window $W_d=\{-2d,-d,0,d,2d\}$
+is an actual member, by Lemma~\ref{lem:windows}. No three-element
+subset of $W_d\setminus\{0\}$ is an AP, nor is the full four-element
+set. Thus an avoider $B$ omits at least two points of that set.
+For every distance $j$ appearing in a positive window put
+$m_j=|\{-j,j\}\setminus B|$. Consider the graph of edges $d\!\sim\!2d$
+for positive lines. It is a disjoint union of paths. On a path of $k$
+edges with vertices $j_0,\ldots,j_k$, the edge inequalities give
+$2\sum_{i=0}^k m_{j_i}-m_{j_0}-m_{j_k}\ge2k$.
+Summing shows $n-1-|B|\ge p$. Equality forces every path to have zero
+endpoint counts and all edge sums equal to two; the only possible
+pattern is $0,2,0,2,\ldots,2,0$. There can be no omissions off the paths.
+Thus at most one avoider omits exactly $p$ nonzero points.
+If $|U|=p$, there is at most one avoider; if $|U|=p+1$, there are at
+most two (one with $p$ omissions and one with $p+1$).
+Hence for $1\le r\le3$, $|U|-p\ge r-1$. Apply Lemma~\ref{lem:budget}.
+\end{proof}
+
+
+\begin{candidate}[Conservative near-star bound]\label{thm:nearstar}
+Suppose $\F$ is a nonstarred admissible family with a center $c$ such that every member avoiding $c$ has size at least $n-h$, where $h\ge1$ and $n\ge20h$. Then $|\F|\le\binom n2+1$.
+\end{candidate}
+\begin{proof}
+Use Theorem~\ref{thm:three} if at most three members avoid $c$. Otherwise any two avoiders intersect in at least $n-2h>\lceil n/2\rceil$ elements. A progression of difference at least two on $[n]$ has at most $\lceil n/2\rceil$ elements; thus each pairwise intersection is an interval. Such intervals have left endpoint at most $2h+1$ and right endpoint at least $n-2h$, so the common intersection $C$ of all avoiders is a nonempty interval containing $[2h+1,n-2h]$ in the original coordinates. Since $c$ is not in $C$, reflect to put $C$ to its right. Then $\lambda=c-1\le2h-1$. Each $J_B$ contains a pairwise intersection of length at least $n-2h$ lying to the right of zero; hence $\max J_B\ge n-2h>\lambda$. If none of the avoiders is an interval, the private-point charging argument above proves the claim. Otherwise $R\ge n-h\ge19h\ge6L$. Lemmas~\ref{lem:replacement} and \ref{lem:capacity} verify the two conditions of Lemma~\ref{lem:cancel}, which gives the result.
+\end{proof}
+\begin{audit}
+This theorem is intentionally stated only for $n\ge20h$. Earlier drafts proposed a larger regime; those stronger thresholds are not required for eventual equality. Verify the dyadic-path charging, private-point assignments, replacement, and capacity as separate lemmas. The proof also depends on Yang's Lemma 3.3, whose published preprint argument is partly computational.
+\end{audit}
+\section{Conclusion and remaining obligations}\label{sec:conclusion}
+\begin{proof}[Conditional proof of Candidate Theorem~\ref{thm:main}]
+Choose an extremal nonstarred family. By Lemma~\ref{lem:lower}, its size is at least $\binom n2+1$. Assuming Proposition~\ref{prop:stability}, choose $c$ for which $h=\max_{B\in\F:c\notin B}(n-|B|)=O(\sqrt n(1+\log n))$. This is $o(n)$, so for all sufficiently large $n$ we have $n\ge20h$. Candidate Theorem~\ref{thm:nearstar} implies the matching upper bound; the lower bound then yields equality.
+\end{proof}
+\begin{corollary}[Conditional eventual unrestricted maximum]\label{cor:eventual}
+If Candidate Theorem~\ref{thm:main} is valid, then for all sufficiently large $n$,
+\[
+t(n)=\binom n2+1+\left\lfloor\frac{n-1}{4}\right\rfloor,
+\]
+and every extremal family is starred.
+\end{corollary}
+\begin{proof}
+Yang's starred-family theorem \cite{Yang} gives the displayed value for the starred maximum. For $n\ge5$ it is strictly larger than $\binom n2+1$, the conditional eventual nonstarred maximum.
+\end{proof}
+\subsection{Tasks for independent audit and Lean formalization}
+\begin{enumerate}
+\item Highest priority: establish Obligation~\ref{obl:mixed} from Szab\'o's Section 4, including the hypotheses of each cited result, the choices and deletions of determining triples, and the uniform $O(E)$ errors. If this fails, try the weaker original $O(n^{5/3}\log^3 n)$ error, provided it yields $h=o(n)$.
+\item Verify Lemma~\ref{lem:exceptional} independently, including reflections and the gcd/lcm count. Verify the rooted gcd loss by explicitly separating pairs inside and outside the attained windows.
+\item Check Yang's Lemma 3.3, including its finite dynamic-program verification and analytic tail, or establish an independent proof. The near-star proof uses the actual interval-family inequality, not merely the starred maximum theorem.
+\item Formalize the finite combinatorial lemmas, especially the reserved-pair cancellation, in Lean. Do not use unproved axioms, placeholder proofs, or assumptions equivalent to the target theorem. Inspect theorem dependencies and axiom audits.
+\item Only after the eventual theorem is proved, seek effective constants and a finite-$n$ extension. No finite search for a fixed $n$ proves the full conjecture, and no value of $N_0$ is claimed here.
+\end{enumerate}
+\paragraph{AI assistance.} ChatGPT assisted substantially with mathematical exploration, proposed proofs, source review, and preparation of this audit draft. All candidate results require independent review before any public claim of a proof.
+\begin{thebibliography}{9}
+\bibitem{Szabo} T.~Szab\'o, \emph{Intersection properties of subsets of integers}. Author's version, \url{https://page.mi.fu-berlin.de/szabo/PDF/aps.pdf}. Page references above use this version; Theorem B credits Simonovits and S\'os.
+\bibitem{Yang} Z.~Yang, \emph{Exact values and exact upper bounds for families of integers with arithmetic progression intersections (Erd\H{o}s Problem \#272)}, arXiv:2607.23004v1 (2026), \url{https://arxiv.org/abs/2607.23004}.
+\end{thebibliography}
+\end{document}

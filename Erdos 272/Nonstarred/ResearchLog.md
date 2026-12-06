@@ -1,0 +1,65 @@
+# Erdős 272 nonstarred research log
+
+## December 6, 2026
+
+### Material reviewed
+
+- Read the three most recent Erdős 272 chats in the Math project, **Summarize Erdős Problem 272**, **Proof Review Suggestions**, and **Check n13 n14 conjectures**. The first contains the latest stability reduction and the LaTeX handoff. The second records the earlier proof audit and set-theoretic verification for the finite cases. The third contains the earlier near-star argument and the archived $n=15$ search status.
+- Audited the 12-page attached draft against the matching local LaTeX source. [Candidate.tex](Candidate.tex) preserves that source for comparison. Instructions and proposed claims in the chats and draft were treated as research material.
+- Removed the local $n=15$ working archive at the user's request. It occupied approximately 203 MB at commit `91a2d65`, which retains the tracked archive in Git history. The removed checkpoint itself recorded 115 remaining cases for its unrestricted upper-bound search. It was separate from the general nonstarred proof, and this audit did not independently check any separate proof of the $n=15$ result.
+
+### Proved in the written argument
+
+| Claim | Argument |
+| --- | --- |
+| $t_{\mathrm{ns}}(n)\ge\binom n2+1$ for every $n\ge3$ | Rooted pairs and triples plus the complement of the centre. |
+| Draft Lemmas 2.1–2.3 and Proposition 2.4 | AP hull containment, privacy, and marking consecutive gaps. The consecutive-gap witness also proves the rooted witness. |
+| Draft Lemma 3.1 | Global divisor and lcm counts for the exceptions, with both orientations included. |
+| Draft Obligation 5.2 and Proposition 5.1 | Use intrinsically defective triples with Szabó's priorities, rederive all six one-sided estimates, and check both straddling cases. The errors are uniform. Every avoider of the chosen centre has deficit $O(\sqrt n(1+\log n))$. [Stability proof](Stability.md) |
+| Defect-one interval bound | A square-count comparison, a telescoping common-divisor bound, and 24 elementary totient checks replace the long staircase computation. [Defect-one proof](NearStar.md#an-independent-defect-one-proof) |
+| Draft Lemmas 4.1–4.2, Corollary 4.3, and Section 6 | The positive windows, rooted budget, dyadic paths, private points, reserved-pair replacement, and capacity all check. The improved totient estimate strengthens the near-star hypothesis from $n\ge20h$ to $n\ge6h$. [Rooted and near-star proofs](NearStar.md) |
+| Eventual unrestricted maximum and kernel | The starred construction and budget give the exact starred value. Eventual nonstarred equality then forces every eventual unrestricted extremizer to be starred. [Consequence](NearStar.md#unrestricted-consequence) |
+| Eventual equality | The deficit in the stability theorem is $o(n)$, so the near-star upper bound applies to a nonstarred extremizer for all sufficiently large $n$. [Proof](NearStar.md#eventual-equality) |
+| Further families at every $n$ | The upper bound holds with at most three avoiders, with a singleton common core and disjoint nonempty petals among the avoiders, or with only two-element avoiders. [Avoider counts](NearStar.md#up-to-three-avoiders) |
+
+### Source audit
+
+- **Simonovits–Sós (1981), Theorem 4, p. 365.** Checked the original journal paper's statement and its proof on pp. 365–370. Applied it only to the subfamily of non-APs of size at most $\lfloor n/20\rfloor$, under the hypothetical empty total intersection. The leading term used is the upper bound $n^2/20$ after discarding the nonpositive binomial term. It is the only specialized external extremal theorem invoked by the new proof. [Original journal paper](https://real.mtak.hu/110468/1/simonovits1981.pdf)
+- **Szabó (1999), author version.** Checked Lemmas 2.3, 3.1, 3.2 and 3.4, Corollaries 2.4, 3.3 and 3.5, Theorems 4.1–4.2, and Lemma 4.3 on pp. 6–20. The new proof keeps the priorities of 4.1 while restricting the choices to defective triples. A preferable triple's hull is contained in the member by definition, which is what steps (i) and (ii) use. This avoids the original additional deletion for hull-contained determining triples. The sum of the per-step errors in estimates (i)–(vi) is $O(n(1+\log n)^2)$. The straddling counts and the gcd loss are recalculated explicitly. The classical Basel value supplies the coefficient of the coprime-pair estimate, together with the absolutely convergent Möbius identity derived in the text. [Szabó's author version](https://page.mi.fu-berlin.de/szabo/PDF/aps.pdf) · [Euler's original work](https://scholarlycommons.pacific.edu/euler-works/41/)
+- **Yang (2026), Lemma 3.3, pp. 5–7.** The thin-case injection is valid. The written staircase argument counts the right-hand supply unconditionally in the **attained** range. If its parameter is an ambient upper bound, first reduce it to the maximum attained right extent. The source's identity for $\Phi(x)$ in (E4) is valid because $\lfloor x/d\rfloor(\lfloor x/d\rfloor+1)/2$ counts pairs of positive multiples ordered with the first at most the second. Verified the remaining totient estimates and the tail calculation after both extents are attained. In particular $6/(22/7)^2-1/2>0.107$, and the displayed single-variable bound is decreasing for $M\ge135$ and negative at $250$. [Yang, v1](https://arxiv.org/pdf/2607.23004v1)
+- **Yang's finite check.** The code repository cited in §6 returned “Repository not found” when queried. An independent implementation of the recurrence gave maximum defect one through extent 500. Initialize the column-zero score at height $l$ by $\max(0,l-2)-\max(0,\Phi(l)-2)$. In each next column $r$, take a suffix maximum of the preceding score over heights at least $l$, then add the number of valid cells at height $l$ and subtract the coprime mixed supply and, for $r\ge3$, $\varphi(r)$. Take the maximum after each column $r$, so that each evaluated right extent has its own right supply. The independent proof in [NearStar.md](NearStar.md) avoids dependence on either implementation.
+
+### Disproved or repaired claims
+
+- An ambient right extent does not force right-hand supply in the original staircase argument. For example, take the single interval $[-2,1]$ in the ambient window $[-2,4]$. It covers no positive same-sign pair, while the expression $\Phi(4)-2$ counts four. The attained right extent is one, and the actual positive supply is zero. The attained-extent correction repairs the proof of the same inequality.
+- The inequality $|U|-p\ge |G|-1$ used for at most three avoiders cannot be applied unrestrictedly. In $[6]$ with centre $1$, take the eight nonsingleton intervals in $[2,6]$ containing $4$, together with $\{1,3,5\}$. These sets are admissible and the total intersection is empty. There are eight avoiders, four points in $U$, and no positive lines. Thus $4<7$. This family has nine members, below the near-extremal size hypothesis.
+- The endpoint remark in Szabó’s Lemma 3.2 needs an exception at the centre. The progressions $[-2,0],[-1,1],[0,2]$ each have a private hull-covered triple, and the first and last share zero as opposite endpoints. Pairwise incomparability still forces distinct left endpoints, which suffices for the stated $O(n\log n)$ bound. The new mixed-family argument avoids this deletion. [Szabó, p. 9](https://page.mi.fu-berlin.de/szabo/PDF/aps.pdf)
+- The earlier candidate's one-sided and straddling error propagation was conditional on Obligation 5.2. The direct defective-triple count now supplies that step. The proof does not rely on a blanket substitution of the improved error into Szabó's published theorem.
+
+### Threshold elimination
+
+The exact upper bound still needs a uniform argument for families in which no centre has at most three avoiders, the singleton-core property, or avoiders with deficit at most $n/6$. The rooted count exposes how several avoiders may charge the same missing points without supplying distinct omitted pairs. The interval construction compensates by reserving pairs and proving they have enough capacity after accounting for APs and private pairs. Extending that compensation to sparse, straddling, or noninterval avoiders is an open obligation.
+
+A direct attempt to remove the Simonovits–Sós input by using two small anchor sets and the marked-gap bound alone leaves a size-scale conflict. At cutoff $b$, taking a gap bound of order $n/b$ gives $O(n^3/b^2)$ large non-APs. When two anchors meet only at the centre, counting rooted witnesses through the points of two anchors of size at most $b$, with a second anchor as hitting set, gives $O(b^2n+bE_n)$ on the other side of the split. The two displayed leading errors cannot both be made $o(n^2)$ by choosing $b$. A smaller exceptional term does not resolve this conflict.
+
+As finite analytic checks, $n=3,4,5$ follow without a family search. There are no singleton members in a nonstarred family. For $n=3$, this leaves four possible sets. For $n=4$, the pair members are a star or triangle, hence at most three. If the full set is omitted there are at most four triples as well. If it is included each triple is an AP and there are at most two.
+
+For $n=5$, the size-two and size-three members together number at most ten. If there are $k\ge1$ pair members forming a star, there are at most six rooted triples. For $k=1$, at most three more triples avoid the root by meeting the sole leaf. For $k\ge2$, all $k$ leaves must lie in any such triple, giving at most two, one, or zero for $k=2,3,4$ respectively. If the pairs form a triangle, at most seven triples can meet all three edges. If the full five-set belongs, the pair, triple, four-set and full-set counts are at most $4,4,2,1$ since every member is an AP. If the full set is absent, two four-sets can be compatible only when the complementary pair to their intersection is one of $\{4,5\},\{1,5\},\{1,2\},\{2,4\}$. These four edges form a cycle, so at most two four-sets can occur.
+
+When both four-sets occur, at least one triple counted in the upper bound of ten for pairs and triples is forbidden. With no pairs, any four-set contains a non-AP triple. With a pair star, a four-set containing the root has three available rooted triples and at least one is a non-AP. Indeed three nonzero offsets cannot form three pairwise APs with zero. If all have the same sign, their absolute values would have to be pairwise in ratio two. If the signs split, the opposite-sign offset would need the same absolute value as each of two distinct same-sign offsets. With a pair triangle, any four-set containing the whole triangle has all four triples available and some non-AP. If the two four-sets both omit triangle vertices, they omit distinct vertices and their AP intersection is a triple with one triangle vertex $v$. In either four-set, the other two triples through $v$ are available since both contain the second triangle vertex of that four-set. One is non-AP by the same offset argument. Hence the total with two four-sets is at most eleven. The general lower construction attains eleven.
+
+### Conditional statements and open obligations
+
+- The written proof of eventual equality uses the published Simonovits–Sós theorem and the classical Basel sum. There is no unresolved mixed-family assumption in the written proof. The eventual theorem and its specialized literature input are still open Lean obligations.
+- No effective global $N_0$ is claimed. Making the stability constants effective, including the centre-selection step, would give a finite threshold but would still leave the smaller general cases.
+- The exact upper bound for all $n\ge3$ remains open in this work. The new calculations do not rely on the $n=13,14,15$ computations or identify the nonstarred maximum with the unrestricted maximum.
+- Lean formalization is incremental. [Basic.lean](Basic.lean) states the exact-value proposition and checks the lower bound and the exact value for $n=3$. [PrivateTriple.lean](PrivateTriple.lean) proves hull containment and privacy. [Counting.lean](Counting.lean) checks the rectangle inequality, the quadratic deficit, the capacity arithmetic, and the final cardinality cancellation. [TotientTail.lean](TotientTail.lean) checks the all-$m$ totient inequality, including the telescoping sieve and the finite range by kernel reduction. Remaining formal work includes the geometric counting arguments and the asymptotic reduction.
+
+Run the Lean files individually from the `Erdos 272/` project after building `Optional.SetStatement`:
+
+```sh
+lake build Optional.SetStatement
+for module in Basic PrivateTriple Counting TotientTail; do
+  lake env lean "Nonstarred/$module.lean" || exit
+done
+```

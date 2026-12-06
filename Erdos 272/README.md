@@ -1,9 +1,9 @@
 # Erdős Problem #272
 
 - [Exact values for $n=13,14$](N13N14/Erdos272N=13and14summary.md) gives the proof of $t(13)=82$ and $t(14)=95$ for readers. The [formalization record](N13N14/FORMALIZATION_PROGRESS.md) documents the verified certificate archive, theorem statements, and axiom audits.
-- [The $n=15$ investigation](N15/README.md) holds the Round 15 checkpoint, solver, replayer, and remaining masks.
+- [The nonstarred maximum](Nonstarred/ResearchLog.md) records the eventual equality proof, Lean formalization, and the open all-$n$ upper bound.
 
-The `N13N14/` directory holds the finite witnesses, rank and anchor applications, 825 certificate modules, centered partitions, and audit records for the completed cases. The reusable definitions and lemmas live in [`Optional/`](Optional/) and the shared replay code in [`ErdosReplay/`](ErdosReplay/). Some of these modules also contain finite instantiations of otherwise reusable lemmas. The packed checker currently accepts the $n=13,14$ certificate formats. The later spectral rules used for $n=15$ have their own C++ replayer.
+The `N13N14/` directory holds the finite witnesses, rank and anchor applications, 825 certificate modules, centered partitions, and audit records for the completed cases. The reusable definitions and lemmas live in [`Optional/`](Optional/) and the shared replay code in [`ErdosReplay/`](ErdosReplay/). Some of these modules also contain finite instantiations of otherwise reusable lemmas. The packed checker currently accepts the $n=13,14$ certificate formats.
 
 ## Build locally
 
