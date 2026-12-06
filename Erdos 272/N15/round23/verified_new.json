@@ -1,0 +1,35 @@
+[
+  {
+    "mask": 760,
+    "stage": "grafted-frontier",
+    "nodes": 463531,
+    "sha256": "dd4820e50a0908908b9fcc02bddcff3093e847a7e0e8a91c3cac5cba567d02ec",
+    "checker": "recolor",
+    "leaf_tags": {
+      "A": 884
+    },
+    "path": "certificates/760:3335.txt"
+  },
+  {
+    "mask": 1103,
+    "stage": "grafted-frontier",
+    "nodes": 403559,
+    "sha256": "695ab99d0a6d4b8853340821b3c16479c1e07c679de9c39320ecddb7a7151712",
+    "checker": "recolor",
+    "leaf_tags": {
+      "A": 335
+    },
+    "path": "certificates/1103:2992.txt"
+  },
+  {
+    "mask": 1118,
+    "stage": "grafted-frontier",
+    "nodes": 749363,
+    "sha256": "21f447db1470a27b102f426734d0785af2e32c27f3b9101bd9a91fc305bb2b01",
+    "checker": "recolor",
+    "leaf_tags": {
+      "A": 2000
+    },
+    "path": "certificates/1118:2977.txt"
+  }
+]
