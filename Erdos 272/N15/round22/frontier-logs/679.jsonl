@@ -1,0 +1,6 @@
+{"branch":"root","depth":0,"status":"frontier","nodes":6,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0000","depth":1,"status":"excluded","nodes":16928,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0001","depth":1,"status":"excluded","nodes":27303,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0002","depth":1,"status":"excluded","nodes":87864,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003","depth":1,"status":"excluded","nodes":142046,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0004","depth":1,"status":"excluded","nodes":157126,"seconds":45.0,"node_cap":240000}

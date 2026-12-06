@@ -4,7 +4,7 @@ The target is $t(15)=109$. Szabó's construction gives 109, and the witness is c
 
 ## Current checkpoint
 
-Round 21 records **1,824 of 1,953 core configurations** covered by the extended C++ replay ledger, with **129 open**. The original C++ verifier ledger still covers **1,628**, with **325 open**. Round 21 added nine exact-mask certificates accepted by the extended replayer; the four-, five-, and six-core breakdown and unresolved masks are in [Round 21](round21/README.md). [Open masks](round21/unresolved.json) · [Round 20 checkpoint](round20/README.md) · [Original-verifier ledger](round19/unresolved_original.json)
+Round 22 records **1,833 of 1,953 core configurations** covered by the extended C++ replay ledger, with **120 open** (52 four-core, 51 five-core, and 17 six-core). The original C++ verifier ledger still covers **1,628**, with **325 open**. Round 22 added nine split/resume frontier certificates for six-core masks; all nine passed exact-mask replay. [Round 22 results](round22/README.md) · [Open masks](round22/unresolved.json) · [Round 21 checkpoint](round21/README.md) · [Original-verifier ledger](round19/unresolved_original.json)
 
 Round 18 attempted the 347 open masks from Round 17. The original verifier accepted 11 additional certificates, leaving 336 open at that checkpoint. [Round 18 notes](round18/README.md) · [Round 17 checkpoint](round17/README.md)
 

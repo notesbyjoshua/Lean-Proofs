@@ -1,0 +1,16 @@
+{"branch":"root","depth":0,"status":"frontier","nodes":5,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0001","depth":1,"status":"excluded","nodes":495,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0000","depth":1,"status":"excluded","nodes":25828,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0002","depth":1,"status":"excluded","nodes":25995,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003","depth":1,"status":"cap","nodes":240001,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003","depth":1,"status":"frontier","nodes":11,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003/0000","depth":2,"status":"excluded","nodes":4389,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003/0004","depth":2,"status":"excluded","nodes":10113,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003/0001","depth":2,"status":"excluded","nodes":17232,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003/0006","depth":2,"status":"excluded","nodes":564,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003/0005","depth":2,"status":"excluded","nodes":2782,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003/0008","depth":2,"status":"excluded","nodes":1,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003/0007","depth":2,"status":"excluded","nodes":23,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003/0002","depth":2,"status":"excluded","nodes":72603,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003/0003","depth":2,"status":"excluded","nodes":131196,"seconds":45.0,"node_cap":240000}
+{"branch":"root/0003/0009","depth":2,"status":"excluded","nodes":128090,"seconds":45.0,"node_cap":240000}
