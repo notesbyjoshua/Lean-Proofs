@@ -8,10 +8,10 @@ import Optional.LowerBounds
 /-!
 # Erdos Problem 272: n = 13 and n = 14
 
-Combined formalization draft, intended for Lean 4.19 + Mathlib.
+Combined mathematical reductions for Lean 4.19 and Mathlib.
 The lower-bound witnesses and supporting lemmas are in the Optional library.
-Both exact-value theorems still require the four-core upper bound.
-No search log is treated as a theorem, and no additional axioms are declared.
+`ErdosReplay.CoreBounds` supplies the four-core upper bound, and
+`ErdosReplay.Exact` proves both exact values unconditionally.
 Bit i encodes integer i+1; zero is excluded (harmless for maxima > 1).
 -/
 

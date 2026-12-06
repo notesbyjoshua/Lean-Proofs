@@ -1,0 +1,11 @@
+7106cadce3c68e1c0dde4ea29e4b3fa67feb14a2
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+'Erdos272.exact13' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.exact14' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.setExact13' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.setExact14' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.setExact13_nonempty' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.setExact14_nonempty' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.SetExactValue.maxArithInterCard_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.formalConjectures_exact13' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+'Erdos272.formalConjectures_exact14' depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]

@@ -709,6 +709,38 @@ archive and returned the same axiom lists. A byte comparison covered all
 825 certificate sources and both centered partition files. A local test
 of the revised CI shard assignment included each certificate exactly once.
 
+### GitHub Actions follow-up
+
+The final CI job passed on commit `7106cad` on December 5, 2026.
+It checked the proof inputs against the earlier successful run,
+restored all 825 compiled certificate modules, and rebuilt archive
+coverage and the final proof modules. All nine declarations passed
+its axiom check, including the four set-theoretic exact-value theorems
+and the two `maxArithInterCard` corollaries.
+[Workflow run](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/47548414384) · [Committed axiom log](Lean%20audits/N=13and14/final-set-axioms.log)
+
+### Formal Conjectures
+
+`Optional/FormalConjecturesBridge.lean` proves that the two
+admissibility predicates agree, then uses the attaining family and the
+upper bound to prove `SetExactValue.maxArithInterCard_eq`.
+`ErdosReplay/FinalAudit.lean` applies the bridge at 13 and 14.
+
+The Lean 4.19 compatibility module uses the definitions of
+`IsArithInterSet`, `maxArithInterCard`, and the two AP predicates from
+the pinned Formal Conjectures sources. [Problem definitions](https://github.com/google-deepmind/formal-conjectures/blob/4cd9f908559b43f5c381bd90efdee87d94377ad2/FormalConjectures/ErdosProblems/272.lean) · [AP definitions](https://github.com/google-deepmind/formal-conjectures/blob/4cd9f908559b43f5c381bd90efdee87d94377ad2/FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean)
+It writes the two finite-set coercions in Lean 4.19 syntax.
+The generic bridge uses `propext`, `Classical.choice`, and `Quot.sound`.
+
+For a local check with `ErdosReplay.Exact` and its imports compiled,
+run the following from `Erdos 272`.
+
+```sh
+lake build Optional.FormalConjecturesBridge
+lake env lean -o .lake/build/lib/lean/ErdosReplay/SetExact.olean ErdosReplay/SetExact.lean
+lake env lean ErdosReplay/FinalAudit.lean
+```
+
 ## 11. Publication status
 
 | Milestone | Status |

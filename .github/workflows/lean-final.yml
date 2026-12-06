@@ -2,9 +2,15 @@ name: Verify Erdos 272 in parallel
 
 on:
   workflow_dispatch:
+    inputs:
+      reuse_verified_archive:
+        description: Reuse certificate artifacts from successful run 47466767193
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: erdos272-final-${{ github.sha }}
@@ -21,6 +27,7 @@ env:
 jobs:
   mathematics:
     name: Mathematical modules
+    if: ${{ !inputs.reuse_verified_archive }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -67,6 +74,7 @@ jobs:
 
   certificates:
     name: Certificate shard ${{ matrix.shard }}
+    if: ${{ !inputs.reuse_verified_archive }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     strategy:
@@ -148,12 +156,14 @@ jobs:
   exact:
     name: Prove exact values and audit axioms
     needs: [mathematics, certificates]
+    if: ${{ !cancelled() && (inputs.reuse_verified_archive || (needs.mathematics.result == 'success' && needs.certificates.result == 'success')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
       - name: Install pinned Lean
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -164,17 +174,50 @@ jobs:
           lake --version
           lake exe cache get
           git diff --exit-code -- lean-toolchain lake-manifest.json
+      - name: Verify compatibility with the previously checked archive
+        if: ${{ inputs.reuse_verified_archive }}
+        run: |
+          python3 - <<'PY'
+          import re
+          import subprocess
+
+          base = '51aabe7654e8140300d8bdb49f498810b6105487'
+          root = 'Erdos 272/'
+          comment_only = {root + p for p in ('ErdosReplay/Checker.lean', 'N13N14/Erdos272N=13and14.lean')}
+          args = ['git', 'diff', '--name-only', '-z', base, 'HEAD', '--', root,
+                  ':(exclude,glob)Erdos 272/**/*.md', ':(exclude)Erdos 272/Lean audits',
+                  ':(exclude)Erdos 272/N13N14/audit',
+                  ':(exclude)Erdos 272/N13N14/Optional/SetStatement.lean',
+                  ':(exclude)Erdos 272/Optional/FormalConjecturesDefinitions.lean',
+                  ':(exclude)Erdos 272/Optional/FormalConjecturesBridge.lean',
+                  ':(exclude)Erdos 272/N13N14/ErdosReplay/SetExact.lean',
+                  ':(exclude)Erdos 272/ErdosReplay/FinalAudit.lean',
+                  ':(exclude)Erdos 272/N15']
+          changed = set(subprocess.check_output(args, text=True).split('\0')) - {''}
+          if changed - comment_only:
+              raise SystemExit(f'Archive inputs changed: {sorted(changed - comment_only)}')
+          for path in changed:
+              before, after = (subprocess.check_output(['git', 'show', f'{rev}:{path}'])
+                               for rev in (base, 'HEAD'))
+              header = rb'^/-!.*?-/\r?\n'
+              if re.sub(header, b'', before, count=1, flags=re.M | re.S) != re.sub(header, b'', after, count=1, flags=re.M | re.S):
+                  raise SystemExit(f'Code changed in {path}')
+          PY
       - name: Download mathematical build
         uses: actions/download-artifact@v4
         with:
           name: erdos272-mathematics
           path: ${{ github.workspace }}/proof-artifacts/math
+          github-token: ${{ inputs.reuse_verified_archive && github.token || '' }}
+          run-id: ${{ inputs.reuse_verified_archive && '47466767193' || github.run_id }}
       - name: Download certificate shards
         uses: actions/download-artifact@v4
         with:
           pattern: erdos272-cases-*
           merge-multiple: true
           path: ${{ github.workspace }}/proof-artifacts/cases
+          github-token: ${{ inputs.reuse_verified_archive && github.token || '' }}
+          run-id: ${{ inputs.reuse_verified_archive && '47466767193' || github.run_id }}
       - name: Check all 825 modules and restore compiled artifacts
         run: |
           set -euo pipefail
@@ -205,37 +248,29 @@ jobs:
             lake env lean -R N13N14 -o .lake/build/lib/lean/ErdosReplay/Coverage.olean N13N14/ErdosReplay/Coverage.lean
             lake env lean -R N13N14 -o .lake/build/lib/lean/ErdosReplay/CoreBounds.olean N13N14/ErdosReplay/CoreBounds.lean
             lake env lean -R N13N14 -o .lake/build/lib/lean/ErdosReplay/Exact.olean N13N14/ErdosReplay/Exact.lean
+            lake env lean -R N13N14 -o .lake/build/lib/lean/Optional/SetStatement.olean N13N14/Optional/SetStatement.lean
+            lake env lean -o .lake/build/lib/lean/Optional/FormalConjecturesDefinitions.olean Optional/FormalConjecturesDefinitions.lean
+            lake env lean -o .lake/build/lib/lean/Optional/FormalConjecturesBridge.olean Optional/FormalConjecturesBridge.lean
             lake env lean -R N13N14 -o .lake/build/lib/lean/ErdosReplay/SetExact.olean N13N14/ErdosReplay/SetExact.lean
           } 2>&1 | tee exact-build.log
       - name: Check exact theorem types and axiom dependencies
         run: |
           set -euo pipefail
-          cat > FinalAudit.lean <<'LEAN'
-          import ErdosReplay.SetExact
-
-          example : Erdos272.ExactValue 13 82 := Erdos272.exact13
-          example : Erdos272.ExactValue 14 95 := Erdos272.exact14
-          example : Erdos272.SetExactValue 13 82 := Erdos272.setExact13
-          example : Erdos272.SetExactValue 14 95 := Erdos272.setExact14
-          example : Erdos272.SetExactValueNonempty 13 82 := Erdos272.setExact13_nonempty
-          example : Erdos272.SetExactValueNonempty 14 95 := Erdos272.setExact14_nonempty
-
-          #print axioms Erdos272.exact13
-          #print axioms Erdos272.exact14
-          #print axioms Erdos272.setExact13
-          #print axioms Erdos272.setExact14
-          #print axioms Erdos272.setExact13_nonempty
-          #print axioms Erdos272.setExact14_nonempty
-          LEAN
-          lake env lean FinalAudit.lean 2>&1 | tee final-axioms.log
+          {
+            git rev-parse HEAD
+            lean --version
+            lake env lean ErdosReplay/FinalAudit.lean
+          } 2>&1 | tee final-axioms.log
           python3 - <<'PY'
           import re
           from pathlib import Path
 
           log = Path('final-axioms.log').read_text()
           allowed = {'propext', 'Classical.choice', 'Quot.sound', 'Lean.ofReduceBool'}
-          for name in ('exact13', 'exact14', 'setExact13', 'setExact14', 'setExact13_nonempty', 'setExact14_nonempty'):
-              theorem = f'Erdos272.{name}'
+          names = ('exact13', 'exact14', 'setExact13', 'setExact14', 'setExact13_nonempty',
+                   'setExact14_nonempty', 'formalConjectures_exact13', 'formalConjectures_exact14',
+                   'SetExactValue.maxArithInterCard_eq')
+          for theorem in (f'Erdos272.{name}' for name in names):
               name = re.escape(theorem)
               match = re.search(r"'" + name + r"'\s+depends on axioms:\s*\[([^\]]*)\]", log)
               if match:
@@ -244,7 +279,8 @@ jobs:
                   axioms = set()
               else:
                   raise SystemExit(f'Missing axiom audit for {theorem}')
-              unexpected = axioms - allowed
+              expected = allowed - {'Lean.ofReduceBool'} if theorem.endswith('maxArithInterCard_eq') else allowed
+              unexpected = axioms - expected
               if unexpected:
                   raise SystemExit(f'{theorem}: unexpected axioms {sorted(unexpected)}')
               print(f'{theorem}: PASS ({", ".join(sorted(axioms))})')
@@ -257,7 +293,7 @@ jobs:
           path: |
             Erdos 272/exact-build.log
             Erdos 272/final-axioms.log
-            Erdos 272/FinalAudit.lean
+            Erdos 272/ErdosReplay/FinalAudit.lean
             Erdos 272/actual-oleans.txt
             Erdos 272/lake-manifest.json
             Erdos 272/lean-toolchain

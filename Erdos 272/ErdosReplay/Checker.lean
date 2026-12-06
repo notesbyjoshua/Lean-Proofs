@@ -1,8 +1,9 @@
 import Lean
 
-/-! Executable port of the compact certificate replayers. This is a draft:
-    replay acceptance is NOT yet a theorem about arbitrary admissible families.
-    The original C++ certificate format is preserved by the Python packer. -/
+/-! Executable port of the compact certificate replayers. The Python packer
+    preserves the original C++ certificate format. `Optional.AnchorReplay`
+    and `Optional.CoreContextQuotas` prove the soundness of accepted anchor
+    and core certificates. -/
 namespace ErdosReplay
 
 abbrev Bits := Nat

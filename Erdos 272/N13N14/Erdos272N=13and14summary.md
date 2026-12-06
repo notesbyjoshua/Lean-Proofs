@@ -133,6 +133,8 @@ bash N13N14/ErdosReplay/build-exact.sh
 
 The parallel verification checked all 825 certificate modules. The local set-theoretic audit reused those compiled modules. Lean reported `propext`, `Classical.choice`, `Quot.sound`, and `Lean.ofReduceBool` for both exact values and their versions with nonempty sets. The bridge itself uses only the first three. [Successful parallel run](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/47466767193) · [Verification record](FORMALIZATION_PROGRESS.md) · [Audit commands](../README.md#set-theoretic-statement-audit)
 
+The follow-up GitHub Actions run checked both set-theoretic values and the corollaries `maxArithInterCard 13 = 82` and `maxArithInterCard 14 = 95` against the pinned Formal Conjectures definitions. The final job reused all 825 compiled certificate modules. [Final CI run](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/47548414384) · [Axiom log](Lean%20audits/N=13and14/final-set-axioms.log)
+
 ## Scope and references
 
 The $n=15$ case is a separate investigation. [Current checkpoint](../N15/README.md)
