@@ -113,7 +113,7 @@ Apply the [stability theorem](Stability.md) to an extremal nonstarred family. Fo
 $$
  \boxed{t_{\mathrm{ns}}(n)=\binom n2+1\qquad\text{for all sufficiently large }n.}
 $$
-The proof uses the published Simonovits–Sós theorem and the classical Basel sum. It makes no finite search over admissible families. The argument leaves the threshold implicit, and Lean has yet to check the full theorem.
+This route uses the published Simonovits–Sós theorem and the classical Basel sum, and leaves the threshold implicit. The [elementary stability argument](InducedPaths/CentreSelection.md) supplies an alternative route with the explicit threshold $2^{112}$ and no Simonovits–Sós input. Lean has yet to check the full theorem.
 
 
 ## Unrestricted consequence

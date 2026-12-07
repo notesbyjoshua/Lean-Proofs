@@ -6,6 +6,8 @@ Let $[n]=\{1,\ldots,n\}$. An admissible family consists of distinct nonempty sub
 
 The proof uses Simonovits–Sós, Theorem 4, as a published input. The mixed-family estimates below adapt Szabó's §4 using defective triples and give uniform errors of $O(E_n)$. [Simonovits–Sós, pp. 365–370](https://real.mtak.hu/110468/1/simonovits1981.pdf) · [Szabó, pp. 12–20](https://page.mi.fu-berlin.de/szabo/PDF/aps.pdf)
 
+The [elementary centre-selection proof](InducedPaths/CentreSelection.md) replaces that input and supplies numerical errors for the mixed counts below.
+
 ## Defective triples
 
 The hull of a triple is the progression between its extremes with step the gcd of all differences. An AP containing the triple has a step dividing that gcd and contains the hull. A triple $T\subseteq A$ is defective if its hull is not contained in $A$. A defective triple is private to $A$, since a second occurrence would put its hull in the intersection.

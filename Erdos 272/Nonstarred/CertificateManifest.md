@@ -135,3 +135,7 @@ The module verifies the transversal-pair compression implication, the four-patte
 ## Empty-graph certificates
 
 The [endpoint-anchor replay record](EndpointAnchors/Replay.md) gives the independent certificates for minimum intersection 7 at $n=12$, 9 at $n=13$, and 10 at $n=14$, together with the AP intersection and compression Lean audit. The three certificates cover the empty transversal graph branch at the stated thresholds.
+
+## Exact order twelve
+
+The [induced-path and transversal-star replay record](InducedPaths/Replay.md) closes the other empty-graph cases and both star cases at $n=12$, giving $t_{\mathrm{ns}}(12)=67$. The three additional order-twelve certificates contain 11,197,982 proof nodes. Details of the elementary centre-selection proof and the explicit eventual threshold are in [CentreSelection.md](InducedPaths/CentreSelection.md).

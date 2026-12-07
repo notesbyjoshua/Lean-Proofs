@@ -100,3 +100,22 @@ A practical global cutoff remains open. The remaining counterexample would combi
 ### Limitation and open obligations
 
 The interval-and-triple construction in the proof has an empty transversal graph, an interior intersection of size $n-3$, a short avoider at every point, and at least $n+1$ avoiders at each endpoint. It is compressed and has only $3n-9$ members. Thus those conditions alone permit arbitrarily large orders. The $n=12$ threshold-six pilot emitted 29,134,328 nodes before it was stopped, without a coverage claim. The next smaller domain at $n=12$ has maximum intersection six and a member incident to at least two long edges. A practical global cutoff still requires a new argument using near-extremal cardinality or stronger local structure.
+
+## Corrected summary continuation, December 6, 2026
+
+The progress reference was `Erdos272_nonstarred_proof_summary.pdf`, SHA-256 `0f1745ee7f56e7ce9eeb913d218a5ad6e15cbb642a69ee4c5539ef8a49c8409a`. Proof sketches in the attachment were treated as claims to audit.
+
+### Proved
+
+- When all intersections have at most seven points and there are no pair members, the incidence bound extends from matching long edges to any long-intersection graph that is a union of cliques. A remaining counterexample requires an induced two-edge path. Combining this with the earlier threshold-seven certificate makes a 219-root search sufficient for the empty-graph branch at $n=12$. [Proof](InducedPaths/Proof.md)
+- The independent path replay and two star replays exclude all compressed families at the target counterexample size on $[12]$. The lower construction gives $t_{\mathrm{ns}}(12)=67$. [Replay and coverage](InducedPaths/Replay.md)
+- A gap of width $d$ supplies a private triple for every point outside its maximal contiguous $d$-run. Members whose selected run covers almost all points can instead be counted by step, using the outside points to pay for intersections between different residue classes. This gives an elementary large-member bound and removes the square-root obstruction in centre selection. [Counting proof](InducedPaths/CentreSelection.md#a-count-for-large-non-ap-members)
+- The centre argument together with explicit mixed-family error estimates proves equality for all $n\ge2^{112}$. The proof uses the established near-star result and elementary reciprocal-square bounds. The earlier Simonovits–Sós input and exact evaluation of the Basel sum are unnecessary for this route. This cutoff is much larger than the range accessible to the current finite search. [Effective tail](InducedPaths/CentreSelection.md)
+- Lean checked the clique and residue-count arithmetic and the numerical comparisons at the base of the tail. The full proofs and the certificate replay remain outside Lean. [Lean audit](InducedPaths/Replay.md#lean)
+- Both star cases are excluded at $n=13$, and the missing-edge star is excluded at $n=14$. A signed-kernel count for $n\in\{12,13,14\}$ shows that any pair-free counterexample covers a 7-AP, giving five reflected core positions at each of the two remaining orders. [Finite replay](InducedPaths/Replay.md#star-roots) · [Covered-core reduction](InducedPaths/Proof.md#a-covered-core-reduction-for-orders-thirteen-and-fourteen)
+
+### Audited claims and remaining work
+
+The private complement catalogue, the prime-valuation bound for irredundant intersections, the conditional pair-graph argument, and the concentration estimate from the new summary check under their stated hypotheses. An explicit family of 18 members on $[15]$ confirms that the unrestricted pair incidence with a constant column can have a row relation even when the transversal graph is empty. The new finite proof does not rely on the summary's 38-root preliminary search. [Audit](InducedPaths/Proof.md#audit-of-other-reductions-in-the-supplied-summary)
+
+The remaining all-order obligation lies within $13\le n<2^{112}$. An exploratory search rooted at an actual $[1,7]$ member in the order-thirteen empty-graph branch reached 2.5 million nodes before completing that root. A practical global cutoff and the exact theorem on the residual range remain open.
