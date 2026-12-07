@@ -54,16 +54,15 @@ theorem inverse_square_sieve_tail (m : ℕ) :
   simp only [one_div] at h₃ h₄
   linarith
 
-def noncoprimeSquare (m : ℕ) : Finset (ℕ × ℕ) :=
-  (Icc 1 m ×ˢ Icc 1 m).filter fun p => ¬ p.1.Coprime p.2
+def noncoprimeRectangle (l m : ℕ) : Finset (ℕ × ℕ) :=
+  (Icc 1 l ×ˢ Icc 1 m).filter fun p => ¬ p.1.Coprime p.2
 
-private def divisibleSquare (m d : ℕ) : Finset (ℕ × ℕ) :=
-  (Icc 1 m ×ˢ Icc 1 m).filter fun p => d ∣ p.1 ∧ d ∣ p.2
+private def divisibleRectangle (l m d : ℕ) : Finset (ℕ × ℕ) :=
+  (Icc 1 l ×ˢ Icc 1 m).filter fun p => d ∣ p.1 ∧ d ∣ p.2
 
-private theorem divisibleSquare_card_le (m d : ℕ) (hd : 0 < d) :
-    (divisibleSquare m d).card ≤ (m/d)^2 := by
-  have hcard : (Icc 1 (m/d)).card = m/d := by simp
-  rw [sq, ← hcard, ← card_product]
+private theorem divisibleRectangle_card_le (l m d : ℕ) (hd : 0 < d) :
+    (divisibleRectangle l m d).card ≤ (l/d)*(m/d) := by
+  rw [← show (Icc 1 (l/d) ×ˢ Icc 1 (m/d)).card = (l/d)*(m/d) by simp [card_product]]
   refine card_le_card_of_injOn (fun p => (p.1/d,p.2/d)) ?_ ?_
   · rintro ⟨u,v⟩ hp
     obtain ⟨hm, hdu, hdv⟩ := mem_filter.mp hp
@@ -89,18 +88,20 @@ private theorem divisibleSquare_card_le (m d : ℕ) (hd : 0 < d) :
     rw [Nat.div_mul_cancel hb, Nat.div_mul_cancel hv] at e₂
     exact Prod.ext e₁ e₂
 
-private theorem cast_divisibleSquare_card_le (m d : ℕ) (hd : 0 < d) :
-    ((divisibleSquare m d).card : ℝ) ≤ (m : ℝ)^2 * (1/(d : ℝ)^2) := by
+private theorem cast_divisibleRectangle_card_le (l m d : ℕ) (hd : 0 < d) :
+    ((divisibleRectangle l m d).card : ℝ) ≤ (l : ℝ)*(m : ℝ) * (1/(d : ℝ)^2) := by
   have hd' : 0 < (d : ℝ) := by exact_mod_cast hd
-  have h := divisibleSquare_card_le m d hd
-  have h' : ((divisibleSquare m d).card : ℝ) ≤ ((m / d : ℕ) : ℝ)^2 := by exact_mod_cast h
-  have hdiv : ((m / d : ℕ) : ℝ) ≤ (m : ℝ)/(d : ℝ) := by
+  have hcount : ((divisibleRectangle l m d).card : ℝ) ≤
+      ((l / d : ℕ) : ℝ)*((m / d : ℕ) : ℝ) := by
+    exact_mod_cast divisibleRectangle_card_le l m d hd
+  have hdiv (k : ℕ) : ((k / d : ℕ) : ℝ) ≤ (k : ℝ)/(d : ℝ) := by
     apply (le_div_iff₀ hd').mpr
-    exact_mod_cast Nat.div_mul_le_self m d
+    exact_mod_cast Nat.div_mul_le_self k d
   calc
-    _ ≤ ((m / d : ℕ) : ℝ)^2 := h'
-    _ ≤ ((m : ℝ)/(d : ℝ))^2 := pow_le_pow_left₀ (by positivity) hdiv 2
-    _ = _ := by rw [div_pow, div_eq_mul_one_div]
+    _ ≤ ((l / d : ℕ) : ℝ)*((m / d : ℕ) : ℝ) := hcount
+    _ ≤ ((l : ℝ)/(d : ℝ))*((m : ℝ)/(d : ℝ)) :=
+      mul_le_mul (hdiv l) (hdiv m) (by positivity) (by positivity)
+    _ = _ := by ring
 
 private theorem prime_sieve_cases {p : ℕ} (hp : p.Prime) :
     p = 2 ∨ p = 3 ∨ ∃ k : ℕ, k ≤ p ∧ (p = 6*k+5 ∨ p = 6*k+7) := by
@@ -118,61 +119,67 @@ private theorem prime_sieve_cases {p : ℕ} (hp : p.Prime) :
   · exact ⟨p/6-1, by omega, Or.inr (by omega)⟩
   · exact ⟨p/6, by omega, Or.inl (by omega)⟩
 
-theorem noncoprimeSquare_bound (m : ℕ) :
-    ((noncoprimeSquare m).card : ℝ) ≤ (83/180 : ℝ)*(m : ℝ)^2 := by
-  let layer (k : ℕ) := divisibleSquare m (6*k+5) ∪ divisibleSquare m (6*k+7)
-  let small := divisibleSquare m 2 ∪ divisibleSquare m 3
-  have hc : noncoprimeSquare m ⊆ small ∪ (range (m+1)).biUnion layer := by
+theorem noncoprimeRectangle_bound (l m : ℕ) :
+    ((noncoprimeRectangle l m).card : ℝ) ≤ (83/180 : ℝ)*((l : ℝ)*(m : ℝ)) := by
+  let layer (k : ℕ) := divisibleRectangle l m (6*k+5) ∪ divisibleRectangle l m (6*k+7)
+  let small := divisibleRectangle l m 2 ∪ divisibleRectangle l m 3
+  have hc : noncoprimeRectangle l m ⊆ small ∪ (range (l+1)).biUnion layer := by
     rintro ⟨u,v⟩ hp
     obtain ⟨hp, hcop⟩ := mem_filter.mp hp
     obtain ⟨hu,hv⟩ := mem_product.mp hp
     obtain ⟨p, hprime, hd⟩ := Nat.exists_prime_and_dvd (show u.gcd v ≠ 1 from hcop)
     have hdu := hd.trans (Nat.gcd_dvd_left u v)
     have hdv := hd.trans (Nat.gcd_dvd_right u v)
-    have hmem : (u,v) ∈ divisibleSquare m p := mem_filter.mpr
+    have hmem : (u,v) ∈ divisibleRectangle l m p := mem_filter.mpr
       ⟨mem_product.mpr ⟨hu,hv⟩, hdu, hdv⟩
     obtain ⟨hu₁,hu₂⟩ := mem_Icc.mp hu
     rcases prime_sieve_cases hprime with rfl | rfl | ⟨k,hkp,hk | hk⟩
     · exact mem_union_left _ (mem_union_left _ hmem)
     · exact mem_union_left _ (mem_union_right _ hmem)
     all_goals
-      have hkm : k < m+1 := by have := Nat.le_of_dvd hu₁ hdu; omega
+      have hkm : k < l+1 := by have := Nat.le_of_dvd hu₁ hdu; omega
       apply mem_union_right
       refine mem_biUnion.mpr ⟨k, mem_range.mpr hkm, ?_⟩
       rw [hk] at hmem
       first | exact mem_union_left _ hmem | exact mem_union_right _ hmem
-  have hnat : (noncoprimeSquare m).card ≤
-      (divisibleSquare m 2).card + (divisibleSquare m 3).card +
-      ∑ k ∈ range (m+1), ((divisibleSquare m (6*k+5)).card + (divisibleSquare m (6*k+7)).card) := by
+  have hnat : (noncoprimeRectangle l m).card ≤
+      (divisibleRectangle l m 2).card + (divisibleRectangle l m 3).card +
+      ∑ k ∈ range (l+1), ((divisibleRectangle l m (6*k+5)).card + (divisibleRectangle l m (6*k+7)).card) := by
     refine (card_le_card hc).trans ((card_union_le _ _).trans ?_)
     apply Nat.add_le_add (card_union_le _ _)
     refine (card_biUnion_le).trans (sum_le_sum ?_)
     intro k _
     exact card_union_le _ _
   have hreal :
-      ((noncoprimeSquare m).card : ℝ) ≤
-      ((divisibleSquare m 2).card : ℝ) + ((divisibleSquare m 3).card : ℝ) +
-      ∑ k ∈ range (m+1), (((divisibleSquare m (6*k+5)).card : ℝ) +
-        ((divisibleSquare m (6*k+7)).card : ℝ)) := by
+      ((noncoprimeRectangle l m).card : ℝ) ≤
+      ((divisibleRectangle l m 2).card : ℝ) + ((divisibleRectangle l m 3).card : ℝ) +
+      ∑ k ∈ range (l+1), (((divisibleRectangle l m (6*k+5)).card : ℝ) +
+        ((divisibleRectangle l m (6*k+7)).card : ℝ)) := by
     have hcast := (Nat.cast_le (α := ℝ)).mpr hnat
     push_cast at hcast
     exact hcast
   have hsum := calc
-    (∑ k ∈ range (m+1), (((divisibleSquare m (6*k+5)).card : ℝ) +
-        ((divisibleSquare m (6*k+7)).card : ℝ)))
-        ≤ ∑ k ∈ range (m+1), (m : ℝ)^2 * (1/(6*(k : ℝ)+5)^2 + 1/(6*(k : ℝ)+7)^2) := by
+    (∑ k ∈ range (l+1), (((divisibleRectangle l m (6*k+5)).card : ℝ) +
+        ((divisibleRectangle l m (6*k+7)).card : ℝ)))
+        ≤ ∑ k ∈ range (l+1), ((l : ℝ)*(m : ℝ)) * (1/(6*(k : ℝ)+5)^2 + 1/(6*(k : ℝ)+7)^2) := by
           apply sum_le_sum
           intro k _
           rw [mul_add]
-          exact add_le_add (by simpa using cast_divisibleSquare_card_le m (6*k+5) (by omega))
-            (by simpa using cast_divisibleSquare_card_le m (6*k+7) (by omega))
-    _ ≤ (m : ℝ)^2 * (1/10) := by
+          exact add_le_add (by simpa using cast_divisibleRectangle_card_le l m (6*k+5) (by omega))
+            (by simpa using cast_divisibleRectangle_card_le l m (6*k+7) (by omega))
+    _ ≤ ((l : ℝ)*(m : ℝ)) * (1/10) := by
       rw [← mul_sum]
-      exact mul_le_mul_of_nonneg_left (inverse_square_sieve_tail m) (sq_nonneg _)
-  have h₂ := cast_divisibleSquare_card_le m 2 (by decide)
-  have h₃ := cast_divisibleSquare_card_le m 3 (by decide)
+      exact mul_le_mul_of_nonneg_left (inverse_square_sieve_tail l) (by positivity)
+  have h₂ := cast_divisibleRectangle_card_le l m 2 (by decide)
+  have h₃ := cast_divisibleRectangle_card_le l m 3 (by decide)
   norm_num at h₂ h₃
   linarith
+
+def noncoprimeSquare (m : ℕ) : Finset (ℕ × ℕ) := noncoprimeRectangle m m
+
+theorem noncoprimeSquare_bound (m : ℕ) :
+    ((noncoprimeSquare m).card : ℝ) ≤ (83/180 : ℝ)*(m : ℝ)^2 := by
+  simpa [noncoprimeSquare, sq] using noncoprimeRectangle_bound m m
 
 def totientSum (m : ℕ) : ℕ := ∑ j ∈ range m, (j + 1).totient
 
@@ -261,16 +268,27 @@ private theorem coprimeSquare_card (m : ℕ) (hm : 1 ≤ m) :
         2*(totientSum m + (m+1).totient)
       omega
 
+theorem noncoprimeSquare_card_add_totientSum (m : ℕ) (hm : 1 ≤ m) :
+    (noncoprimeSquare m).card + 2*totientSum m = m^2+1 := by
+  have hp := coprimeSquare_card m hm
+  have hcard : (coprimeSquare m).card + (noncoprimeSquare m).card = m^2 := by
+    unfold coprimeSquare noncoprimeSquare noncoprimeRectangle
+    rw [← card_union_of_disjoint (disjoint_filter_filter_neg _ _ _), filter_union_filter_neg_eq]
+    simp [card_product, sq]
+  omega
+
+theorem totientSum_quadratic {m : ℕ} (hm : 1 ≤ m) :
+    (97/360 : ℝ)*(m : ℝ)^2 + 1/2 ≤ (totientSum m : ℝ) := by
+  have hid := noncoprimeSquare_card_add_totientSum m hm
+  have hid' : ((noncoprimeSquare m).card : ℝ) + 2*(totientSum m : ℝ) =
+      (m : ℝ)^2+1 := by exact_mod_cast hid
+  linarith [noncoprimeSquare_bound m]
+
 theorem totientSum_bound {m : ℕ} (hm : 2 ≤ m) : m^2 + 2*m ≤ 4*totientSum m := by
   by_cases h : m ≤ 25
   · exact totientSum_small hm h
   have h26 : (26 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (show 26 ≤ m by omega)
-  have hp := coprimeSquare_card m (by omega)
-  have hcard : (coprimeSquare m).card + (noncoprimeSquare m).card = m^2 := by
-    unfold coprimeSquare noncoprimeSquare
-    rw [← card_union_of_disjoint (disjoint_filter_filter_neg _ _ _), filter_union_filter_neg_eq]
-    simp [card_product, sq]
-  have hid : (noncoprimeSquare m).card + 2*totientSum m = m^2+1 := by omega
+  have hid := noncoprimeSquare_card_add_totientSum m (by omega)
   have hid' : ((noncoprimeSquare m).card : ℝ) + 2*(totientSum m : ℝ) =
       (m : ℝ)^2+1 := by exact_mod_cast hid
   have hs := noncoprimeSquare_bound m
@@ -280,6 +298,8 @@ theorem totientSum_bound {m : ℕ} (hm : 2 ≤ m) : m^2 + 2*m ≤ 4*totientSum m
   exact_mod_cast hg
 
 #print axioms totientSum_bound
+#print axioms totientSum_quadratic
+#print axioms noncoprimeRectangle_bound
 
 #print axioms inverse_square_sieve_tail
 #print axioms noncoprimeSquare_bound

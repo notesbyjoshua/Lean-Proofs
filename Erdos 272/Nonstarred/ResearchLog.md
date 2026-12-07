@@ -1,5 +1,7 @@
 # Erdős 272 nonstarred research log
 
+The later December 6 continuation is recorded in [STATUS.md](STATUS.md), with a [sharper near-star proof](SharperNearStar.md), the [all-size three-anchor bound](ThreeAnchors.md), and a [certificate manifest](CertificateManifest.md).
+
 ## December 6, 2026
 
 ### Material reviewed
@@ -63,3 +65,38 @@ for module in Basic PrivateTriple Counting TotientTail; do
   lake env lean "Nonstarred/$module.lean" || exit
 done
 ```
+
+## Compressed counterexample continuation, December 6, 2026
+
+### Proved
+
+- If a compressed family has disjoint transversal pairs, each member chooses exactly one point from each. A fixed-pair count, private witness catalogues and conflict matchings rule out the resulting four-pattern branch at all orders. With the existing three-anchor bound, every compressed counterexample has an empty transversal graph or a star. The result combines a written proof, exact finite arithmetic, and an analytic tail. [Proof](DisjointTransversals.md) · [Arithmetic replay](CertificateManifest.md#disjoint-two-point-transversals)
+- At any centre with at least two avoiders, the neighbours are the common intersection of the avoiders and form an AP if nonempty. A missing leaf edge removes its leaf from the entire rooted support. Combining the rooted shadow count with fixed-pair counting excludes at least $n/4$ missing leaf edges at all orders. The analytic tail starts at 32 and a count of 211,573 leaf positions closes the remaining range from 9. In the empty graph, the rooted count also requires at least $n+1$ avoiders at each endpoint. [Star bound](DisjointTransversals.md#a-cutoff-for-stars-with-many-missing-edges)
+- If all distinct intersections have at most five points, the pair-shadow bound follows from a signed incidence identity and elimination of the relations supported on short APs. More generally it holds under the diagonal dominance and component conditions in the proof. A counterexample requires a long-intersection component that violates those tests. [Proof](FiveTermIntersections.md)
+- The exact nonstarred value holds analytically through $n=7$. For $8\le n\le11$, the short-avoider condition and a single long intersection give exhaustive finite certificates with separately implemented replay. The $n=11$ replay checked 1,113 roots and 3,004,314 proof nodes in about four minutes. [Certificate manifest](CertificateManifest.md#long-intersection-certificates)
+- The transversal implications, the graph reduction, and the final numerical estimates for the star bound were checked in Lean. The new declarations depend only on standard Lean axioms. [Lean code](TransversalReduction.lean) · [Verification commands](CertificateManifest.md#lean-transversal-deductions)
+
+### Disproved directions
+
+- Compression, an empty transversal graph and four short avoiders at each point do not themselves contradict admissibility. The seven Fano lines meet all three conditions and are far below the counterexample size. [Example](DisjointTransversals.md#the-remaining-transversal-graph)
+- Subtracting the 6-term AP count from the five-term incidence diagonal does make the new expression vanish on a 6-term AP, but gives a negative value on a 7-term AP. The row argument needs a separate treatment of larger intersections. [Calculation](FiveTermIntersections.md#consequences-and-scope)
+
+### Effective threshold and open obligations
+
+The published Lean solution by JenW1N gives an alternative eventual structural reduction. Its sparse-crooked common-point theorem assumes $10^9(\operatorname{Nat.log}_2 N+1)^3\le K$ and $K^4\le N$. Even omitting the logarithmic factor forces $N\ge10^{36}$. The subsequent structural corollary as stated assumes $N^2/2\le|F|$, while a minimum target-size counterexample has $|F|=\binom N2+2<N^2/2$ for $N\ge5$. This audit concerns the cited theorem's applicability and does not use it as an input to any new bound. The inspected downloadable Lean source has SHA-256 `38201774f640e9c673b5e2a7821a1f031adf5bcf59ada9316fcde1f5455ba5bb`. [Result and submission](https://conjectures.io/results/c3277f4a-d573-42a9-bfca-e45fb2cb39ff) · [Lean source](https://conjectures.io/results/c3277f4a-d573-42a9-bfca-e45fb2cb39ff/solution/download)
+
+A practical global cutoff remains open. The remaining counterexample would combine an empty or star transversal graph with a long-intersection component of the kind characterized in the incidence proof and at least four avoiders per centre, including a short one. A further counting or compression argument controlling this component could narrow the search without enumerating all families at successive orders. The stronger global pair-shadow bound and the full Lean formalization remain open.
+
+## Empty transversal graph continuation, December 6, 2026
+
+### Proved
+
+- A long progression through a ground endpoint creates disjoint accounting slack on the one-sided AP lines. This adds $\sum_{j=1}^k(\Phi(\lfloor k/j\rfloor)-\lfloor k/j\rfloor)$ to the required avoider count for a progression of $k+1$ terms. A shared six-term progression raises the quota to $n+6$. The statement also applies when the progression itself is a member and the family has no pair members. [Endpoint proof](EndpointAnchors/Proof.md#an-endpoint-bound-from-a-long-progression)
+- In a family without pair members, intersections of length six or seven cannot be the sole obstruction when the long-intersection graph is a matching. The incidence form is block positive semidefinite. In a kernel relation, a long block can only support two opposite coefficients on 6- and 7-APs. Alternating sums over pairs of equal gap eliminate this support, including the possible collision between steps $d$ and $5d/6$. [Incidence proof](EndpointAnchors/Proof.md#long-intersections-forming-a-matching)
+- If two distinct anchors cover the ground and share all but $r$ points, any other non-AP member has size at most $2r$. With two distinct members of size $n-1$, privacy and the exact AP count give the desired upper bound for a family without pairs. The arithmetic refinement counts the two anchors separately when they are non-AP. [Almost-full-anchor bound](EndpointAnchors/Proof.md#two-almost-full-anchors)
+- In a compressed family, every AP contained in a member is itself a member or is missed by another member. Lean checked the nonempty intersection theorem for finite APs, its compression consequence, and the endpoint and adjacent-centre arithmetic. [Lean module](EndpointAnchors/EndpointBounds.lean)
+- Independent replay closes the empty-graph branch with an intersection of size at least seven at $n=12$, at least nine at $n=13$, or at least ten at $n=14$. The $n=12$ replay checked 992 roots and 14,820,935 nodes in 230.78 s. The three completed certificates together retain 15,405,966 proof nodes. [Replay and hashes](EndpointAnchors/Replay.md)
+
+### Limitation and open obligations
+
+The interval-and-triple construction in the proof has an empty transversal graph, an interior intersection of size $n-3$, a short avoider at every point, and at least $n+1$ avoiders at each endpoint. It is compressed and has only $3n-9$ members. Thus those conditions alone permit arbitrarily large orders. The $n=12$ threshold-six pilot emitted 29,134,328 nodes before it was stopped, without a coverage claim. The next smaller domain at $n=12$ has maximum intersection six and a member incident to at least two long edges. A practical global cutoff still requires a new argument using near-extremal cardinality or stronger local structure.
