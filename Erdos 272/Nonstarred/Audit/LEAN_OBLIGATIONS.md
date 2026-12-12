@@ -13,3 +13,7 @@ SetValidNonempty includes support in the ground, pairwise NonemptyAP and the exc
 | Theorem 15.1 | Under maximum distinct intersection size 7, the matrix augmented by 1 and 7-AP incidence has full row rank | Signed Gram identity, feature annihilation, row-rank and column-space dimension bridge |
 
 See the ledger and topological order for the full written dependencies. The unrestricted n=13/14 replay modules concern different theorems. None of these headline upper statements was checked end to end in Lean.
+
+## Subsequent formalization
+
+The [near-star geometry module](../NearStarLean/Geometry.lean) now supplies the pairwise interval and common core steps, plus the private-point and good-pair avoidance facts. The [tail closure module](../NearStarLean/TailClosure.lean) supplies the lower deficit comparison and the exact-value implication once the near-star cardinal bound and upper deficit estimate are proved. Both remaining inputs are theorem parameters. See [local reproduction](../NearStarLean/README.md).
