@@ -1,0 +1,75 @@
+% Proposed proof insertions for the December 12 PDF. Use in the manuscript body.
+% AI assistance: these audit insertions were drafted with Codex.
+\paragraph{Conventions and the interval catalogue (Sections 1 and 3).}
+Take the total intersection of the empty family to be the ground interval.
+If the empty family is included by a different convention, its upper bounds
+and rank assertions are immediate. In Section 3 take
+$a_0=\min_{I\in\mathcal I}\min I$ and $b_0=\max_{I\in\mathcal I}\max I$.
+The slots on the two extreme edges of the endpoint box number at most
+$(L-a_0+1)+(b_0-R+1)-1$. The common corner is counted only once.
+For a reserved pair $\{u,v\}$ the gap contains a nonempty avoider strictly
+between the endpoints. No step-$d$ rooted AP containing $u$ and $v=u+d$
+can meet that avoider. This gives the thin-line exclusion even without
+comparing the numerical gap lower bound to $d$.
+For the shadow version, reserve only pairs in the full shadow. Group
+actual and assigned missing intervals by endpoint sum. In a group with
+actual members, every position strictly above its smallest actual interval
+and through its largest actual interval has its endpoint pair in the
+shadow and reserved. Outside that chain segment every assigned missing
+interval already has a reserved pair. A group with no actual interval is
+charged entirely by these assigned pairs. The number of endpoint sums is at
+most $|S|+1$. For a fringe or private point outside rooted support, use its
+pair with a fixed point of the common core. These pairs are distinct and
+have a core endpoint, so cannot be reserved.
+
+\paragraph{Rounding and coverage in Section 6.}
+A pair is an AP of step equal to its gap. A rooted pair has endpoint $c$
+and is deleted in the one-sided count. An avoiding pair has both endpoints
+in the same two endpoint regions used for all other avoiding APs. For a
+non-AP avoider of size greater than $n/20$, the number of short consecutive
+gaps is at least $n/20-1-(n-1)/81\ge n/40$ in the baseline range.
+All rooted APs retained in the one-sided case reach beyond $L$: they meet
+an avoider with minimum $L$ and right endpoint $L$ was deleted.
+In Class 2, take $a,b$ within the restriction to $[i,p]$. At least one of
+$b>i$ or $a<p$ holds if that restriction has three or more points, so the
+gap preference is strict when $b\notin J$. The preceding start is strictly
+below $i_j$. A pair-only witness ending beyond $\ell$ would therefore
+have no point in $[i_j,\ell]$. Equality at $\ell$ is allowed. If the
+non-AP class is empty use $p_*=n+1$. The unpaired classes are the first
+avoider list, the first non-AP witness list and the last pair-only list.
+If there are no avoider starts, charge every witness directly to its
+endpoint slot. In Section 6.2 the exterior-pair estimate is one-sided:
+the exact count is $bU-b^2/2-b/2$ and its upper bound is
+$bU-b^2/2$. Using the latter in the error budget gives the stated $2U$
+upper error.
+
+\paragraph{Explicit domains for Sections 8--10.}
+Use the positive quantities $L_s=s-2h$ in the geometric size bands, and
+$L=m-1-2h$ in the short-avoider count. In (19)--(20) use the same chosen
+runs for every witness count. A fixed outside witness uses disjoint
+marked gaps of a fixed step, so its multiplicity is at most $n/L$, or
+$n/(Ld)$ within one residue. Disjoint runs must meet outside at least
+one run. Counting intersections by their meeting points gives at most
+$(n/L)M_d\min(T,n/d+1)+(n/(2L))M_dh$. For cores of a common residue
+in (25), the selected outside points are off that lattice. Consequently
+a core disjoint from the first core can meet the first member only
+at a point outside both cores. This is why the within-residue witness
+bound suffices.
+For the Class 6 tail, sum the areas before applying the common
+M\"obius cutoff $m=\lfloor(n-1)/d\rfloor$. They are
+$(c-y)z$, $s(R-s)$ and $s^2/2$ and represent disjoint regions of the
+unordered pair domain, so their sum is at most $n^2/2$.
+Since $n\le (m+1)d\le 2md$, the tail is at most $n/d$. The ordered floor
+errors have constant factors $1,2,1/2$, respectively, and aggregate
+harmonic coefficient $(c-y)+z+R+2s\le3n$.
+Adding the endpoint rounding gives $(3H_m+6.5)n/d$, bounded by
+$(3H_m+7)n/d$. The first Class 6 rectangle may be empty, in which case
+its term is zero.
+For the endpoint program, the power enclosures concern $n^{1/3}$ and
+$n^{3/7}$. With $x=\log n$, both $e$ and the upper envelope
+$e_t\le(0.82+(4/15)(\log 4.803+3x/7))^2/2+2x$ have
+nonnegative coefficients and degree at most two. Apply
+$xP'(x)\le2P(x)$ after each division by a positive power of $n$, as
+detailed in the audit. The derivative of $n/(n/200-1)^3$ has the sign
+of $-2n/200-1$. The extra lower comparison in (35) increases since both
+positive factors increase. Use rational enclosures for proof decisions and floating-point values only for display.

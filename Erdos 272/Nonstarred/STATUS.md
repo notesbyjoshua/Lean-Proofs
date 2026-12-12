@@ -1,5 +1,9 @@
 # Erdős 272 research status
 
+## December 12 manuscript audit
+
+The [written audit](Audit/AUDIT.md) establishes equality for $n\ge1{,}220{,}000$ using the refined bounds presented conditionally in the supplied PDF. It also verifies the near-star theorem and the older $2^{112}$ proof. The full upper-bound chain remains outside Lean. The manuscript's restricted pair-shadow rank theorem applies if no member contains a 7-AP or if all distinct intersections have at most five points. Both universal conjectures remain open. See the [lemma ledger](Audit/LEMMA_LEDGER.tsv) and [local checks](Audit/REPRODUCIBILITY.md).
+
 ## Established
 
 - The exact value is now $t_{\mathrm{ns}}(12)=67$. The new induced-path certificate closes the remaining empty-graph branch, and separate present-edge and missing-edge certificates close the star branch. [Order twelve proof](InducedPaths/Proof.md) · [Replay record](InducedPaths/Replay.md)

@@ -1,0 +1,58 @@
+label	PDF reference	hypotheses	dependencies	status	claim	evidence	remaining
+conj:main	1.1 p1	n≥3		open	Universal nonstarred upper bound	AUDIT.md; PDF proof at cited location	general upper bound
+lem:lower	1.4 p2	n≥3		proved after written audit	Rooted pairs and triples plus complement	AUDIT.md; PDF proof at cited location	full formalization
+lem:privacy	2.1 p2	admissibility, defective triple		proved after written audit	Hull containment and privacy	AUDIT.md; PDF proof at cited location	full formalization
+lem:gap	2.2 p2	non-AP, consecutive gap	lem:privacy	proved after written audit	Defective third point and rooted witness	AUDIT.md; PDF proof at cited location	full formalization
+lem:supply	2.3 pp2–3	rooted APs of length ≥4, fixed step		proved after written audit	Defect one and actual positive-line windows	AUDIT.md; PDF proof at cited location	full formalization
+lem:budget	2.4 p3	nonstarred, chosen root	lem:gap,lem:supply	proved after written audit	Ground and rooted-shadow charges	AUDIT.md; PDF proof at cited location	full formalization
+lem:few	2.5 pp3–4	one to three avoiders	lem:budget	proved after written audit	Dyadic paths and equality pattern	AUDIT.md; PDF proof at cited location	full formalization
+lem:cap	3.2 p6	2≤l≤t and 7t<3M	lem:supply	proved after written audit	Infinite polynomial reduction and 4306 exact cases	AUDIT.md; PDF proof at cited location	full formalization
+near:parity	3.1 p4	four avoiders, 3n≥10h−2		proved after written audit	Interval intersections and common core	AUDIT.md; PDF proof at cited location	full formalization
+near:reserve	3.1 p5	interval avoiding intersections, common core	lem:gap,lem:supply,near:parity	proved after written audit	Good-pair charge, reserve and missing-interval injection	AUDIT.md; PDF proof at cited location	full formalization
+thm:near	3.1 pp4–6	nonstarred, 3n≥10h−2	lem:budget,lem:few,lem:cap,near:parity,near:reserve	proved after written audit	Near-star upper bound	AUDIT.md; PDF proof at cited location	full formalization
+cor:witness	3.3 p6	nonstarred, size ≥binomial(n,2)+2	thm:near	proved after written audit	Short avoider at every center	AUDIT.md; PDF proof at cited location	full formalization
+lem:hit	4.1 p6	rooted non-APs, noncentral hitting set	lem:gap	proved after written audit	Divisor catalogue and marked charges	AUDIT.md; PDF proof at cited location	full formalization
+lem:large	4.2 p7	s≤n, s−1−2h>0	lem:gap	proved after written audit	Large-member count	AUDIT.md; PDF proof at cited location	full formalization
+lem:gcd	4.3 p7	one residue for APs; at most two intervals per gcd coordinate		proved after written audit	Uniform AP and gcd counts	AUDIT.md; PDF proof at cited location	full formalization
+prop:center	5.1 p8	n≥2^112, nonstarred, family size ≥binomial(n,2)	lem:hit,lem:large,lem:gcd	proved after written audit	Center with avoiders greater than n/20	AUDIT.md; PDF proof at cited location	full formalization
+mixed:oneside	6.1 pp8–10	point of Proposition 5.1; one-sided AP avoider	prop:center,lem:hit,lem:gcd,lem:gap	proved after written audit	Six classes, quadratic loss and errors	AUDIT.md; PDF proof at cited location	full formalization
+mixed:straddle	6.2 pp11–12	point of Proposition 5.1; all AP avoiders straddle	prop:center,lem:hit,lem:gcd	proved after written audit	Both residue cases	AUDIT.md; PDF proof at cited location	full formalization
+lem:deficit	7.1 pp11–12	nonstarred, size ≥binomial(n,2)+2, any center and avoider	lem:hit,lem:gcd,lem:gap	proved after written audit	Primitive windows and deficit bound	AUDIT.md; PDF proof at cited location	full formalization
+thm:main	1.2, p12	n≥2^112	lem:lower,thm:near,prop:center,mixed:oneside,mixed:straddle,lem:deficit	proved after written audit	Effective tail	AUDIT.md; PDF proof at cited location	full formalization
+cor:unrestricted	7.2 p12	n≥2^112	thm:main	proved after written audit	Yang Theorem 1.4 supplies starred maximum	AUDIT.md; PDF proof at cited location	full formalization
+eq:weighted	8.1 p13	t>2h, non-APs exceeding t	lem:gap	proved after written audit	Weighted gaps	AUDIT.md; PDF proof at cited location	full formalization
+lem:depth	8.1 p13	core at least 2h+3, 1 through h outside	lem:privacy	proved after written audit	Witness and direction injection	AUDIT.md; PDF proof at cited location	full formalization
+eq:core-count	8.1 p13	selected cores, fixed step and at least L usable gaps	lem:gap,lem:depth	proved after written audit	Cross-residue and disjoint-core counts	AUDIT.md; PDF proof at cited location	full formalization
+eq:bandtotal	8.2 p14	integer t≥50	eq:weighted,eq:core-count	proved after written audit	Geometric bands and truncated harmonic integrals	AUDIT.md; PDF proof at cited location	full formalization
+lem:prime	8.2 p14	upward-closed divisor family not gcd-closed		proved after written audit	Maximal missing divisor	AUDIT.md; PDF proof at cited location	full formalization
+eq:primehit	8.3 pp14–15	rooted non-APs, hitting set	lem:hit,lem:prime	proved after written audit	Prime obstruction catalogue	AUDIT.md; PDF proof at cited location	full formalization
+eq:small	8.4 p15	short avoiders, m≥3h+3, t≥m	lem:depth,eq:core-count,eq:primehit	proved after written audit	Small-family count	AUDIT.md; PDF proof at cited location	full formalization
+eq:bootstrap	9.1 pp15–16	n≥1220000, counterexample	lem:gcd,eq:bandtotal,eq:primehit,eq:small,appendix:checks	proved after written audit	Avoiders larger than n/12 at a center	AUDIT.md; PDF proof at cited location	full formalization
+eq:105	9.2 p17	n≥1220000, size larger than n/12	eq:weighted,eq:core-count,appendix:checks	proved after written audit	Fewer than 105n large non-APs	AUDIT.md; PDF proof at cited location	full formalization
+eq:M	9.3 pp17–18	refined center, one-sided AP avoider	eq:bootstrap,eq:105,eq:primehit,mixed:oneside	proved after written audit	Product loss and sharpened mixed errors	AUDIT.md; PDF proof at cited location	full formalization
+eq:R	9.3 p18	refined center	eq:M,eq:105	proved after written audit	Total avoider bound	AUDIT.md; PDF proof at cited location	full formalization
+refined:straddle	9.4 p18	refined center and AP avoiders only straddle	eq:bootstrap,eq:105,eq:primehit,mixed:straddle,appendix:checks	proved after written audit	Refined mixed errors for both branches	AUDIT.md; PDF proof at cited location	full formalization
+eq:sieve	10 pp18–19	primitive pairs in rooted AP windows	appendix:checks	proved after written audit	Prime feature sieve	AUDIT.md; PDF proof at cited location	full formalization
+eq:margin	10 p19	refined center	eq:sieve,eq:R,refined:straddle,lem:deficit,appendix:checks	proved after written audit	Deficit bounds and strict normalized gap	AUDIT.md; PDF proof at cited location	full formalization
+cand:main	1.3, p19	n≥1220000	eq:bootstrap,eq:margin,thm:near,lem:lower	proved after written audit	Refined effective tail after written audit	AUDIT.md; PDF proof at cited location	full formalization
+lem:starhall	11.1 p19	starred subfamily of nonstarred admissible ambient family	lem:budget,lem:few	proved after written audit	Each starred subfamily admits pair representatives	AUDIT.md; PDF proof at cited location	full formalization
+prop:compression	11.2 p20	minimum family size, then minimum total size		proved after written audit	Compatible replacement and extremal points	AUDIT.md; PDF proof at cited location	full formalization
+prop:ranktwo	11.3 pp20–21	minimum family size	lem:starhall	proved after written audit	Rank-two dual, counts, expansion and proper-class Hall	AUDIT.md; PDF proof at cited location	full formalization
+cor:ranktwo	11.4 p21	rank-two quotient	prop:ranktwo	proved after written audit	Cross-class intersection, avoidance and containment restrictions	AUDIT.md; PDF proof at cited location	full formalization
+lem:degrees	11.5 p21	minimum counterexample, occupied point	lem:starhall	proved after written audit	Member degree versus shadow degree	AUDIT.md; PDF proof at cited location	full formalization
+lem:fixedpair	11.6 p21	fixed pair a<b	lem:hit	proved after written audit	Non-APs covering a prescribed pair	AUDIT.md; PDF proof at cited location	full formalization
+cor:double	11.7 pp21–22	double transversal, n≥4	lem:fixedpair,lem:gcd	proved after written audit	Cardinality bound for bounded anchors	AUDIT.md; PDF proof at cited location	full formalization
+prop:support	11.8 p22	minimal counterexample, double transversal, bounded intersections	lem:degrees	proved after written audit	Finite support bound	AUDIT.md; PDF proof at cited location	full formalization
+shadow:conj	12.1 p22	nonstarred admissible		open	Universal shadow bound	AUDIT.md; PDF proof at cited location	general upper bound
+shadow:lem:34	13.1 p23	finite integer set, size≥3		proved after written audit	3-AP and 4-AP counts	AUDIT.md; PDF proof at cited location	full formalization
+shadow:lem:packing	13.2 p24	finite integer set		proved after written audit	Long-run packing	AUDIT.md; PDF proof at cited location	full formalization
+shadow:thm:defect	13.3 pp24–25	finite integer set, size≥2	shadow:lem:34,shadow:lem:packing	proved after written audit	Defect and equality classification	AUDIT.md; PDF proof at cited location	full formalization
+shadow:cor:short	13.4 p25	finite integer set, size≥2	shadow:thm:defect	proved after written audit	Short defect	AUDIT.md; PDF proof at cited location	full formalization
+shadow:gram	14 p26	nonempty intersections	shadow:thm:defect,shadow:cor:short	proved after written audit	Signed Gram identity and positive decompositions	AUDIT.md; PDF proof at cited location	full formalization
+shadow:lem:cancel	14.1 pp26–27	support on pairs and APs of length 3–5, ambient nonstarred		proved after written audit	Five-term cancellation	AUDIT.md; PDF proof at cited location	full formalization
+shadow:thm:main	12.2, p27	no 7-AP in a member OR distinct intersections ≤5	shadow:gram,shadow:lem:cancel	proved after written audit	Full row rank in two regimes	AUDIT.md; PDF proof at cited location	full formalization
+shadow:thm:seven	15.1 p27	distinct intersections ≤7	shadow:gram,shadow:lem:cancel	proved after written audit	Augmented rank and feature penalty	AUDIT.md; PDF proof at cited location	full formalization
+shadow:ex:rankfail	15.2 p28	explicit nine-member family		false (counterexample) for unrestricted rank	Counterexample to unrestricted augmented rank	IndependentChecks.py	none for the displayed example
+shadow:prop:prime	15.3 p28	nonempty admissible family		proved after written audit	Prime-feature inclusion-exclusion	AUDIT.md; PDF proof at cited location	full formalization
+shadow:prop:local	15.4 p29	local step separation on triples of members		proved after written audit	Positive semidefinite catalogue	AUDIT.md; PDF proof at cited location	full formalization
+appendix:checks	Appendix A pp30–32	specified exact finite ranges and n0		finite arithmetic verified	Rational endpoints, capacity and sieve	AppendixExtract.py; IndependentChecks.py	external checker comparison unavailable
