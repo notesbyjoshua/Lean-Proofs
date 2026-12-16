@@ -1,0 +1,6 @@
+Primitive supply: 34340 scaled interval subfamilies, 4 positive lines
+Codegree normalization: 62608 rational grids; 11520 fixed-pair hull closure tests
+Dyadic omissions: two disjoint two-edge paths, unique minimizing signed subset
+Families: 1230 from exhaustive n=3,4 and 60 seeded greedy draws for each n=5..9; one added core case
+Scope counts: {'1 avoider(s)': 529, '2 avoider(s)': 410, '3 avoider(s)': 224, 'noninterval core': 31, 'nonstarred': 470, 'starred': 761} deletions becoming starred: 28
+Rank obstruction: 36 admissible intersections and exact dependence on 30 pair columns

@@ -1,0 +1,76 @@
+% Proposed edits, not the author's original source. See INTEGRATION.md.
+% Retain existing author, labels and AI-assistance disclosure.
+\section*{Proposed manuscript insertions}
+\subsection*{Abstract and scope}
+% Append to the original abstract, without modifying preceding text.
+We also prove local pair-shadow bounds and a stability theorem for families
+with short intersections, yielding a long-intersection reduction under the
+near-star theorem.
+
+% Insert beside the conditional conclusion under Candidate Theorem 1.3.
+The proposed refined cutoff remains conditional in this version. The
+rooted-window sieve and packing are verified separately; the refined
+center and avoider-count estimates must be connected to the final comparison.
+The dense long-intersection branch and both universal conjectures remain open.
+
+\subsection*{Private-witness estimates}
+% Add to the printed Addendum Lemma 1.3 statement.
+Let the rooted non-APs be members of an admissible ambient family.
+The hitting set is disjoint from the center and meets every rooted member
+under consideration. Nonstarredness of that subfamily is not required.
+
+% Add near the end of original lem:hit and Addendum Lemma 1.3.
+The exceptional catalogue consists of triples in physical ground coordinates
+with the fixed center, independently of the chosen hitting point.
+For incomparable divisors, the product satisfies
+\mbox{\(guv=\operatorname{lcm}(d_1,d_2)\mid b\)}. Triple privacy in the ambient family makes the catalogue assignment
+injective. The selected nonexceptional pairs meeting the hitting set
+are likewise distinct.
+
+\subsection*{Codegree and stability clarifications}
+% Add after the gcd iteration in printed Addendum Lemma 2.6.
+A repeated divisor and the divisor \(\Delta\) require no gcd operation.
+If the final gcd is \(\Delta\), the three-point hulls already fill its
+lattice to both extremes. Otherwise use the four-point hull with the
+gcd and each extreme, reducing to a three-point or smaller hull when
+points coincide. The private noncentral pair obtained in the contradiction
+is private within the fixed-pair subfamily.
+
+% Add after the asymptotic estimates in printed Addendum Theorem 2.9.
+For fixed \(\epsilon\), taking the divisor-bound exponent \(\eta=\epsilon/2\)
+gives \(kD(n)=o(\sqrt n)\) and \(k^2D(n)^3=o(n)\). These are uniform bounds
+at the prescribed choice of \(k\).
+
+\ifdefined\AuditPatchPreview\newpage\fi
+\subsection*{Original near-star and mixed counting clarifications}
+% Insert after the reserve interval edge count in original thm:near.
+The two extreme edges of the interval box share one corner, so their
+combined contribution is at most
+\((L-a_0+1)+(b_0-R+1)-1=|S|+1\).
+For a thin line, a reserved pair has a nonempty actual avoider strictly
+between its endpoints. It therefore cannot be a consecutive pair of
+a rooted AP of that step.
+
+% Add to Class 2 in the original one-sided estimate.
+The consecutive boundary points lie in the owner's restriction to the
+selected endpoint interval. For a restriction with at least three points,
+at least one of the selected endpoints is strict in the boundary
+comparison. Pair-only witnesses ending exactly at the least next avoider
+endpoint are allowed. In an empty non-AP witness class use \(p_*=n+1\).
+The unpaired boundary blocks are the first AP and first non-AP lists and
+the last pair-only list.
+
+% Use a one-sided error for the exterior count in the straddling argument.
+The exact exterior count is \(bU-b^2/2-b/2\).
+For an upper bound use \(bU-b^2/2\); replacing the marked residue count
+by its leading term in this upper bound costs at most \(2U\).
+
+\subsection*{Bibliography correction}
+% Replace only the author's name and resolve the existing Repository link.
+The repository named in original reference [4] is by Peihan Wu.
+It reports the unrestricted threshold claim \(N\ge4000\).
+This reference supplies context; the proof in this manuscript does not
+rely on the repository's claim.
+
+% Also close the unmatched parenthesis in the final sentence of original
+% Lemma 1.4. This is a typographic edit only.

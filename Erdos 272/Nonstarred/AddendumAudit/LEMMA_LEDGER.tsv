@@ -1,0 +1,78 @@
+label	status	depends_on	issue	repair	evidence
+conj:main	NOT CHECKED		1.1 p1, Universal nonstarred upper bound	Open universal conjecture; no general proof supplied.	AUDIT_REPORT.md / Original manuscript chains
+lem:lower	PASS		1.4 p2, Rooted pairs and triples plus complement	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+lem:privacy	PASS		2.1 p2, Hull containment and privacy	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+lem:gap	PASS	lem:privacy	2.2 p2, Defective third point and rooted witness	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+lem:supply	PASS		2.3 pp2–3, Defect one and actual positive-line windows	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+lem:budget	PASS	lem:gap,lem:supply	2.4 p3, Ground and rooted-shadow charges	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+lem:few	PASS	lem:budget	2.5 pp3–4, Dyadic paths and equality pattern	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+lem:cap	PASS	lem:supply	3.2 p6, Infinite polynomial reduction and 4306 exact cases	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+near:parity	PASS		3.1 p4, Interval intersections and common core	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+near:reserve	PASS	lem:gap,lem:supply,near:parity	3.1 p5, Good-pair charge, reserve and missing-interval injection	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+thm:near	PASS	lem:budget,lem:few,lem:cap,near:parity,near:reserve	3.1 pp4–6, Near-star upper bound	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+cor:witness	PASS	thm:near	3.3 p6, Short avoider at every center	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+lem:hit	PASS	lem:gap	4.1 p6, Divisor catalogue and marked charges	See written audit.	AUDIT_REPORT.md / Shared lemmas and near-star prerequisite
+lem:large	PASS	lem:gap	4.2 p7, Large-member count	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+lem:gcd	PASS		4.3 p7, Uniform AP and gcd counts	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+prop:center	PASS	lem:hit,lem:large,lem:gcd	5.1 p8, Center with avoiders greater than n/20	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+mixed:oneside	PASS	prop:center,lem:hit,lem:gcd,lem:gap	6.1 pp8–10, Six classes, quadratic loss and errors	Use expanded endpoint coverage, rounding and packing arguments in the report and PATCH.tex.	AUDIT_REPORT.md / Original manuscript chains
+mixed:straddle	PASS	prop:center,lem:hit,lem:gcd	6.2 pp11–12, Both residue cases	Use expanded endpoint coverage, rounding and packing arguments in the report and PATCH.tex.	AUDIT_REPORT.md / Original manuscript chains
+lem:deficit	PASS	lem:hit,lem:gcd,lem:gap	7.1 pp11–12, Primitive windows and deficit bound	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+thm:main	PASS	lem:lower,thm:near,prop:center,mixed:oneside,mixed:straddle,lem:deficit	1.2, p12, Effective tail	Use expanded endpoint coverage, rounding and packing arguments in the report and PATCH.tex.	AUDIT_REPORT.md / Original manuscript chains
+cor:unrestricted	PASS	thm:main	7.2 p12, Yang Theorem 1.4 supplies starred maximum	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+eq:weighted	PASS	lem:gap	8.1 p13, Weighted gaps	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+lem:depth	PASS	lem:privacy	8.1 p13, Witness and direction injection	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+eq:core-count	PASS	lem:gap,lem:depth	8.1 p13, Cross-residue and disjoint-core counts	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+eq:bandtotal	PASS	eq:weighted,eq:core-count	8.2 p14, Geometric bands and truncated harmonic integrals	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+lem:prime	PASS		8.2 p14, Maximal missing divisor	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+eq:primehit	PASS	lem:hit,lem:prime	8.3 pp14–15, Prime obstruction catalogue	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+eq:small	PASS	lem:depth,eq:core-count,eq:primehit	8.4 p15, Small-family count	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+eq:bootstrap	CONDITIONAL	lem:gcd,eq:bandtotal,eq:primehit,eq:small,appendix:checks	9.1 pp15–16, Avoiders larger than n/12 at a center	Retain candidate scope; complete end-to-end refined combinatorial derivation.	AUDIT_REPORT.md / Original manuscript chains
+eq:105	PASS	eq:weighted,eq:core-count,appendix:checks	9.2 p17, Fewer than 105n large non-APs	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+eq:M	CONDITIONAL	eq:bootstrap,eq:105,eq:primehit,mixed:oneside	9.3 pp17–18, Product loss and sharpened mixed errors	Retain candidate scope; complete end-to-end refined combinatorial derivation.	AUDIT_REPORT.md / Original manuscript chains
+eq:R	CONDITIONAL	eq:M,eq:105	9.3 p18, Total avoider bound	Retain candidate scope; complete end-to-end refined combinatorial derivation.	AUDIT_REPORT.md / Original manuscript chains
+refined:straddle	CONDITIONAL	eq:bootstrap,eq:105,eq:primehit,mixed:straddle,appendix:checks	9.4 p18, Refined mixed errors for both branches	Retain candidate scope; complete end-to-end refined combinatorial derivation.	AUDIT_REPORT.md / Original manuscript chains
+eq:sieve	PASS	appendix:checks	10 pp18–19, Prime feature sieve	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+eq:margin	CONDITIONAL	eq:sieve,eq:R,refined:straddle,lem:deficit,appendix:checks	10 p19, Deficit bounds and strict normalized gap	Retain candidate scope; complete end-to-end refined combinatorial derivation.	AUDIT_REPORT.md / Original manuscript chains
+cand:main	CONDITIONAL	eq:bootstrap,eq:margin,thm:near,lem:lower	1.3, p19, Refined effective tail after written audit	Retain candidate scope; complete end-to-end refined combinatorial derivation.	AUDIT_REPORT.md / Original manuscript chains
+lem:starhall	PASS	lem:budget,lem:few	11.1 p19, Each starred subfamily admits pair representatives	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+prop:compression	PASS		11.2 p20, Compatible replacement and extremal points	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+prop:ranktwo	PASS	lem:starhall	11.3 pp20–21, Rank-two dual, counts, expansion and proper-class Hall	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+cor:ranktwo	PASS	prop:ranktwo	11.4 p21, Cross-class intersection, avoidance and containment restrictions	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+lem:degrees	PASS	lem:starhall	11.5 p21, Member degree versus shadow degree	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+lem:fixedpair	PASS	lem:hit	11.6 p21, Non-APs covering a prescribed pair	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+cor:double	PASS	lem:fixedpair,lem:gcd	11.7 pp21–22, Cardinality bound for bounded anchors	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+prop:support	PASS	lem:degrees	11.8 p22, Finite support bound	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+shadow:conj	NOT CHECKED		12.1 p22, Universal shadow bound	Open universal conjecture; no general proof supplied.	AUDIT_REPORT.md / Original manuscript chains
+shadow:lem:34	PASS		13.1 p23, 3-AP and 4-AP counts	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+shadow:lem:packing	PASS		13.2 p24, Long-run packing	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+shadow:thm:defect	PASS	shadow:lem:34,shadow:lem:packing	13.3 pp24–25, Defect and equality classification	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+shadow:cor:short	PASS	shadow:thm:defect	13.4 p25, Short defect	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+shadow:gram	PASS	shadow:thm:defect,shadow:cor:short	14 p26, Signed Gram identity and positive decompositions	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+shadow:lem:cancel	PASS		14.1 pp26–27, Five-term cancellation	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+shadow:thm:main	PASS	shadow:gram,shadow:lem:cancel	12.2, p27, Full row rank in two regimes	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+shadow:thm:seven	PASS	shadow:gram,shadow:lem:cancel	15.1 p27, Augmented rank and feature penalty	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+shadow:ex:rankfail	PASS		15.2 p28, Counterexample to unrestricted augmented rank	Example verified. Rank claim separately refuted below.	COUNTEREXAMPLES/rank-obstruction.json
+shadow:prop:prime	PASS		15.3 p28, Prime-feature inclusion-exclusion	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+shadow:prop:local	PASS		15.4 p29, Positive semidefinite catalogue	See written audit.	AUDIT_REPORT.md / Original manuscript chains
+appendix:checks	PASS		Appendix A pp30–32, Rational endpoints, capacity and sieve	PASS for printed arithmetic only; matching TeX verbatim source unavailable.	CHECKS/existing_arithmetic.py; CHECKS/appendix.stdout
+shadow:unrestricted-rank	FAIL	shadow:ex:rankfail	Full augmented pair-incidence rank without restrictions	Retain restricted hypotheses.	COUNTEREXAMPLES/rank-obstruction.json
+add:prereq-supply	PASS	lem:supply	1.1 pp1–2, primitive bad pairs and actual windows	Explain nonrectangular mixed demand and why adding a missing window preserves the pool	AUDIT_REPORT.md / Shared lemmas; CHECKS/adversarial.stdout
+add:prereq-budget	PASS	lem:budget	1.2 p2, supported and ground slot counts	Keep omitted-point and good-pair resources separate	AUDIT_REPORT.md / Shared lemmas
+add:prereq-hit	PASS	lem:hit	1.3 pp2–3, uniform hitting witnesses	State ambient admissibility explicitly when read as standalone; use lcm for the divisor product	PATCH.tex; COUNTEREXAMPLES/README.md
+add:prereq-near	CONDITIONAL	thm:near	1.4 p3, inherited premise of final application	Retain cross-reference to original theorem	CHECKS/lean.stdout; AUDIT_REPORT.md / Near-star theorem
+add:prereq-tail	NOT CHECKED	thm:main	1.5 p3 is a reference-only statement for the addendum	Keep outside the new dependency chain	AUDIT_REPORT.md / Baseline effective tail
+lem:add-pattern	PASS	add:prereq-supply	2.1 p4, signed omissions and new pairs	Pattern uniqueness concerns V, not full avoiders	AUDIT_REPORT.md / Exact shadow budgets
+thm:add-few-shadow	PASS	add:prereq-budget,lem:add-pattern	2.2 p4, exact shadow with at most three avoiders	Explicit cases a=1,2,3 and disjoint exterior coordinates	AUDIT_REPORT.md / Exact shadow budgets
+lem:add-core	PASS		2.3 p4, interval core and private exterior points	Preserve nonempty-core premise; singleton intersections alone insufficient	COUNTEREXAMPLES/README.md
+thm:add-interval-shadow	PASS	lem:add-core,add:prereq-budget,add:prereq-supply	2.4 pp4–5, both interval-core budgets	Only for a>=3, each line uses a negative good pair	AUDIT_REPORT.md / Exact shadow budgets
+cor:add-crooked-shadow	PASS	lem:add-pattern,thm:add-few-shadow,thm:add-interval-shadow	2.5 p5, all noninterval avoiders	Noninterval includes some step-two APs	AUDIT_REPORT.md / Exact shadow budgets
+lem:add-codegree	PASS	lem:privacy	2.6 pp5–6, B(n,k)	Clarify four-point hull if gcd or extreme duplicates an anchor; privacy relative to pair subfamily	AUDIT_REPORT.md / Codegrees; CHECKS/adversarial.stdout
+lem:add-private-triples	PASS		2.7 p6, p_R(s)	Unique outer-pair decomposition and disjoint private triples	AUDIT_REPORT.md / Codegrees
+lem:add-divisor	PASS		2.8 p6, uniform subpolynomial divisor bound	Take eta=epsilon/2 in stability	AUDIT_REPORT.md / Codegrees
+thm:add-stability	PASS	lem:add-codegree,lem:add-private-triples,lem:add-divisor	2.9 pp6–7, at most floor(1/gamma) avoiders	Retained family may be starred; fixed center in the argument	AUDIT_REPORT.md / Codegrees
+lem:add-transfer	PASS	add:prereq-hit	2.10 p7, every original avoider	Exact subtraction of pairs disjoint from B; count long distinct blocks	AUDIT_REPORT.md / Codegrees
+thm:add-matching	CONDITIONAL	thm:add-stability,lem:add-transfer,add:prereq-near	2.11 pp7–8, cardinality counterexample cover and matching	Use strict tail inequality and near-star only	AUDIT_REPORT.md / Graph reduction
+cor:add-anchor	CONDITIONAL	thm:add-matching	2.12 p8, long AP common anchor	Coefficient 9/400, dense branch stays open	AUDIT_REPORT.md / Graph reduction
+prop:add-finite	CONDITIONAL	lem:add-codegree,lem:add-private-triples,lem:add-transfer,add:prereq-near	2.13 pp8–9, certified cover and fixed-center recurrence	Exact arithmetic; stop at no update	AUDIT_REPORT.md / Graph reduction; CHECKS/finite_test.py
+scope:hit-without-admissibility	FAIL		Lemma 1.3 read literally without the ambient admissibility setting	Explicitly include admissibility; intended lemma still passes	COUNTEREXAMPLES/scope_witnesses.py; PATCH.tex

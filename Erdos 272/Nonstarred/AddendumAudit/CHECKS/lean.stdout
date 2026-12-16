@@ -1,0 +1,5 @@
+'Erdos272.Nonstarred.nearStar_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.rooted_window_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_deficit_from_avoider_and_exception_budgets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

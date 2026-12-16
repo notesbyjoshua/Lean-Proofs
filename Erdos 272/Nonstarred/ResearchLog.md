@@ -167,3 +167,85 @@ Both restricted pair-shadow regimes in Theorem 12.2 pass the written audit. Exam
 ### Lean continuation for near-star and the refined tail
 
 [Geometry.lean](NearStarLean/Geometry.lean) checks the avoider interval geometry, the common interval core under the actual admissibility definition, and the private-point and good-pair avoidance facts. [TailClosure.lean](NearStarLean/TailClosure.lean) checks the final deficit comparison at \(1{,}220{,}000\) and the implication from the near-star cardinal bound and the refined upper deficit estimate to the exact value. These two inputs remain explicit hypotheses of the closure theorem. The interval geometry is now available for proving the near-star counting bound. The rooted resource allocation, few-avoider argument, reserved-pair accounting, and refined concentration estimates are still open in Lean. The [local check instructions](NearStarLean/README.md) list the scope and axiom audit.
+
+### Lean continuation for pair charges, reservations, and the refined deficit
+
+The near-star development now checks the rooted non-AP witness and private charge injection, the finite rooted pair and triple slot count, and the thin-line primitive supply. It also verifies the endpoint-sum count for reserve intervals, that the corresponding rooted triples are forbidden, and that the minimum-gap defective witness is assigned to a missing interval. These facts are split into [the near-star modules](NearStarLean/README.md) and do not assume the desired upper bound. The cardinal conclusion still needs the thick-line primitive supply and positive-window derivation, the few-avoider argument, and the geometric allocation tying the reserve capacity estimates to the rooted count.
+
+The refined calculation now checks equation (34) as an implication from the window-loss, hitting-set, and AP count estimates, and checks its normalized use with the avoider bound. It does not yet establish those estimates at the selected center.
+
+### Lean continuation for thick supply, positive windows, and the two avoider regimes
+
+[ThickSupply.lean](NearStarLean/ThickSupply.lean) now checks the thick-line supply count, the defect-one bound, all three forced window cells, and its use in thick-line reserve capacity. [WindowOmissions.lean](NearStarLean/WindowOmissions.lean) applies the doubling-edge omission count and uniqueness theorem to actual avoiders. [LineReserve.lean](NearStarLean/LineReserve.lean) verifies thin-line reserve capacity, the triangular count for actual reserved slots, and the thick-line capacity with those slots. [GoodCharges.lean](NearStarLean/GoodCharges.lean) checks distinct forbidden positive-line good pairs for a core above the center.
+
+The few-avoider and many-avoider closure theorems take explicit global catalogue allocation and cardinality hypotheses. These are the remaining near-star obligations, including the combined disjoint forbidden-pair supply and the fringe and reserve allocations. The [replay instructions](NearStarLean/README.md) list the new dependencies. Work did not advance the refined deficit past its existing conditional Lean implications during this continuation.
+
+### Full Lean near-star theorem
+
+The full cardinal theorem is now checked as nearStar_bound on Admissible n F, for a center in [n] and all avoiders of size at least n−h with 3n+2≥10h. The global AP catalogue discharges the few-avoider branch with no local catalogue assumptions. The global reserves, private fringe points, and minimum-gap exceptional positions discharge the many-avoider branch. Primitive and reserve overlap is counted by its gcd line, all other charge groups are disjoint, and integer reflection closes the opposite core orientation. The axiom audit reports only propext, Classical.choice, and Quot.sound. [Reproduction and scope](NearStarLean/README.md)
+
+The refined tail closure now invokes the checked near-star theorem. Its remaining substantive hypothesis is the refined deficit estimate. The ordered center selection and mixed count estimates have not been promoted to Lean results.
+
+RefinedTail.lean applies the kernel-checked near-star theorem to the tail closure. Lean also replays the exact rational prime product, rounding coefficient, and finite reciprocal-square sum through 1000 with the stated numerical remainder. These are kernel reductions. The window-loss algebra and its summation also compile. The analytic tail bound, combinatorial sieve application, and choice of a center satisfying the deficit estimate remain to be proved in Lean.
+
+### Lean continuation for the refined deficit
+
+**Proved in Lean.** Anchor incidence at a member gives a point of high rooted degree. The large avoiding AP count uses steps at most 12 and an exact residue-class rectangle sum. Rooted step-one intervals and defective witnesses cannot charge the same endpoint pair. The mixed quadratic product loss and both straddling scalar comparisons compile, as do the finite prime tail and the logarithmic envelopes uniformly above (1{,}220{,}000).
+
+**Conditional in Lean.** From the large-member, short-family, and hitting count estimates with their margin inequalities, the bootstrap finds a center whose avoiders all have size greater than (n/12). At a center with the mixed avoider budget and rooted window and hitting estimates, the normalized deficit is at most .04464 times (n^2) for every avoider. The exact-value closure still needs that controlled center for every putative counterexample.
+
+**Open in Lean.** The weighted marked-core count (22), prime-witness hitting catalogue (24), short-family count (25), and the numerical center margins must supply the bootstrap premises. The actual mixed class cover and its endpoint, gcd and straddling estimates, including (30), must supply the avoider budget. The primitive-pair sieve and actual rooted slot catalogue must supply the window loss. The written cutoff and the kernel-checked near-star theorem retain their existing scope. See the [refined tail theorem map and replay](RefinedTailLean/README.md).
+
+### December 13 Lean continuation
+
+**Proved in Lean.** Equation (33) counts primitive pairs in a signed window with the stated .303 and 2.54 constants and diagonal allowance 1. The proof includes the floor count, finite inclusion-exclusion, prime-tail union estimate, and passage to unordered pairs. Actual rooted APs of length at least three determine extents with total span at most (n(1+log n)) and the stated AP upper count. The same-side window charges cannot be defective, and the hitting catalogue injects all nonexceptional rooted non-APs into pairs that hit the prescribed avoider. The divisor prime-obstruction lemma in §8.3, the weighted-gap accounting, the one-sided AP endpoint rectangle, and the parity exclusions in the step-two straddling branch also compile. [Sieve and replay](RefinedSieveLean/README.md) · [Counting lemmas](RefinedCountingLean/README.md)
+
+**Conditional in Lean.** The rooted window loss follows from the packing bound for actual rooted members against the signed-window slots. The refined deficit theorem also needs the selected center's mixed avoider budget and the prime-witness hitting estimate.
+
+**Open in Lean.** The packing argument still has to fit all witnesses and AP endpoints into the slot budget. The marked-gap weighting and size-band count (22), private prime-witness catalogue and exception budget (24), short-family estimate (25), and center margins are needed for center selection. The six-class allocation, its gcd errors, and the non-AP avoider count (30) still block the mixed-family budget. The full cutoff remains conditional in Lean.
+
+### Rooted slot packing and the center and mixed counts
+
+**Proved in Lean.** The rooted slot packing and the resulting rooted-window loss hold for actual admissible families. Every rooted non-AP, including a non-AP triple, has its own private pair. The affine map on primitive window pairs is injective, with the ground offset gcd recovering the step. Private pairs in the window are mixed and occupy disjoint cells from the rooted APs. The union bound for the two pair catalogues and the per-step rectangle count give the claimed packing inequality. All audited dependencies are standard Lean axioms.
+
+**Proved in Lean for center selection and mixed counting.** The nondefective extensions of a consecutive gap determine a progression of the gap step. Every outside point supplies a private marked triple. The AP and private-pair endpoint-deletion terms are bounded by (3n(1+log n)) and (2n), respectively.
+
+**Conditional in Lean.** The refined deficit bound now follows from a mixed avoider budget at the chosen center and a bounded exception set for each avoider. **Open in Lean.** These require the remaining weighted core and short-family estimates, center bootstrap margins, exceptional-witness construction and count, and the remaining mixed-family estimates. The full exact-value theorem at $n\ge1{,}220{,}000$ remains conditional. [Packing replay](RootedPackingLean/README.md) · [Counting lemmas](CenterCountsLean/README.md)
+
+### December 14 addendum audit
+
+The new local shadow bounds, codegree and private-triple lemmas, short-intersection stability and transfer passed the written audit. The matching, anchor and finite-test deductions use the near-star premise. The standalone wording of the hitting lemma should name ambient admissibility explicitly; the audit includes a symbolic witness to the unrestricted reading. The original rank obstruction was independently reproduced. The refined \(1{,}220{,}000\) cutoff remains conditional in this audit, and no new universal cutoff is asserted. The exact matching TeX sources were unavailable, so the audit preserves the original and addendum PDFs and provides separate checked edits. [Report and proof inventory](AddendumAudit/AUDIT_REPORT.md) · [Dependency ledger](AddendumAudit/LEMMA_LEDGER.tsv)
+
+### Refined straddling and mixed-family bounds
+
+**Written audit.** The straddling counts and the six one-sided classes yield (32) from the stated earlier large-member and private-witness inputs. The Class 6 error uses a common Möbius cutoff across its three gcd rectangles. An alternate step-two proof excludes all rooted APs of even step and uses the actual unit window, an odd reciprocal-square bound, and a linear-harmonic error.
+
+**Proved in Lean.** Actual residue counts and private charges give both straddling contradictions, given the bounded exceptions and $105n$ non-AP budget. The step-two proof uses the alternate odd-step argument. The finite weight, Class 6 scalar rounding and harmonic summation bounds, the numerical deduction of (30) from core counts, and the one-sided implication from the six-class allocation to (32) are checked.
+
+**Open in Lean.** The bound (30) still needs the actual weighted large-member counts. The one-sided allocation and its gcd catalogue, the center-selection margins, and the bounded exceptional catalogue still need to be derived from admissibility. [Mixed-family audit and replay](MixedAvoiderLean/README.md)
+
+### One-sided allocations and the weighted large-member count
+
+**Proved in Lean.** Priority-minimal private pairs and the $2n$ endpoint deletions are constructed from actual rooted members once the hitting exceptions are given. The Class 1 exclusion, the local Class 2 exclusions and list budget, the fixed-step Class 3 count, the Class 4 and 5 slot counts, and the Class 6 residue and gcd allocations compile. The gcd density uses Mathlib's inverse Dirichlet-series identity with the finite cutoff controlled separately.
+
+**Disproved as stated and repaired.** Reading “consecutive-gap run” literally, the example $\{1,3,5,6,7,9,11,13\}$ has no equal-gap run longer than four points while $(1,3)$ has just one defective extension. The corrected proof uses longest AP subsets. Lean proves the example's witness calculation, the private-witness lemma for longest cores, the at-most-one-spoiled-gap count per outside point, and the weighted deep-member bound (18). The complementary branch now verifies the outside multiplicities, the within-residue bound, the $2n$ core depth, and the selected-core pair counts. Lean combines the two branches into the full (30) estimate and passes it to the straddling theorem.
+
+**Open in Lean.** The actual Class 2 start catalogue, the global one-sided allocation and final sum, and the outstanding center and exceptional-witness estimates still block the refined cutoff. [Proof details and replay](OneSidedAllocationLean/README.md)
+
+
+## December 15 continuation
+
+**Kernel checked.** The actual priority catalogue and retained APs supply every term in the global one-sided allocation. The proof checks the Class 2 endpoint deletion and unused starts, both Class 6 per-step cases, and the summation. The signed exception catalogue counts both the members that miss the hitting condition against a fixed avoider and the larger filter of all exceptional-triple owners, which is required in (25). The prime reciprocal bound uses an exact rational prefix through 90 and a decreasing reciprocal estimate on the eight residue classes. The center hitting bound (24), actual non-AP density (26), shallow size-band estimate (21), and deep-member contribution to (22) also compile.
+
+**Conditional in Lean.** At $n\ge1{,}220{,}000$, an actual admissible counterexample with a center whose avoiders all exceed $n/12$ is ruled out by the checked mixed-family, rooted packing, deficit and near-star chain. The public exact-value declaration expresses this sole remaining premise.
+
+**Open in Lean.** Center selection still needs (22), (25), and the uniform parameter comparisons of the bootstrap. The remaining step for (22) is to combine the disjoint geometric bands and certify the total coefficient. Equation (25) separately needs the small-family decomposition and the count of disjoint cores in each residue with an outside witness. [Declarations and replay](OneSidedAssemblyLean/README.md)
+
+
+## Geometric bands and short-family counts
+
+**Kernel checked.** The disjoint size bands in (22) give the first-band coefficient $15.05$ and later-band coefficient $8.51$. The positive-index geometric weights sum to at most $1/4$. Together with the deep contribution this proves (22). The short-family work checks the $2n+hn/(Ld)$ same-residue count, sums the step bounds, and checks the $mvn/(h+1)$ charge when the required anchored private witnesses are supplied. [Center audit](OneSidedAssemblyLean/CENTER_AUDIT.md)
+
+**Kernel checked.** For surviving short members, the gcd-closed divisor family selects one residue class, whose member points form the anchored AP core. Every outside point gives a private triple through the two anchors. The longest-core proof sends a competing AP's points on the core lattice to their successors in that AP, with at most one exception at the last point. Reflection supplies the other orientation. The two short-family charges and the stronger exceptional-owner filter now combine into (25). [Center audit](OneSidedAssemblyLean/CENTER_AUDIT.md)
+
+**Kernel checked.** The uniform inequalities close center selection with $x=(n/1{,}220{,}000)^{1/21}$, avoider cutoff $\lceil609x^7\rceil$, and member-size cutoff $\lceil1948x^9\rceil$. The short-family budget is at most $0.075n^2$ and the density and (22) require more than $0.0782n^2$ in the short-avoider branch. The exact_refined_tail declaration proves both attainment and the upper bound for all $n\ge1{,}220{,}000$. Its only printed axioms are propext, Classical.choice, and Quot.sound. The universal cardinal and pair-shadow claims remain open. [Final declaration](OneSidedAssemblyLean/CenterAnchor.lean)

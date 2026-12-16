@@ -1,0 +1,20 @@
+label	status	depends_on	issue	repair	evidence
+add:prereq-supply	PASS	lem:supply	1.1 pp1–2, primitive bad pairs and actual windows	Explain nonrectangular mixed demand and why adding a missing window preserves the pool	AUDIT_REPORT.md / Shared lemmas; CHECKS/adversarial.stdout
+add:prereq-budget	PASS	lem:budget	1.2 p2, supported and ground slot counts	Keep omitted-point and good-pair resources separate	AUDIT_REPORT.md / Shared lemmas
+add:prereq-hit	PASS	lem:hit	1.3 pp2–3, uniform hitting witnesses	State ambient admissibility explicitly when read as standalone; use lcm for the divisor product	PATCH.tex; COUNTEREXAMPLES/README.md
+add:prereq-near	CONDITIONAL	thm:near	1.4 p3, inherited premise of final application	Retain cross-reference to original theorem	CHECKS/lean.stdout; AUDIT_REPORT.md / Near-star theorem
+add:prereq-tail	NOT CHECKED	thm:main	1.5 p3 is a reference-only statement for the addendum	Keep outside the new dependency chain	AUDIT_REPORT.md / Baseline effective tail
+lem:add-pattern	PASS	add:prereq-supply	2.1 p4, signed omissions and new pairs	Pattern uniqueness concerns V, not full avoiders	AUDIT_REPORT.md / Exact shadow budgets
+thm:add-few-shadow	PASS	add:prereq-budget,lem:add-pattern	2.2 p4, exact shadow with at most three avoiders	Explicit cases a=1,2,3 and disjoint exterior coordinates	AUDIT_REPORT.md / Exact shadow budgets
+lem:add-core	PASS		2.3 p4, interval core and private exterior points	Preserve nonempty-core premise; singleton intersections alone insufficient	COUNTEREXAMPLES/README.md
+thm:add-interval-shadow	PASS	lem:add-core,add:prereq-budget,add:prereq-supply	2.4 pp4–5, both interval-core budgets	Only for a>=3, each line uses a negative good pair	AUDIT_REPORT.md / Exact shadow budgets
+cor:add-crooked-shadow	PASS	lem:add-pattern,thm:add-few-shadow,thm:add-interval-shadow	2.5 p5, all noninterval avoiders	Noninterval includes some step-two APs	AUDIT_REPORT.md / Exact shadow budgets
+lem:add-codegree	PASS	lem:privacy	2.6 pp5–6, B(n,k)	Clarify four-point hull if gcd or extreme duplicates an anchor; privacy relative to pair subfamily	AUDIT_REPORT.md / Codegrees; CHECKS/adversarial.stdout
+lem:add-private-triples	PASS		2.7 p6, p_R(s)	Unique outer-pair decomposition and disjoint private triples	AUDIT_REPORT.md / Codegrees
+lem:add-divisor	PASS		2.8 p6, uniform subpolynomial divisor bound	Take eta=epsilon/2 in stability	AUDIT_REPORT.md / Codegrees
+thm:add-stability	PASS	lem:add-codegree,lem:add-private-triples,lem:add-divisor	2.9 pp6–7, at most floor(1/gamma) avoiders	Retained family may be starred; fixed center in the argument	AUDIT_REPORT.md / Codegrees
+lem:add-transfer	PASS	add:prereq-hit	2.10 p7, every original avoider	Exact subtraction of pairs disjoint from B; count long distinct blocks	AUDIT_REPORT.md / Codegrees
+thm:add-matching	CONDITIONAL	thm:add-stability,lem:add-transfer,add:prereq-near	2.11 pp7–8, cardinality counterexample cover and matching	Use strict tail inequality and near-star only	AUDIT_REPORT.md / Graph reduction
+cor:add-anchor	CONDITIONAL	thm:add-matching	2.12 p8, long AP common anchor	Coefficient 9/400, dense branch stays open	AUDIT_REPORT.md / Graph reduction
+prop:add-finite	CONDITIONAL	lem:add-codegree,lem:add-private-triples,lem:add-transfer,add:prereq-near	2.13 pp8–9, certified cover and fixed-center recurrence	Exact arithmetic; stop at no update	AUDIT_REPORT.md / Graph reduction; CHECKS/finite_test.py
+scope:hit-without-admissibility	FAIL		Lemma 1.3 read literally without the ambient admissibility setting	Explicitly include admissibility; intended lemma still passes	COUNTEREXAMPLES/scope_witnesses.py; PATCH.tex

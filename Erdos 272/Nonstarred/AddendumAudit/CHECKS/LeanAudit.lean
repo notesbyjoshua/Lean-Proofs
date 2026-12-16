@@ -1,0 +1,6 @@
+import Nonstarred.NearStarLean.Reflection
+import Nonstarred.RootedPackingLean.Packing
+
+#print axioms Erdos272.Nonstarred.nearStar_bound
+#print axioms Erdos272.Nonstarred.rooted_window_packing
+#print axioms Erdos272.Nonstarred.refined_deficit_from_avoider_and_exception_budgets

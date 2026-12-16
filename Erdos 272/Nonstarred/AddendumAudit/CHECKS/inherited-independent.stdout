@@ -1,0 +1,4 @@
+Capacity: 4306 cases, maximum 0, equality at (2,2,5) and (2,2,6)
+Prime sieve: all three rational comparisons pass
+Example 15.2: 36 AP intersections, 30 shadow pairs, exact row dependence
+Rooted intervals: 1024 subcollections, 1 positive lines
