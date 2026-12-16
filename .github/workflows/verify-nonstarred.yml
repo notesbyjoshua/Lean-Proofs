@@ -1,0 +1,258 @@
+name: Verify Erdős 272 nonstarred cutoff
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Erdos 272/Nonstarred/**/*.lean'
+      - 'Erdos 272/Nonstarred/AddendumAudit/**'
+      - 'Erdos 272/Optional/**/*.lean'
+      - 'Erdos 272/lakefile.toml'
+      - 'Erdos 272/lake-manifest.json'
+      - 'Erdos 272/lean-toolchain'
+      - '.github/workflows/verify-nonstarred.yml'
+  pull_request:
+    paths:
+      - 'Erdos 272/Nonstarred/**'
+      - 'Erdos 272/Optional/**'
+      - 'Erdos 272/lakefile.toml'
+      - 'Erdos 272/lake-manifest.json'
+      - 'Erdos 272/lean-toolchain'
+      - '.github/workflows/verify-nonstarred.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nonstarred-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: 'Erdos 272'
+
+env:
+  LEAN_NUM_THREADS: '2'
+
+jobs:
+  kernel:
+    name: Clean source replay and axiom audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Prepare pinned Mathlib dependencies
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          cat lean-toolchain
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.19.0'
+          lean --version
+          lake --version
+          lake exe cache get
+          git diff --exit-code -- lean-toolchain lake-manifest.json lakefile.toml
+      - name: Build exactly the local dependency closure from source
+        run: |
+          set -euo pipefail
+          mkdir -p verification-logs
+          export AUDIT_BUILD="$(mktemp -d "$RUNNER_TEMP/nonstarred-olean.XXXXXX")"
+          echo "AUDIT_BUILD=$AUDIT_BUILD" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/replay_nonstarred.py" <<'PY'
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          root = Path.cwd().resolve()
+          out = Path(os.environ['AUDIT_BUILD']).resolve()
+          env = os.environ.copy()
+          env['LEAN_PATH'] = str(out) + os.pathsep + env.get('LEAN_PATH', '')
+          seen, active, order = set(), set(), []
+          local_prefixes = {'Nonstarred', 'Optional', 'ErdosReplay', 'N13N14Math', 'AnchorCompute', 'ReplayShared'}
+
+          def strip_comments(text):
+              # Preserve line boundaries; Lean permits nested block comments.
+              result, depth, i = [], 0, 0
+              while i < len(text):
+                  if text.startswith('/-', i):
+                      depth += 1
+                      result.append(' ')
+                      i += 2
+                  elif depth and text.startswith('-/', i):
+                      depth -= 1
+                      result.append(' ')
+                      i += 2
+                  elif depth:
+                      if text[i] == '\n':
+                          result.append('\n')
+                      i += 1
+                  elif text.startswith('--', i):
+                      end = text.find('\n', i)
+                      i = len(text) if end < 0 else end
+                  else:
+                      result.append(text[i])
+                      i += 1
+              if depth:
+                  raise RuntimeError('Unclosed block comment')
+              return ''.join(result)
+
+          def source_for(module):
+              rel = Path(*module.split('.')).with_suffix('.lean')
+              # The audited Nonstarred and Optional modules are at the Lake root.
+              # The finite N13N14 library has a separate source directory.
+              direct = root / rel
+              fallback = root / 'N13N14' / rel
+              if direct.is_file():
+                  return direct
+              if fallback.is_file():
+                  return fallback
+              if module.split('.')[0] in local_prefixes:
+                  raise FileNotFoundError(f'Missing local source: {module}')
+              return None  # Lean, Mathlib or another pinned Lake dependency
+
+          def visit(module):
+              if module in seen:
+                  return
+              if module in active:
+                  raise RuntimeError(f'Local import cycle: {module}')
+              src = source_for(module)
+              if src is None:
+                  return
+              active.add(module)
+              # Imports must appear in the Lean header, before declarations.
+              header = strip_comments(src.read_text(encoding='utf-8'))
+              for line in header.splitlines():
+                  line = line.strip()
+                  if not line or line == 'prelude':
+                      continue
+                  match = re.fullmatch(r'(?:public\s+)?(?:meta\s+)?import\s+(.+)', line)
+                  if not match:
+                      break
+                  for dep in match.group(1).split():
+                      if not re.fullmatch(r'[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*', dep):
+                          raise RuntimeError(f'Unrecognized import {dep!r} in {src}')
+                      visit(dep)
+              dest = out / Path(*module.split('.')).with_suffix('.olean')
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              print(f'BUILD {len(order)+1}: {module}', flush=True)
+              cmd = ['lean']
+              if src.is_relative_to(root / 'N13N14'):
+                  cmd += ['-R', 'N13N14']
+              subprocess.run(cmd + ['-o', str(dest), str(src.relative_to(root))],
+                             cwd=root, env=env, check=True)
+              active.remove(module)
+              seen.add(module)
+              order.append(module)
+
+          visit('Nonstarred.OneSidedAssemblyLean.CenterAnchor')
+          # Compile the specific local prerequisites audited in the addendum too.
+          # Its LeanAudit file is a query file, not a proof of the addendum.
+          for module in ('Nonstarred.NearStarLean.Reflection',
+                         'Nonstarred.RootedPackingLean.Packing'):
+              visit(module)
+          (root/'verification-logs'/'modules.txt').write_text('\n'.join(order)+'\n')
+          print(f'Clean local module replay completed: {len(order)} modules')
+          PY
+          {
+            git rev-parse HEAD
+            lake env python3 "$RUNNER_TEMP/replay_nonstarred.py"
+          } 2>&1 | tee verification-logs/build.log
+      - name: Check the exact theorem type and transitive axioms
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/FinalNonstarredAudit.lean" <<'LEAN'
+          import Nonstarred.OneSidedAssemblyLean.CenterAnchor
+
+          open Finset
+          open Erdos272.Nonstarred
+
+          -- Check both directions of the extremal statement, not a conditional wrapper.
+          example (n : ℕ) (hn : 1220000 ≤ n) :
+              (∃ F : Finset (Finset ℕ), Admissible n F ∧ F.card = n.choose 2 + 1) ∧
+              (∀ F : Finset (Finset ℕ), Admissible n F → F.card ≤ n.choose 2 + 1) :=
+            exact_refined_tail n hn
+
+          #print Admissible
+          #print ExactValue
+          #check exact_refined_tail
+          #print axioms Erdos272.Nonstarred.exact_refined_tail
+          #print axioms Erdos272.Nonstarred.refined_center_selection
+          #print axioms Erdos272.Nonstarred.nearStar_bound
+          #print axioms Erdos272.Nonstarred.rooted_window_packing
+          #print axioms Erdos272.Nonstarred.refined_deficit_from_avoider_and_exception_budgets
+          LEAN
+          lake env bash -c 'export LEAN_PATH="$1:$LEAN_PATH"; lean "$2"' audit "$AUDIT_BUILD" "$RUNNER_TEMP/FinalNonstarredAudit.lean" 2>&1 | tee verification-logs/axioms.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          log = Path('verification-logs/axioms.log').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          names = ('exact_refined_tail', 'refined_center_selection', 'nearStar_bound',
+                   'rooted_window_packing', 'refined_deficit_from_avoider_and_exception_budgets')
+          for name in names:
+              name = 'Erdos272.Nonstarred.' + name
+              prefix = re.escape("'" + name + "'")
+              match = re.search(prefix + r'\s+depends on axioms:\s*\[([^\]]*)\]', log)
+              if match:
+                  used = {s.strip() for s in match.group(1).split(',') if s.strip()}
+              elif re.search(prefix + r'\s+does not depend on any axioms', log):
+                  used = set()
+              else:
+                  raise SystemExit('Missing axiom output: ' + name)
+              if used - allowed:
+                  raise SystemExit(f'{name}: unexpected axioms {sorted(used-allowed)}')
+              print(f'{name}: PASS; axioms = {sorted(used)}')
+          PY
+          cp "$RUNNER_TEMP/FinalNonstarredAudit.lean" verification-logs/
+          cp "$RUNNER_TEMP/replay_nonstarred.py" verification-logs/
+          git rev-parse HEAD > verification-logs/commit.txt
+          sha256sum lean-toolchain lake-manifest.json lakefile.toml > verification-logs/pins.sha256
+      - name: Preserve Lean logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nonstarred-kernel-${{ github.sha }}
+          path: 'Erdos 272/verification-logs/'
+          if-no-files-found: warn
+          retention-days: 30
+
+  arithmetic:
+    name: Reproduce manuscript arithmetic and adversarial checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run exact checks and diagnostics
+        run: |
+          set -euo pipefail
+          mkdir -p verification-logs
+          cd Nonstarred/AddendumAudit
+          {
+            git rev-parse HEAD
+            python --version
+            env -u PYTHONOPTIMIZE python CHECKS/existing_arithmetic.py
+            env -u PYTHONOPTIMIZE python ../Audit/IndependentChecks.py
+            env -u PYTHONOPTIMIZE python CHECKS/adversarial.py
+            env -u PYTHONOPTIMIZE python COUNTEREXAMPLES/scope_witnesses.py
+          } 2>&1 | tee ../../verification-logs/arithmetic.log
+      - name: Preserve arithmetic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nonstarred-arithmetic-${{ github.sha }}
+          path: 'Erdos 272/verification-logs/'
+          if-no-files-found: warn
+          retention-days: 30
