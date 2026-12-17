@@ -291,3 +291,149 @@ Lean checks that a two-point transversal can be adjoined, that a unique disjoint
 **Kernel checked genuine AP stock.** For each step the AP members of length at least three have a common site, found as the largest start among rows of that step. Encoding both endpoint distances in step units places the members in a rectangle with the length-one and length-two positions removed. Balancing proves the stock $\sum_{d=1}^{\lfloor(n-1)/2\rfloor}(\lfloor((\lfloor(n-1)/d\rfloor+2)^2)/4\rfloor-3)$. The Basel sum, the harmonic bound and the numerical upper bound on $\pi$ give the analytic envelope $(329/800)n^2+n\log(n/2)+1$. Lean checks all three archived small-avoider stock comparisons for $n\ge820$. It also proves the two-point upper bound for $n\ge820$ when the combined exclusive budget is at most $\lfloor n^2/15\rfloor$ and either the transversal gap is a prime power or all crooked rows through the transversal are bracketed by it. [Genuine AP stock](Cutoff820/GenuineStock.lean) · [Stock comparisons](Cutoff820/StockComparisons.lean)
 
 **Open.** The exterior collision requires a reassignment of sites across some incomparable steps. Resolving collisions in the exterior classes and proving the sharper weighted contact estimate are still required for the unrestricted argument. The stock comparisons here also leave the large-avoider concentration and the uniform bounds for unrestricted exclusive minima open. The preprint PDF and supplement were still inaccessible, so the source hypotheses of those remaining branches have not been independently verified. [Audit ledger](Cutoff820Audit/AUDIT_820.md)
+
+
+## Uniform scalar comparison for large exclusive minima
+
+**Proved as a scalar inequality.** The numerical comparison in the archive's (14.8) test holds uniformly for $n\ge820$. This uses its upper-bound formula as input and leaves open the argument that an arbitrary family with a two-point transversal satisfies that formula.
+
+The length-nine stock itself bounds genuine APs. Progressions of a fixed step lie on one residue line and share a site by the interval intersection property. Write the two endpoint extensions from that site as $(i,j)$ with $0\le i\le a$, $0\le j\le b$. For $a+1\le b$, balancing from capacities $(a,b)$ to $(a+1,b-1)$ preserves the count of each allowed sum $i+j$ under an injection. Keep the pairs with $j<b$ and send each displaced pair $(i,b)$ to $(a+1,b-a-1+i)$. The new coordinate is nonnegative and at most $b-1$, the first coordinate is unused by retained pairs, and the sum is unchanged. Iterate until the capacities differ by at most one. Including extra sites on the residue line can only enlarge the catalogue. This proves the balanced endpoint count used for every step and minimum length.
+
+Write $N=n-1$ and let $S(L,k)$ be the balanced single-step stock in the archive. Set $G_k(n)=\sum_{d\le N/(k-1)} S(1+\lfloor N/d\rfloor,k)$. For a line of length $m+1$, the difference $S(m+1,3)-S(m+1,9)$ is the sum of the first increments from the following list, stopping when the index exceeds $m$. The indices run from $2$ to $14$.
+$$
+(c_2,\ldots,c_{14})=(1,2,3,3,4,4,4,3,3,2,2,1,1).
+$$
+For $m\ge14$ both endpoint capacities are at least eight, so the difference is $36-3=33$. The shorter lines give the other entries directly from the balanced rectangle. In particular, the triangular inclusion–exclusion must retain its signed intermediate value for line lengths nine and ten.
+
+Summing over steps gives
+$$
+G_3(n)-G_9(n)=\sum_{j=2}^{14}c_j\lfloor N/j\rfloor
+\ge \frac{323419}{60060}N-33\ge 5n.
+$$
+The last difference is increasing and exceeds $277$ at $n=820$. Also $S(n,9)=\lfloor(n+1)^2/4\rfloor-36\ge (n+1)^2/4-37$. Consequently the quotient in the archive's upper bound,
+$$
+\left\lfloor\frac{2\binom{n-2}{2}+5N+7n-2S(n,9)}6\right\rfloor,
+$$
+is at most $n^2/12+n+13$. With the proved genuine AP envelope, the full scalar expression $N+84+G_9(n)$ plus that quotient is at most
+$$
+\left(\frac{329}{800}+\frac1{12}\right)n^2+n\bigl(\log(n/2)-3\bigr)+97.
+$$
+Use $\log 410<61/10$ and $\log(n/820)\le n/820-1$ to replace the logarithm by $51/10+n/820$. The difference between $\binom n2+1$ and the resulting bound is at least
+$$
+\left(\frac12-\frac{329}{800}-\frac1{12}-\frac1{820}\right)n^2-\frac{13}5 n-96>0
+$$
+for $n\ge820$, by replacing one factor of $n$ in the quadratic term by $820$. The bound $\log 410<61/10$ follows from the positive terms of the exponential series, through degree 26. Independent integer evaluation of the original scalar expression for $820\le n<2500$ has minimum slack $3364$, at $n=841$.
+
+**Open.** To use this comparison in the cutoff, derive the (14.8) upper bound from admissibility for large exclusive minima. The unrestricted fixed-pair and weighted contact estimates, large-avoider concentration, and the structural inputs to the short-core interval certificate still remain open.
+
+
+## Exterior collision repair for gaps that are products of two distinct primes
+
+**Written proof.** For an arbitrary retained board $U$, the fixed-pair crooked count is at most $|U|-2$ if the gap $m=v-u$ is $pq$ with primes $p<q$. Rows may extend outside the anchors.
+
+First assign a private third site to every row with a defective triple through $\{u,v\}$. These sites are absent from every other row containing the pair. Each remaining row contains the hull of every triple through the pair. Its full runs in $[u,v]$ have steps among $1,p,q,pq$, and every site $z$ of the row generates the run of step $\gcd(m,|z-u|)$.
+
+A row whose full-run steps fail gcd closure contains the runs of steps $p$ and $q$ but omits the run of step one. It therefore contains $u+p,u+q$ and omits $u+1$. Two distinct rows of this type would share the defective triple $\{u,u+p,u+q\}$, so at most one occurs. Assign it $u+q$.
+
+Each remaining row has a smallest run step $d$ that divides every full-run step. Thus all its sites are on the lattice of step $d$, and $u,u+d$ are consecutive in the row. The gap-core argument supplies a site $z$ whose triple with $u,u+d$ is defective. It is outside $[u,v]$ because the row contains the full central run. Moreover $\gcd(m,|z-u|)>d$. If the gcd were $d$, the hull through $u,v,z$ would already fill the step-$d$ lattice between the extrema of the defective triple. This works on the left because $\gcd(u-z,v-z)=\gcd(u-z,m)$. In particular $d\ne m$.
+
+Assign each such row its chosen exterior witness, with one change. If $d=p$ and the witness gcd is $m$, assign $u+p$ for a left witness or $u+2p$ for a right witness. Both sites are in that row since $q\ge3$. On either side there is at most one such row. If two used witnesses on the same side, the hull of the farther witness through $u,v$ contains the nearer witness because both are on the step-$m$ lattice. The farther row also contains $u+p$, violating privacy of the nearer row's defective triple. This includes equal witnesses.
+
+The two reassigned sites are distinct from each other and from $u+q$. Two rows still assigned to the same exterior site cannot have comparable steps, since the row of finer step contains the coarser row's anchor $u+d$ and would share its defective triple. The only incomparable steps are $p$ and $q$. A witness shared by such rows has offset divisible by both primes, so its gcd with the gap is $m$ and the row of step $p$ was reassigned. All assignments therefore use distinct sites of $U\setminus\{u,v\}$.
+
+**Open in Lean and for general gaps.** This repairs the explicit exterior collision at gap six and all its two-distinct-prime analogues. A gap with more divisors can have several incomparable steps and several possible exterior gcds for each step. The same reassignment requires a larger capacity argument.
+
+
+## Exterior capacity for gaps coprime to six
+
+**Written proof.** The exact fixed-pair bound $|U|-2$ holds on arbitrary retained boards whenever the gap $m=v-u$ is coprime to six. Remove the private third sites used by rows having a defective triple through the original pair. No remaining row contains those sites. Each remaining row receives a step class $d\mid m$ in one of the following two ways.
+
+- For a row whose full-run steps fail gcd closure, take the prime-obstruction witness at offsets $gp,gq$ with $p<q$, and assign $d=gp$. For $b=m/d$ the parameters satisfy $q\mid b$, and fixing $d,q,p$ fixes the private triple. Thus there are at most $\sum_{q\mid b,\ q\ {\rm prime}}\pi(q-1)$ such rows in class $d$, where $\pi(x)$ counts primes at most $x$.
+- For a row whose full-run steps are gcd closed, take their minimum $d$. Its exterior defective extension has a site of gcd $e=\gcd(m,|z-u|)>d$, and $d\mid e$. For fixed $d,e$ and a fixed side of the anchor interval there is at most one such row. The hull of the farther site with the original pair contains the nearer site, which is on the step-$e$ lattice. The farther row also contains $u+d$, violating privacy of the nearer defective triple. This works on the left as well as the right. There are $\tau(b)-1$ choices for $e/d>1$, so the exterior rows cost at most $2(\tau(b)-1)$ in class $d$.
+
+Every class that occurs has $b>1$. Its step-$d$ run supplies all $\varphi(b)$ interior sites whose offset has gcd exactly $d$ with $m$. These sites lie in the retained board and survive the deletion of the private sites, since they lie in each row charged to the class. Distinct classes have disjoint reserves. It therefore suffices that
+$$
+2(\tau(b)-1)+\sum_{q\mid b,\ q\ {\rm prime}}\pi(q-1)\le\varphi(b).
+$$
+For a prime power $q^a$ with $q\ge5$, the left side is $2a+\pi(q-1)$. At $a=1$ it is at most $q-1$, since $\pi(q-1)\le(q-1)/2$ by counting two and the odd candidates. Increasing $a$ multiplies the totient by $q$, increasing it by at least two, which proves the prime-power case. To multiply two coprime factors already satisfying the inequality, write their divisor counts as $A,B\ge2$ and their prime-count sums as $2+E,2+F$ with $E,F\ge0$. The product of their totient lower bounds exceeds the required bound for their product by
+$$
+(2A+E)(2B+F)-(2AB+2+E+F)
+=2AB-2+(2A-1)F+(2B-1)E+EF\ge0.
+$$
+Multiplicativity completes the capacity inequality for every divisor of $m$ when $m$ is coprime to six. The gap one is covered by the consecutive-pair argument.
+
+**Open in Lean and mixed factor cases.** This reserve proof absorbs all exterior collisions for gaps with no factor two or three. Its arithmetic capacity may fail for quotient classes divisible by two or three, for which some exterior rows must retain their own sites or be reassigned to another class.
+
+
+## Odd anchor gaps
+
+**Written proof.** The preceding capacity argument extends to every odd gap. The only odd quotient classes $b>1$ it needs to exempt from their exterior reserve are $b=3$ and $b=15$.
+
+For $b=3^a$ with $a\ge2$, the capacity inequality is $2a+1\le2\cdot 3^{a-1}$. This holds at $a=2$ and is preserved on increasing $a$. If the exponent of three is at least two, the coprime product argument from the preceding entry now applies with the other prime powers. If $b=3C$ with $C$ coprime to six and $C>1$, put $T=\tau(C)$ and $E=\sum_{q\mid C,\ q\ {\rm prime}}\pi(q-1)$. The required bound for $b$ is $4T-1+E$. The previous capacity inequality gives $\varphi(3C)=2\varphi(C)\ge4T-4+2E$, which suffices if $E\ge3$. The remaining possibility has $C=5^a$. Its inequality is $4a+5\le8\cdot5^{a-1}$, valid for $a\ge2$ by induction. This proves the claim on exceptions.
+
+In each of the two exempt classes, charge the rows exhibiting the prime obstruction to the same interior totient reserve as before. Charge the exterior rows in those classes directly to their chosen exterior sites. The two possible steps $m/3,m/15$ are comparable by divisibility whenever both occur. Thus the original privacy argument prevents repeated exterior sites within this group. All other classes charge only to their interior reserves. The earlier private-third-site rows use sites absent from these remaining rows, so all the assignments are compatible. This yields the exact $|U|-2$ bound for every odd gap, with no assumption on how far the rows extend.
+
+**Open in Lean.** The argument is independent of the published cutoff source. The mixed classes at even gaps still need a simultaneous reassignment.
+
+
+## Lean replay of exterior reserves and the large-exclusive split
+
+**Kernel checked.** A gcd-closed family member with no defective triple through the original pair has an exterior defective witness on its minimum-step lattice. Lean proves that the gcd of the exterior offset with the anchor gap is strictly larger than the row's step. It checks both sides of the interval and shows that the same side and gcd allow at most one row per step. Comparable steps cannot share a selected exterior witness. A prime obstruction also forbids another row with a full run of step dividing the obstruction's missing gcd. [Exterior witness proofs](Cutoff820/ExteriorWitnesses.lean)
+
+**Kernel checked.** For gaps that are products of two distinct primes, the left and right collisions of the smaller step move to two different interior sites. The possible row whose full runs are not gcd closed uses a third interior site. For odd gaps, Lean packs the prime-obstruction and exterior slots into the same disjoint totient reserves. Quotient classes $3$ and $15$ send their exterior rows to the original witnesses, with comparability proving that those assignments are disjoint. The same capacity theorem covers even gaps of the form $2p^k$ with $p\ge5$ prime. In that case $2$ and $2p$ are the only classes that need the exterior assignments. [Distinct-prime proof](Cutoff820/DistinctPrimeGap.lean) · [Reserve theorem](Cutoff820/ExteriorReserves.lean) · [Capacity arithmetic](Cutoff820/OddGapCapacity.lean)
+
+**Even-gap obstruction to a counting shortcut.** With the reserve of each class used only within that class, quotient $4$ requires two exterior assignments after its two central sites, and quotient $6$ can require five after its two central sites. Under the rule that classes using the same side and normalized gcd $f$ must form a divisibility chain, their available gcd labels per side are $f=1,2,3$. At each label at most one of the two classes can be free. This supplies six exterior slots for a demand of seven. This is an obstruction to that allocation rule, not a counterexample family. The compatibility between obstruction rows and finer exterior runs supplies an additional constraint that this test does not use.
+
+**Kernel checked toward (14.8).** When both exclusive minima are at least nine, any genuine AP of length below nine contains both anchors. Encode it by the two anchor indices and the length, three distinct sites of $\{0,\ldots,8\}$. Equality of the three-site codes recovers the sorted indices, length, step and start. This gives the constant $\binom93=84$. The exact fixed-pair count bounds the common crooked rows in the checked gap classes. The resulting family split bounds the total by $n-2+84$ plus the long genuine AP count and the exclusive crooked count. [Short AP count](Cutoff820/ShortTransversalStock.lean) · [Family split](Cutoff820/LargeExclusiveSplit.lean)
+
+**Kernel checked for $2\cdot3^k$.** The two sides may use different chains of quotient classes for free exterior assignments. A collision uses the same exterior site and hence occurs on the same side, so the comparability proof applies separately to each chain. Use the chain $\{2,6,18\}$ on the left and $\{3,6,18\}$ on the right. Classes $2$ and $3$ each need one free side. The remaining demand after freeing one side is respectively $1$ and $2$, equal to their totient capacities. Classes $6$ and $18$ use both sides and reserve only the single prime-obstruction slot. Odd classes $3^j$ for $j\ge2$ already fit their own reserves. For even classes $2\cdot3^j$ with $j\ge3$, the capacity inequality is $4j+3\le2\cdot3^{j-1}$, valid at $j=3$ and preserved on increasing $j$. The theorem applies to any retained board in its original coordinates. [Side-specific reserves](Cutoff820/ExteriorReserves.lean) · [Capacity arithmetic](Cutoff820/OddGapCapacity.lean)
+
+**Kernel checked for $2^a p^b$ with $p\ge13$ prime.** Free both sides for quotient classes $2,4,8$. The other pure powers of two fit their totient capacity, as do the pure odd prime powers. For a mixed quotient $2^i p^j$, $i,j\ge1$, the demand is at most $2((i+1)(j+1)-1)+(p-1)/2$ and the capacity is $2^{i-1}p^{j-1}(p-1)$. The comparison starts at $(i,j)=(1,1)$ and is preserved when either exponent increases. Lean also proves that no choice of one free chain per side can meet all the class capacities if $12$ divides the gap. Quotient $6$ needs to be free on both sides, while $4$ needs at least one free side, and the classes are incomparable. [Capacity arithmetic](Cutoff820/OddGapCapacity.lean) · [Obstruction](Cutoff820/LargeExclusiveSplit.lean)
+
+**Kernel checked for $2^a p^b$ with $p\ge5$ prime.** Retain only prime-obstruction slots $(q,r)$ with $r$ dividing the row-step class $d=m/c$, where $c$ is the quotient class. This keeps every charged row since the interior witness has $d=gr$ and $r<q$. For a gap $m=2^a p^b$, the only possible ordered primes in a slot are $q=p$, $r=2$, so the mixed classes have at most one interior slot. Choose the free chains $\{2,4,8\}$ and $\{2,2p,4p\}$. Quotients $2,4,8$ have respective remaining exterior demands at most $0,2,3$, fitting their capacities $1,2,4$. Quotients $2p,4p$ each save one exterior side and have demand at most $4,6$, fitting $p-1,2(p-1)$. For mixed classes $2^i p^j$ outside these two exceptions the full budget starts at $(i,j)=(3,1)$ or $(1,2)$, with respective demands $15,11$ and capacities $4(p-1),p(p-1)$. Increasing either exponent multiplies the capacity by at least two and at most doubles the demand. Pure odd prime powers already fit. The generalized Lean packing theorem verifies that every private witness belongs to the supplied slot catalogue. The refined theorem is used in the two-point family split. [Catalogue theorem](Cutoff820/ExteriorReserves.lean) · [Capacity proof](Cutoff820/OddGapCapacity.lean)
+
+**Kernel checked in a restricted (14.8) case.** For anchors $u,v$, let $B$ omit $u$ and contain $v$, and let $C$ omit $v$ and contain $u$. Every row exclusive to $u$ meets $B\setminus\{v\}$ and is counted on the board with $v$ deleted. When all these contact gaps and their counterparts at $v$ are in the verified range, summing fixed-pair counts gives an exclusive crooked count at most $w(n-3)$, with $w=(|B|-1)+(|C|-1)$. For $12w\le n$ and $n\ge820$, Lean checks that this is at most the archived quotient with denominator six. The calculation uses $S(n,9)=\lfloor(n+1)/2\rfloor(\lfloor n/2\rfloor+1)-36$. [Contact count and comparison](Cutoff820/LargeExclusiveSplit.lean)
+
+**Disproved as a rowwise charging rule.** The nine-site row $\{1,3,4,5,6,7,8,9,10\}$ has only two defective triples through $7$, namely $\{1,6,7\}$ and $\{1,7,8\}$. It occurs as an exclusive crooked row in an admissible family with transversal $\{7,11\}$ and both exclusive minima nine. Thus charging each exclusive crooked row to six distinct defective triples through its anchor cannot suffice. [Example and verification](Cutoff820/LargeExclusiveSplit.lean)
+
+**Open.** Gap classes outside the verified ranges still need a sharper use of compatibility. The general exclusive crooked term in (14.8) needs a family-level argument for large omitters and unrestricted contact gaps. The audit could read the archived arithmetic, while the primary PDF remained inaccessible.
+
+
+## Normalized gcd labels at multiples of twelve
+
+**Kernel checked locally.** Put $m=12g$. Quotient $4$ has step $3g$ and exterior gcd labels $6g,12g$. Send its left $6g$ slot to the original witness and reserve its three remaining side-and-gcd slots. Quotient $6$, with step $2g$, reserves only its left $6g$ slot and sends all other exterior assignments to their witnesses. The free assignments are disjoint across the classes because the side and gcd are determined by the actual exterior site. Within either class, equality of the side and gcd implies equality of the row by hull privacy. If both exterior classes occur, the five interior sites at offsets $2g,3g,6g,9g,10g$ pay for all four reserved exterior slots and one additional interior slot. The midpoint $6g$ is common to the two runs and is essential to this allocation. [Local Lean count](Cutoff820/TwelveGap.lean)
+
+**Kernel checked at gap twelve.** An interior obstruction in quotient $3$ has its defective triple at offsets $0,4g,6g$. A row with positive run of step $2g$ contains that triple, so privacy excludes coexistence. At gap twelve the only possible interior prime obstruction has smaller prime $2$ and larger prime $3$, and its scale is $1$ or $2$. With a step-two run present, the second scale is excluded and the first uses the offset ten. Without a step-two run, quotient $4$ can free both gcd-six slots and pay for its gcd-twelve slots with offsets three and nine. Quotient $3$ frees its left gcd-twelve slot, pays for its right slot at offset four and for its interior obstruction at offset eight. Quotient $2$ reserves its left slot at offset six. The case distinction ensures that the reserved sites are disjoint and that every pair of free slots with a common side and gcd has comparable steps. After deleting the private third sites for rows defective through the anchor pair, the routing gives the exact bound $|U|-2$ on arbitrary retained boards. Lean checks only the finite routing rules, independently of the size of the board and without enumerating families. [Routing and fixed-pair theorem](Cutoff820/TwelveGap.lean)
+
+**Kernel checked toward (14.8).** Partition the exclusive rows by their least contact with the opposite omitter, off the absent anchor. The retained board for contact $z$ also deletes all earlier sites of that omitter. At verified contact gaps this gives a term $n-3-j$ for contact index $j$ starting at zero. Summing improves the previous uniform $n-3$ cost per site, and the earlier small-omitter conclusion still follows. The contact estimate is still too large for a general scalar comparison. With a single contact list of size approximately $n/2$, the sum of these ceilings is asymptotic to $3n^2/8$, whereas the target crooked-row term is asymptotic to $n^2/12$. A further use of compatibility or a joint charge with the genuine stock is needed. [Ordered contact bound](Cutoff820/LargeExclusiveSplit.lean)
+
+**Open.** At general multiples of twelve, additional quotient classes can compete for exterior sites and interior reserves. The isolated quotient-$4$ and quotient-$6$ repair alone gives no global assignment for them. The archived arithmetic for (14.8) still needs a family-level argument that incorporates the long genuine AP stock and covers large omitters and unrestricted contact gaps. The primary PDF remained inaccessible.
+
+
+## Separating scaled twelve-site charges from other quotient classes
+
+**Kernel checked.** The genuine AP stock bound now works at any prescribed minimum size. For each step, all progressions share a common site. Move one unit of endpoint capacity from the longer side to the shorter side. The displaced endpoint pair $(i,b)$ goes to $(a+1,b-a-1+i)$, preserving its span. The retained pairs and displaced pairs use distinct first coordinates. Iterating balances the rectangle. Summing with minimum span eight gives exactly the balanced length-nine stock $G_9(n)$ used in the archived arithmetic. [Genuine AP stock](Cutoff820/GenuineStock.lean)
+
+**Kernel checked.** At gap $12g$, put rows whose selected step $d$ is divisible by $g$ on the scaled twelve-site routing. This is exactly the collection of quotient classes $b=(v-u)/d$ dividing $12$. The normalized routing allows an additional quotient-twelve interior obstruction, paid at offset $g$. Its charged sites, inside or outside, have offset divisible by $g$. The remaining rows can use their own totient reserves: the gcd of the offset with the gap is $d$, so their primitive sites lie off the scaled routing. The combined theorem requires enough primitive sites to pay for all interior and exterior slots of every remaining class. At gap $24$, the full paid reserve test can fail already at quotient $24$, since the exterior demand is $14$ and the totient is $8$. Extra free assignments or compatibility constraints are needed for such gaps. [Separated reserve theorem](Cutoff820/ExteriorReserves.lean) · [Scaled routing](Cutoff820/TwelveGap.lean)
+
+**Kernel checked for an infinite class of larger gaps.** At gap $12p^k$ with $p\ge47$ prime, every quotient outside the scaled routing has the form $ap^j$, where $a\mid12$ and $j\ge1$. Its divisor count is at most $6(j+1)$ and its prime-slot demand is at most $1+(p-1)/2$. Its totient is at least $p^{j-1}(p-1)$. The comparison starts at $j=1$ because $23+(p-1)/2\le p-1$, and remains valid as the demand rises by at most twelve while the capacity multiplies by $p$. The threshold is sufficient for this uniform estimate. [Mixed-quotient arithmetic](Cutoff820/OddGapCapacity.lean)
+
+**Family-level (14.8) with short omitters.** Lean combines the balanced $G_9(n)$ stock, the 84 short genuine rows, the exact common crooked count, and the ordered exclusive contact estimate into one bound for the actual family. It proves the archived family-level inequality for $n\ge820$ if the common anchor gap and all contact gaps are verified and $12((|B|-1)+(|C|-1))\le n$ for the two opposite-anchor omitters. The general combination with ordered-contact budgets also applies without that size bound, with the two computed budgets in place of the archived quotient. [Family-level bounds](Cutoff820/LargeExclusiveSplit.lean)
+
+**Scope of the crooked term.** Ordered contacts alone can exceed the archived allowance when an omitter is large, even if all contact gaps satisfy the fixed-pair bound. The length-nine genuine stock can be combined with the ordered contact count, but its independent upper bound does not force the required deficit in the crooked count. A general proof still needs a compatibility constraint that saves slots across the exclusive families, or a joint bound that recovers a saving from the actual genuine rows.
+
+
+## Uniform scalar comparison at 820 in Lean
+
+For each balanced residue line, increasing the minimum span from two to eight removes the endpoint pairs with sums from two through seven. At span budget at least fourteen this removes 33 positions. The smaller budgets give the finite increment list $(1,2,3,3,4,4,4,3,3,2,2,1,1)$. Summing over the steps exchanges each increment at index $k$ for $\lfloor(n-1)/k\rfloor$ repetitions. The integer lower estimate with coefficients $\lfloor1000c_k/k\rfloor$ yields $G_9(n)+5n\le G_3(n)$ for every $n\ge820$. [Lean stock comparison](Cutoff820/GenuineStock.lean)
+
+The archived crooked quotient is at most $n^2/12+n+13$. Combine that with the checked length-nine saving, the genuine AP logarithmic envelope, and $\log(410)\le61/10$. The resulting uniform scalar comparison composes with the family-level (14.8) theorem to exclude counterexamples for every $n\ge820$ in the branch with both exclusive minima at least nine, verified anchor and contact gaps, and $12((|B|-1)+(|C|-1))\le n$. The general cutoff still needs the unrestricted structural estimates. [Lean exclusion](Cutoff820/LargeExclusiveSplit.lean)
+
+
+## Three-point short core and two-point transversals without gap restrictions
+
+Count the crooked rows through one center by a hitting catalogue and an exceptional catalogue. If a defective triple through the center meets the prescribed contact set, its pair off the center is private and is counted by the contact set times the ground. Otherwise the owner has a private pair with one of the divisible or prime-obstruction shapes. The existing reciprocal-prime and harmonic estimates bound the whole exception catalogue by $n^2/46$ for $n\ge820$. For this uniform comparison, put $z=\sqrt{n/820}$. The bound $\log820\le7$ and $\log z\le z-1$ give $\log n\le7z$, and $1\le z\le z^2$ handles the linear harmonic term.
+
+For a two-point transversal, count all crooked rows through the first anchor together, including the common rows. Count the remaining rows at the second anchor against its omitter with the first anchor deleted. This uses two exception catalogues in total and no fixed-pair hypotheses. It gives the cutoff comparison when $30((|B|-1)+(|C|-1))\le n$, without an exclusive minimum-size hypothesis.
+
+For a transversal $W$ with at most three sites, if every site of $W$ has an omitter of size at most three, summing the rooted estimate bounds the crooked stock by $9n+3n^2/46$. Genuine rows of size below three contribute at most $3n$ and the other genuine APs use the usual stock. The scalar comparison holds for all $n\ge820$. In particular, any counterexample at these orders has a point belonging to every member of size at most three. This closes the empty $H_3$ branch independently of the unrestricted fixed-pair estimate. Larger opposite omitters, the remaining concentration branches, and the structural inputs to the short-core certificate still need proofs. [Kernel-checked exclusions](Cutoff820/LargeExclusiveSplit.lean)

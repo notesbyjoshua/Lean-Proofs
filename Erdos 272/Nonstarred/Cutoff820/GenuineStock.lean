@@ -8,8 +8,10 @@ namespace Erdos272.Nonstarred.Cutoff820
 
 open Finset
 
-private def endpointSlots (L R : ℕ) : Finset (ℕ × ℕ) :=
-  (range (L+1) ×ˢ range (R+1)).filter (fun p => 2 ≤ p.1+p.2)
+private def endpointSlotsAtLeast (span L R : ℕ) : Finset (ℕ × ℕ) :=
+  (range (L+1) ×ˢ range (R+1)).filter (fun p => span ≤ p.1+p.2)
+
+private abbrev endpointSlots := endpointSlotsAtLeast 2
 
 private theorem endpointSlots_bound (L R : ℕ) (hsize : 2 ≤ L+R) :
     (endpointSlots L R).card + 3 ≤ (L+R+2)^2/4 := by
@@ -93,10 +95,10 @@ private theorem progression_card {A : Finset ℕ} {a d k : ℕ} (hd : 0 < d)
 def genuineStock (n : ℕ) : ℕ :=
   ∑ d ∈ Icc 1 ((n-1)/2), (((n-1)/d+2)^2/4-3)
 
-theorem fixed_step_genuine_stock {n d : ℕ} {F S : Finset (Finset ℕ)}
+private theorem fixed_step_endpoint_rectangle {n d span : ℕ} {F S : Finset (Finset ℕ)}
     (hF : Admissible n F) (hSF : S ⊆ F) (hd : 0 < d)
-    (hS : ∀ A ∈ S, 3 ≤ A.card ∧ APWithStep A d) :
-    S.card ≤ ((n-1)/d+2)^2/4-3 := by
+    (hS : ∀ A ∈ S, span+1 ≤ A.card ∧ APWithStep A d) :
+    ∃ L R : ℕ, L+R = (n-1)/d ∧ S.card ≤ (endpointSlotsAtLeast span L R).card := by
   classical
   by_cases hn : S.Nonempty
   · have existsRep A : ∃ a k : ℕ, A ∈ S →
@@ -136,10 +138,10 @@ theorem fixed_step_genuine_stock {n d : ℕ} {F S : Finset (Finset ℕ)}
     let L := (c-1)/d
     let R := (n-c)/d
     have hck := hF.1.1.1 D (hSF hD) c hcD
-    have hsize A (hA : A ∈ S) : 3 ≤ k A := by
+    have hsize A (hA : A ∈ S) : span+1 ≤ k A := by
       have h := (hS A hA).1
       rwa [progression_card hd (hrep A hA).2] at h
-    have hpair A (hA : A ∈ S) : (i A,k A-1-i A) ∈ endpointSlots L R := by
+    have hpair A (hA : A ∈ S) : (i A,k A-1-i A) ∈ endpointSlotsAtLeast span L R := by
       have hstart : a A ∈ A := ((hrep A hA).2 _).mpr ⟨0,(hrep A hA).1,by simp⟩
       have hend : a A+(k A-1)*d ∈ A :=
         ((hrep A hA).2 _).mpr ⟨k A-1,by have := hsize A hA; omega,rfl⟩
@@ -155,10 +157,10 @@ theorem fixed_step_genuine_stock {n d : ℕ} {F S : Finset (Finset ℕ)}
         apply (Nat.le_div_iff_mul_le hd).mpr
         rw [Nat.sub_mul]
         omega
-      · change 2 ≤ i A + (k A-1-i A)
+      · change span ≤ i A + (k A-1-i A)
         have := hsize A hA
         omega
-    have hcount : S.card ≤ (endpointSlots L R).card := by
+    have hcount : S.card ≤ (endpointSlotsAtLeast span L R).card := by
       apply card_le_card_of_injOn (fun A => (i A,k A-1-i A)) hpair
       intro A hA B hB he
       have hidx : i A = i B := congrArg Prod.fst he
@@ -169,23 +171,257 @@ theorem fixed_step_genuine_stock {n d : ℕ} {F S : Finset (Finset ℕ)}
       have ha : a A = a B := by rw [hidx] at hcA; omega
       ext x
       rw [(hrep A hA).2,(hrep B hB).2,ha,hk]
-    have hLR : 2 ≤ L+R := by
-      obtain ⟨hrect,hcount⟩ := mem_filter.mp (hpair D hD)
-      obtain ⟨hl,hr⟩ := mem_product.mp hrect
-      have hl' := mem_range.mp hl
-      have hr' := mem_range.mp hr
-      omega
     have hsum : L+R ≤ (n-1)/d := by
       apply (Nat.le_div_iff_mul_le hd).mpr
       have hl : L*d ≤ c-1 := Nat.div_mul_le_self _ _
       have hr : R*d ≤ n-c := Nat.div_mul_le_self _ _
       rw [Nat.add_mul]
       omega
-    have hm : (L+R+2)^2/4 ≤ ((n-1)/d+2)^2/4 :=
-      Nat.div_le_div_right (Nat.pow_le_pow_left (by omega) 2)
-    have hb := (endpointSlots_bound L R hLR).trans hm
+    have hL : L ≤ (n-1)/d := (Nat.le_add_right L R).trans hsum
+    have hR : R ≤ (n-1)/d-L := Nat.le_sub_of_add_le (by rwa [Nat.add_comm])
+    refine ⟨L,(n-1)/d-L,Nat.add_sub_of_le hL,hcount.trans (card_le_card ?_)⟩
+    intro p hp
+    obtain ⟨hl,hr⟩ := mem_product.mp (mem_filter.mp hp).1
+    exact mem_filter.mpr ⟨mem_product.mpr ⟨hl,mem_range.mpr ((mem_range.mp hr).trans_le (Nat.succ_le_succ hR))⟩,
+      (mem_filter.mp hp).2⟩
+  · exact ⟨0,(n-1)/d,by simp,by simp [not_nonempty_iff_eq_empty.mp hn]⟩
+
+theorem fixed_step_genuine_stock {n d : ℕ} {F S : Finset (Finset ℕ)}
+    (hF : Admissible n F) (hSF : S ⊆ F) (hd : 0 < d)
+    (hS : ∀ A ∈ S, 3 ≤ A.card ∧ APWithStep A d) :
+    S.card ≤ ((n-1)/d+2)^2/4-3 := by
+  obtain ⟨L,R,hLR,hcount⟩ := fixed_step_endpoint_rectangle (span := 2) hF hSF hd hS
+  by_cases hm : 2 ≤ (n-1)/d
+  · have hb := endpointSlots_bound L R (by omega)
+    rw [hLR] at hb
+    change S.card ≤ (endpointSlots L R).card at hcount
     omega
-  · simp [not_nonempty_iff_eq_empty.mp hn]
+  · have he : endpointSlots L R = ∅ := by
+      apply eq_empty_iff_forall_not_mem.mpr
+      intro p hp
+      obtain ⟨hrect,hspan⟩ := mem_filter.mp hp
+      obtain ⟨hl,hr⟩ := mem_product.mp hrect
+      have := mem_range.mp hl
+      have := mem_range.mp hr
+      omega
+    change S.card ≤ (endpointSlots L R).card at hcount
+    rw [he,card_empty] at hcount
+    omega
+
+private theorem endpointSlots_balance_step (span a b : ℕ) (h : a+1 ≤ b) :
+    (endpointSlotsAtLeast span a b).card ≤ (endpointSlotsAtLeast span (a+1) (b-1)).card := by
+  let f : ℕ × ℕ → ℕ × ℕ := fun p =>
+    if p.2 = b then (a+1,b-(a+1)+p.1) else p
+  apply card_le_card_of_injOn f
+  · rintro ⟨i,j⟩ hp
+    obtain ⟨hrect,hspan⟩ := mem_filter.mp hp
+    obtain ⟨hi,hj⟩ := mem_product.mp hrect
+    have hi' := mem_range.mp hi
+    have hj' := mem_range.mp hj
+    by_cases he : j = b
+    · subst j
+      have hrect : f (i,b) ∈ range (a+1+1) ×ˢ range (b-1+1) := by
+        simp only [f,if_pos rfl,mem_product,mem_range]
+        constructor <;> omega
+      refine mem_filter.mpr ⟨hrect,?_⟩
+      change span ≤ (f (i,b)).1+(f (i,b)).2
+      simp only [f,if_pos rfl]
+      change span ≤ i+b at hspan
+      omega
+    · exact mem_filter.mpr ⟨mem_product.mpr ⟨by simpa only [f,he,if_false] using
+        (show i ∈ range (a+1+1) from mem_range.mpr (by omega)),
+        by simpa only [f,he,if_false] using (show j ∈ range (b-1+1) from mem_range.mpr (by omega))⟩,
+        by simpa only [f,he,if_false] using hspan⟩
+  · rintro ⟨i,j⟩ hp ⟨k,l⟩ hq he
+    have hi := mem_range.mp (mem_product.mp (mem_filter.mp hp).1).1
+    have hk := mem_range.mp (mem_product.mp (mem_filter.mp hq).1).1
+    by_cases hj : j = b <;> by_cases hl : l = b
+    · simp only [f,hj,hl,if_true,Prod.mk.injEq] at he
+      exact Prod.ext (by omega) (hj.trans hl.symm)
+    · simp only [f,hj,hl,if_true,if_false,Prod.mk.injEq] at he
+      omega
+    · simp only [f,hj,hl,if_true,if_false,Prod.mk.injEq] at he
+      omega
+    · simpa only [f,hj,hl,if_false] using he
+
+private theorem endpointSlots_swap (span a b : ℕ) :
+    (endpointSlotsAtLeast span a b).card = (endpointSlotsAtLeast span b a).card := by
+  apply card_bij (fun p _ => p.swap)
+  · intro p hp
+    obtain ⟨hr,hs⟩ := mem_filter.mp hp
+    obtain ⟨ha,hb⟩ := mem_product.mp hr
+    exact mem_filter.mpr ⟨mem_product.mpr ⟨hb,ha⟩,by change span ≤ p.2+p.1; simpa only [Nat.add_comm] using hs⟩
+  · intro p _ q _ h
+    exact Prod.swap_injective h
+  · intro p hp
+    refine ⟨p.swap,?_,by simp⟩
+    obtain ⟨hr,hs⟩ := mem_filter.mp hp
+    obtain ⟨hb,ha⟩ := mem_product.mp hr
+    exact mem_filter.mpr ⟨mem_product.mpr ⟨ha,hb⟩,by change span ≤ p.2+p.1; simpa only [Nat.add_comm] using hs⟩
+
+private theorem endpointSlots_balanced (span a b : ℕ) :
+    (endpointSlotsAtLeast span a b).card ≤
+      (endpointSlotsAtLeast span ((a+b)/2) ((a+b+1)/2)).card := by
+  have ordered (t x : ℕ) (hx : x ≤ t/2) :
+      (endpointSlotsAtLeast span x (t-x)).card ≤
+        (endpointSlotsAtLeast span (t/2) ((t+1)/2)).card := by
+    induction h : t/2-x generalizing x with
+    | zero =>
+      have he : x=t/2 := by omega
+      rw [he,show t-t/2=(t+1)/2 by omega]
+    | succ k ih =>
+      have hx' : x+1 ≤ t/2 := by omega
+      have hstep := endpointSlots_balance_step span x (t-x) (by omega)
+      rw [show t-x-1=t-(x+1) by omega] at hstep
+      exact hstep.trans (ih (x+1) hx' (by omega))
+  rcases le_total a b with h | h
+  · simpa only [Nat.add_sub_cancel_left] using ordered (a+b) a (by omega)
+  · rw [endpointSlots_swap span a b]
+    simpa only [Nat.add_sub_cancel] using ordered (a+b) b (by omega)
+
+def genuineStockAtLeast (n span : ℕ) : ℕ :=
+  ∑ d ∈ Icc 1 ((n-1)/span),
+    (endpointSlotsAtLeast span (((n-1)/d)/2) (((n-1)/d+1)/2)).card
+
+theorem genuine_ap_stock_at_least_bound {n span : ℕ} {F S : Finset (Finset ℕ)}
+    (hspan : 0 < span) (hF : Admissible n F) (hSF : S ⊆ F)
+    (hS : ∀ A ∈ S, span+1 ≤ A.card ∧ NonemptyAP A) :
+    S.card ≤ genuineStockAtLeast n span := by
+  classical
+  have existsStep A : ∃ d : ℕ, A ∈ S →
+      d ∈ Icc 1 ((n-1)/span) ∧ APWithStep A d := by
+    by_cases hA : A ∈ S
+    · obtain ⟨a,d,k,hd,hk,hr⟩ := (hS A hA).2
+      have hka := progression_card hd hr
+      have hstart := (hF.1.1.1 A (hSF hA) a ((hr a).mpr ⟨0,hk,by simp⟩)).1
+      have hend := (hF.1.1.1 A (hSF hA) _ ((hr _).mpr ⟨k-1,by omega,rfl⟩)).2
+      have hmul := Nat.mul_le_mul_right d (show span ≤ k-1 by have := (hS A hA).1; omega)
+      have hsd : d*span ≤ n-1 := by rw [Nat.mul_comm]; omega
+      exact ⟨d,fun _ => ⟨mem_Icc.mpr ⟨hd,(Nat.le_div_iff_mul_le hspan).mpr hsd⟩,a,k,hk,hr⟩⟩
+    · exact ⟨0,fun h => (hA h).elim⟩
+  choose d hd using existsStep
+  have hpartition : S.card = ∑ j ∈ Icc 1 ((n-1)/span), (S.filter (fun A => d A = j)).card := by
+    simp only [card_eq_sum_ones]
+    exact (sum_fiberwise_of_maps_to (fun A hA => (hd A hA).1) (fun _ => 1)).symm
+  rw [genuineStockAtLeast,hpartition]
+  apply sum_le_sum
+  intro j hj
+  obtain ⟨L,R,hLR,hcount⟩ := fixed_step_endpoint_rectangle (span := span) hF
+    ((filter_subset _ _).trans hSF) (mem_Icc.mp hj).1 (S := S.filter (fun A => d A = j)) (by
+      intro A hA
+      obtain ⟨hAS,he⟩ := mem_filter.mp hA
+      exact ⟨(hS A hAS).1,he ▸ (hd A hAS).2⟩)
+  have hb := (endpointSlots_balanced span L R)
+  rw [hLR] at hb
+  exact hcount.trans hb
+
+private def shortSpanIncrement (k : ℕ) : ℕ :=
+  ([1,2,3,3,4,4,4,3,3,2,2,1,1] : List ℕ)[k-2]?.getD 0
+
+private def shortSpanStock (m : ℕ) : ℕ :=
+  ∑ k ∈ Icc 2 14, if k ≤ m then shortSpanIncrement k else 0
+
+private theorem endpoint_stock_nine_saves {m : ℕ} (hm : 2 ≤ m) :
+    (endpointSlotsAtLeast 8 (m/2) ((m+1)/2)).card + shortSpanStock m ≤
+      (m+2)^2/4-3 := by
+  by_cases hb : 14 ≤ m
+  · let L := m/2
+    let R := (m+1)/2
+    let D : Finset (ℕ × ℕ) := (range 8 ×ˢ range 8).filter fun p => p.1+p.2 < 8
+    have hD : D.card = 36 := by decide
+    have hDsub : D ⊆ range (L+1) ×ˢ range (R+1) := by
+      intro p hp
+      obtain ⟨hl,hr⟩ := mem_product.mp (mem_filter.mp hp).1
+      exact mem_product.mpr
+        ⟨mem_range.mpr (by have := mem_range.mp hl; dsimp [L]; omega),
+          mem_range.mpr (by have := mem_range.mp hr; dsimp [R]; omega)⟩
+    have hd : Disjoint (endpointSlotsAtLeast 8 L R) D := by
+      rw [disjoint_left]
+      intro p hp hpd
+      exact (not_lt_of_ge (mem_filter.mp hp).2) (mem_filter.mp hpd).2
+    have hslots : endpointSlotsAtLeast 8 L R ⊆ range (L+1) ×ˢ range (R+1) := filter_subset _ _
+    have hc := card_le_card (union_subset hslots hDsub)
+    rw [card_union_of_disjoint hd,hD,card_product,card_range,card_range] at hc
+    have hLR : L+R = m := by dsimp [L,R]; omega
+    have hprod : (L+1)*(R+1) ≤ (m+2)^2/4 := by
+      apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
+      rw [← hLR]
+      nlinarith only [sq_nonneg ((L : ℤ)-R)]
+    have hshort : shortSpanStock m = 33 := by
+      unfold shortSpanStock
+      rw [sum_congr rfl (g := fun k => shortSpanIncrement k) (by
+        intro k hk
+        exact if_pos ((mem_Icc.mp hk).2.trans hb))]
+      decide
+    rw [hshort]
+    change (endpointSlotsAtLeast 8 L R).card + 33 ≤ _
+    omega
+  · interval_cases m <;> decide
+
+theorem genuine_stock_nine_saving {n : ℕ} (hn : 820 ≤ n) :
+    genuineStockAtLeast n 8+5*n ≤ genuineStock n := by
+  let N := n-1
+  let T := Icc 1 (N/2)
+  let Q := Icc 2 14
+  let f := fun d => (endpointSlotsAtLeast 8 ((N/d)/2) ((N/d+1)/2)).card
+  have hsmall : Icc 1 (N/8) ⊆ T := by
+    intro d hd
+    have hh := mem_Icc.mp hd
+    exact mem_Icc.mpr ⟨hh.1,show d ≤ N/2 by omega⟩
+  have hext : genuineStockAtLeast n 8 ≤ ∑ d ∈ T, f d := by
+    exact sum_le_sum_of_subset_of_nonneg hsmall (fun _ _ _ => Nat.zero_le _)
+  have hstock : (∑ d ∈ T, f d)+(∑ d ∈ T, shortSpanStock (N/d)) ≤ genuineStock n := by
+    rw [← sum_add_distrib]
+    apply sum_le_sum
+    intro d hd
+    obtain ⟨h₁,h₂⟩ := mem_Icc.mp hd
+    have hspan : 2 ≤ N/d := (Nat.le_div_iff_mul_le (by omega)).mpr (by omega)
+    exact endpoint_stock_nine_saves hspan
+  have hswap : (∑ d ∈ T, shortSpanStock (N/d)) =
+      ∑ k ∈ Q, shortSpanIncrement k*(N/k) := by
+    simp only [shortSpanStock]
+    rw [sum_comm]
+    apply sum_congr rfl
+    intro k hk
+    obtain ⟨hk₂,_⟩ := mem_Icc.mp hk
+    rw [← sum_filter]
+    have hfilter : T.filter (fun d => k ≤ N/d) = Icc 1 (N/k) := by
+      ext d
+      simp only [T,mem_filter,mem_Icc]
+      constructor
+      · rintro ⟨⟨hd₁,_⟩,hd⟩
+        exact ⟨hd₁,(Nat.le_div_iff_mul_le (by omega)).mpr
+          (by rw [Nat.mul_comm]; exact (Nat.le_div_iff_mul_le (by omega)).mp hd)⟩
+      · rintro ⟨hd₁,hd⟩
+        have hm := (Nat.le_div_iff_mul_le (by omega)).mp hd
+        have hm' := Nat.mul_le_mul_left d hk₂
+        exact ⟨⟨hd₁,by omega⟩,(Nat.le_div_iff_mul_le (by omega)).mpr (by rwa [Nat.mul_comm])⟩
+    rw [hfilter,sum_const_nat (fun _ _ => rfl),Nat.card_Icc,Nat.add_sub_cancel,Nat.mul_comm]
+  let w := fun k => 1000*shortSpanIncrement k/k
+  have hper k (hk : k ∈ Q) :
+      w k*N ≤ 1000*(shortSpanIncrement k*(N/k))+1000*shortSpanIncrement k := by
+    have hkpos : 0 < k := by have := (mem_Icc.mp hk).1; omega
+    have hwk : w k*k ≤ 1000*shortSpanIncrement k := Nat.div_mul_le_self _ _
+    have hmod := Nat.mod_lt N hkpos
+    have hdiv := Nat.div_add_mod N k
+    calc
+      w k*N ≤ w k*(k*(N/k)+k) := Nat.mul_le_mul_left _ (by omega)
+      _ = (w k*k)*(N/k)+w k*k := by ring
+      _ ≤ _ := by
+        have hh := Nat.mul_le_mul_right (N/k) hwk
+        rw [← Nat.mul_assoc]
+        omega
+  have hsum := sum_le_sum hper
+  rw [← sum_mul, sum_add_distrib, ← mul_sum, ← mul_sum] at hsum
+  have hw : (∑ k ∈ Q, w k) = 5380 := by decide
+  have hc : (∑ k ∈ Q, shortSpanIncrement k) = 33 := by decide
+  rw [hw,hc] at hsum
+  rw [hswap] at hstock
+  have hN : N = n-1 := rfl
+  omega
+
+#print axioms genuine_stock_nine_saving
+#print axioms genuine_ap_stock_at_least_bound
 
 theorem genuine_ap_stock_bound {n : ℕ} {F S : Finset (Finset ℕ)}
     (hF : Admissible n F) (hSF : S ⊆ F)

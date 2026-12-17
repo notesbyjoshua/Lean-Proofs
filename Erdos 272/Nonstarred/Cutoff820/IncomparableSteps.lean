@@ -171,7 +171,7 @@ theorem incomparable_run_reserve {n u v : ℕ} {U : Finset ℕ} {F S : Finset (F
       (primitiveRunSites_spec hd hdm hdb hw).2.2.2
     rw [he']
 
-private theorem no_hitting_of_no_pair_defect {A : Finset ℕ} {u v : ℕ}
+theorem no_hitting_of_no_pair_defect {A : Finset ℕ} {u v : ℕ}
     (huv : u < v) (h : ¬ PairHasDefect A u v) : ¬ hittingDefect A {v} u := by
   rintro ⟨a,b,c,hd,hu,x,hx⟩
   have hv : v ∈ ({a,b,c} : Finset ℕ) := (mem_singleton.mp (mem_inter.mp hx).2) ▸ (mem_inter.mp hx).1
