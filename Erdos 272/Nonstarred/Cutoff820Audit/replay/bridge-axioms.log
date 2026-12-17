@@ -1,0 +1,45 @@
+def Erdos272.Nonstarred.Admissible : ℕ → Finset (Finset ℕ) → Prop :=
+fun n F => Erdos272.SetValidNonempty n F ∧ ∀ (x : ℕ), ∃ A ∈ F, x ∉ A
+def Erdos272.Nonstarred.ExactValue : ℕ → ℕ → Prop :=
+fun n m => (∃ F, Admissible n F ∧ #F = m) ∧ ∀ (F : Finset (Finset ℕ)), Admissible n F → #F ≤ m
+'Erdos272.Nonstarred.Cutoff820.adjoin_transversal_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.exists_first_short_thresholds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.shorter_core_contact_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.first_empty_contact_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.exists_small_row_at_first_contact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_subfamily_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_card_after_at_most_one_small' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.one_avoider_excludes_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.replace_unique_disjoint_member' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.fixed_pair_consecutive_in_members_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.shared_interval_witness_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.long_label_crooked_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.rectangle_pivot_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.two_missing_cliques_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.tail_scalar_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_omitter_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.cutoff_lower_construction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_omitter_rounding_uniform' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.two_point_large_exclusive_scalar_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.admissible_embed_board' depends on axioms: [propext, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.shortCore_thresholds_embed_board' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.intrinsic_joint_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.clipped_deletion_joint_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.consecutiveIntervals_sound' depends on axioms: [propext, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.repairedTerminalGroups_cover' depends on axioms: [propext, Quot.sound]

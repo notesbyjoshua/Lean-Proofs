@@ -1,0 +1,2 @@
+'Erdos272.Nonstarred.Cutoff820.consecutiveIntervals_sound' depends on axioms: [propext, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.repairedTerminalGroups_cover' depends on axioms: [propext, Quot.sound]

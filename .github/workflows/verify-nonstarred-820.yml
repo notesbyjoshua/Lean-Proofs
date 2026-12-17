@@ -1,0 +1,128 @@
+name: Audit Erdős 272 nonstarred cutoff 820
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Erdos 272/Nonstarred/**'
+      - 'Erdos 272/Optional/**'
+      - 'Erdos 272/lean-toolchain'
+      - 'Erdos 272/lake-manifest.json'
+      - 'Erdos 272/lakefile.toml'
+      - '.github/workflows/verify-nonstarred*.yml'
+  pull_request:
+    paths:
+      - 'Erdos 272/Nonstarred/**'
+      - 'Erdos 272/Optional/**'
+      - 'Erdos 272/lean-toolchain'
+      - 'Erdos 272/lake-manifest.json'
+      - 'Erdos 272/lakefile.toml'
+      - '.github/workflows/verify-nonstarred*.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nonstarred-820-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: 'Erdos 272'
+
+jobs:
+  arithmetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Reproduce archived, repaired, and independent calculations
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE
+          cd Nonstarred/Cutoff820Audit
+          mkdir -p verification-logs
+          {
+            git rev-parse HEAD
+            python --version
+            g++ --version
+            sha256sum ./*.py dependencies/* > verification-logs/inputs.sha256
+            time python verify_820.py --jobs 4
+            time python dependencies/erdos272_concentrated_300_check.py
+            time python dependencies/short_core_check.py
+            g++ -O3 -std=c++17 -Wall -Wextra -fsanitize=undefined \
+              -fno-sanitize-recover=all dependencies/two_point_check.cpp -o "$RUNNER_TEMP/two-point-820"
+            time "$RUNNER_TEMP/two-point-820"
+            time python replay_contact.py --jobs 4
+            time python independent_coverage.py --jobs 4
+            time python independent_coverage.py --jobs 4 --repair
+            time python check_mutations.py
+          } 2>&1 | tee verification-logs/replay.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cutoff-820-arithmetic-${{ github.sha }}
+          path: 'Erdos 272/Nonstarred/Cutoff820Audit/verification-logs/'
+          if-no-files-found: error
+
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Install repository-pinned Lean and Mathlib
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.19.0
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
+            sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build bridge and checked cutoff from clean sources
+        run: |
+          set -euo pipefail
+          mkdir -p verification-logs
+          git rev-parse HEAD > verification-logs/commit.txt
+          sha256sum lean-toolchain lakefile.toml lake-manifest.json > verification-logs/toolchain.sha256
+          lake exe cache get
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+          export AUDIT_BUILD="$(mktemp -d "$RUNNER_TEMP/820.XXXXXX")"
+          export AUDIT_ROOTS='Nonstarred.Cutoff820.Replacement Nonstarred.Cutoff820.FixedGap Nonstarred.Cutoff820.Arithmetic Nonstarred.Cutoff820.Coverage Nonstarred.Cutoff820.JointCharges Nonstarred.OneSidedAssemblyLean.CenterAnchor'
+          if [[ -f Nonstarred/Cutoff820/Main.lean ]]; then
+            AUDIT_ROOTS+=' Nonstarred.Cutoff820.Main'
+          fi
+          lake env python3 Nonstarred/Cutoff820Audit/replay_lean.py 2>&1 |
+            tee verification-logs/module-closure.log
+          echo "AUDIT_BUILD=$AUDIT_BUILD" >> "$GITHUB_ENV"
+      - name: Audit verified dependencies and require both halves at 820
+        run: |
+          set -euo pipefail
+          lake env python3 Nonstarred/Cutoff820Audit/check_endpoint.py 2>&1 |
+            tee verification-logs/endpoint-and-axioms.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cutoff-820-kernel-${{ github.sha }}
+          path: 'Erdos 272/verification-logs/'
+          if-no-files-found: error
+
+  gate:
+    if: always()
+    needs: [arithmetic, kernel]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require a successful arithmetic and endpoint audit
+        working-directory: .
+        env:
+          ARITHMETIC: ${{ needs.arithmetic.result }}
+          KERNEL: ${{ needs.kernel.result }}
+        run: |
+          echo "Arithmetic=$ARITHMETIC kernel=$KERNEL"
+          test "$ARITHMETIC" = success && test "$KERNEL" = success

@@ -1,0 +1,40 @@
+PASS finite triple exclusion: max excess (-10832, 835, 39)
+PASS 1000--1179 short-triple tail: max excess (-2317, 1015)
+PASS analytic large-order inequalities
+PASS group 820 824 threshold pairs 630 ordinary-count intervals 1892
+PASS group 825 829 threshold pairs 630 ordinary-count intervals 1923
+PASS group 830 834 threshold pairs 630 ordinary-count intervals 1857
+PASS group 835 839 threshold pairs 666 ordinary-count intervals 1969
+PASS group 840 844 threshold pairs 666 ordinary-count intervals 1985
+PASS group 845 849 threshold pairs 666 ordinary-count intervals 1977
+PASS group 850 854 threshold pairs 666 ordinary-count intervals 1941
+PASS group 855 859 threshold pairs 666 ordinary-count intervals 1957
+PASS group 860 864 threshold pairs 666 ordinary-count intervals 1909
+PASS group 865 869 threshold pairs 666 ordinary-count intervals 1922
+PASS group 870 874 threshold pairs 666 ordinary-count intervals 1900
+PASS group 875 879 threshold pairs 703 ordinary-count intervals 2000
+PASS group 880 884 threshold pairs 703 ordinary-count intervals 1990
+PASS group 885 889 threshold pairs 703 ordinary-count intervals 2004
+PASS group 890 894 threshold pairs 703 ordinary-count intervals 1967
+PASS group 895 899 threshold pairs 703 ordinary-count intervals 1966
+PASS group 900 904 threshold pairs 703 ordinary-count intervals 1965
+PASS group 905 909 threshold pairs 703 ordinary-count intervals 1945
+PASS group 910 914 threshold pairs 703 ordinary-count intervals 1939
+PASS group 915 919 threshold pairs 703 ordinary-count intervals 1934
+PASS group 920 924 threshold pairs 741 ordinary-count intervals 2031
+PASS group 925 929 threshold pairs 741 ordinary-count intervals 2049
+PASS group 930 934 threshold pairs 741 ordinary-count intervals 2028
+PASS group 935 939 threshold pairs 741 ordinary-count intervals 2030
+PASS group 940 944 threshold pairs 741 ordinary-count intervals 2013
+PASS group 945 949 threshold pairs 741 ordinary-count intervals 2021
+PASS group 950 954 threshold pairs 741 ordinary-count intervals 2009
+PASS group 955 959 threshold pairs 741 ordinary-count intervals 1983
+PASS group 960 964 threshold pairs 741 ordinary-count intervals 1986
+PASS group 965 969 threshold pairs 780 ordinary-count intervals 2123
+PASS group 970 974 threshold pairs 780 ordinary-count intervals 2124
+PASS group 975 979 threshold pairs 780 ordinary-count intervals 2108
+PASS group 980 984 threshold pairs 780 ordinary-count intervals 2087
+PASS group 985 989 threshold pairs 780 ordinary-count intervals 2106
+PASS group 990 994 threshold pairs 780 ordinary-count intervals 2113
+PASS group 995 999 threshold pairs 780 ordinary-count intervals 2090
+PASS ALL 36 groups; 25674 threshold pairs; 71843 ordinary-count intervals

@@ -1,0 +1,933 @@
+BUILD Nonstarred.Cutoff820.Coverage
+'Erdos272.Nonstarred.Cutoff820.consecutiveIntervals_sound' depends on axioms: [propext, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.repairedTerminalGroups_cover' depends on axioms: [propext, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.PrimitiveSupply
+'Erdos272.Nonstarred.thin_line_demand_le_supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.FewAvoiders
+'Erdos272.Nonstarred.omission_card_ge_lines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.minimum_omissions_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.few_avoider_omission_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.Counting
+'Erdos272.Nonstarred.twice_count_rectangle_le_sum_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.quadratic_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.reserved_pair_capacity_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.cancellation' depends on axioms: [propext, Quot.sound]
+
+BUILD Nonstarred.RefinedCountingLean.PrimeObstruction
+'Erdos272.Nonstarred.prime_obstruction_on_divisors' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.SharperNearStar
+'Erdos272.Nonstarred.near_star_threshold_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.near_star_witness_size' depends on axioms: [propext, Quot.sound]
+'Erdos272.Nonstarred.near_star_capacity_extents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.sharper_near_star_cancellation' depends on axioms: [propext, Quot.sound]
+'Erdos272.Nonstarred.shadow_chain_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CappedHarmonic
+Nonstarred/OneSidedAssemblyLean/CappedHarmonic.lean:25:5: warning: unused variable `hx`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.capped_harmonic_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Optional.Masks
+
+BUILD Nonstarred.Cutoff820.Arithmetic
+'Erdos272.Nonstarred.Cutoff820.large_omitter_rounding_uniform' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.two_point_large_exclusive_scalar_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.rectangle_pivot_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.two_missing_cliques_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.tail_scalar_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_omitter_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Optional.Family
+
+BUILD Optional.SetStatement
+'Erdos272.isAP_iff_bounded_nonemptyAP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.setExactValueNonempty_iff_masks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.setExactValue_iff_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.TotientTail
+'Erdos272.Nonstarred.totientSum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.totientSum_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.noncoprimeRectangle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.inverse_square_sieve_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.noncoprimeSquare_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedTailLean.Uniform
+'Erdos272.Nonstarred.refined_log_at_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_uniform_budgets' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.Basic
+'Erdos272.Nonstarred.lowerBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.exactThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.PrivateTriple
+'Erdos272.Nonstarred.tripleHull_subset_of_AP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.defectiveTriple_private' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.Cutoff820.Bridge
+Nonstarred/Cutoff820/Bridge.lean:124:27: warning: unused variable `hh`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.Cutoff820.large_subfamily_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.exists_small_row_at_first_contact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_card_after_at_most_one_small' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.adjoin_transversal_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.exists_first_short_thresholds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.shorter_core_contact_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.first_empty_contact_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.cutoff_lower_construction' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.Geometry
+'Erdos272.Nonstarred.avoider_misses_two_points_below_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.admissible_nearStar_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.largeAvoider_common_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.private_outside_core_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.largeAvoider_family_inter_is_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.largeAvoider_triple_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.largeAvoider_step_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedSieveLean.Inclusion
+'Erdos272.Nonstarred.filter_count_inclusion_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.prime_prod_dvd_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedCountingLean.WeightedMarks
+'Erdos272.Nonstarred.marked_gap_weight_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.marked_members_weight_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedTailLean.Mixed
+Nonstarred/RefinedTailLean/Mixed.lean:48:5: warning: unused variable `hL`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+Nonstarred/RefinedTailLean/Mixed.lean:54:46: warning: 'ring' tactic does nothing
+note: this linter can be disabled with `set_option linter.unusedTactic false`
+Nonstarred/RefinedTailLean/Mixed.lean:55:47: warning: 'ring' tactic does nothing
+note: this linter can be disabled with `set_option linter.unusedTactic false`
+Nonstarred/RefinedTailLean/Mixed.lean:54:46: warning: this tactic is never executed
+note: this linter can be disabled with `set_option linter.unreachableTactic false`
+Nonstarred/RefinedTailLean/Mixed.lean:55:47: warning: this tactic is never executed
+note: this linter can be disabled with `set_option linter.unreachableTactic false`
+Nonstarred/RefinedTailLean/Mixed.lean:75:59: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/RefinedTailLean/Mixed.lean:94:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.straddling_only_step_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.straddling_step_two_leading_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.straddling_excluded_from_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.mixed_one_sided_weighted_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.mixed_endpoint_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.straddling_step_at_least_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.TransversalReduction
+'Erdos272.Nonstarred.transversal_pair_mem_of_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.disjoint_transversal_pair_card_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.at_most_one_pair_of_disjoint_transversals' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.star_of_pairwise_intersecting_no_triangle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.five_term_counting_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.transversal_star_leaf_iff' depends on axioms: [propext, Quot.sound]
+'Erdos272.Nonstarred.large_missing_star_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.interval_leaf_star_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.InducedPaths.Gap
+'Erdos272.Nonstarred.right_gap_hull_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.left_gap_hull_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.RootedBudget
+'Erdos272.Nonstarred.private_rooted_charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.rooted_pair_slot_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.rooted_pair_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.TailClosure
+'Erdos272.Nonstarred.refined_tail_deficit_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_tail_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_tail_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.SharperCapacity
+'Erdos272.Nonstarred.sharperCapacity_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.sharperCapacity_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.sharperCapacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.CenterCountsLean.PairDeletion
+'Erdos272.Nonstarred.pair_catalogue_endpoint_deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.two_endpoint_defective_charge_deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.EndpointAnchors.EndpointBounds
+'Erdos272.Nonstarred.nonemptyAP_inter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.ap_subset_mem_or_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.totient_sum_eq_defect_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.endpointDefect_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.endpoint_line_slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.adjacent_centre_slack' depends on axioms: [propext, Quot.sound]
+
+BUILD Nonstarred.CenterCountsLean.GapCore
+'Erdos272.Nonstarred.marked_gap_witness_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.private_marked_gap_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.gapCore_is_progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.outside_gapCore_defective' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.OutsidePairs
+'Erdos272.Nonstarred.outside_hitting_pairs_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.outside_hitting_pair_residue_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.LargeCrooked
+'Erdos272.Nonstarred.large_crooked_105_from_core_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.ClassSix
+'Erdos272.Nonstarred.rectangle_floor_product_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.mixed_class_six_aggregate_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.RefinedDeficit
+'Erdos272.Nonstarred.rooted_hit_slot_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_deficit_from_rooted_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_deficit_from_normalized_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.Reserved
+'Erdos272.Nonstarred.nearStar_bound_from_reserve_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.reserved_endpoint_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.reserved_triple_forbidden' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.reserved_endpoint_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.RootedWitness
+'Erdos272.Nonstarred.rooted_nonAP_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.rooted_defective_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.nonAP_rooted_charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedTailLean.CenterSelection
+'Erdos272.Nonstarred.rooted_degree_from_anchor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.center_selection_from_count_estimates' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.Cutoff820.FixedGap
+'Erdos272.Nonstarred.Cutoff820.shared_interval_witness_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.fixed_pair_consecutive_in_members_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.NearStarLean.WindowOmissions
+'Erdos272.Nonstarred.centeredFive_forbids_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.centeredFive_omission_quota' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.few_avoider_cardinality_from_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.Exceptional
+'Erdos272.Nonstarred.exceptional_interval_missing_of_min_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RootedPackingLean.DefectiveCharges
+'Erdos272.Nonstarred.rooted_crooked_pair_charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.Fringe
+'Erdos272.Nonstarred.crooked_avoider_private_charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.fringe_covered_and_omitted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.fringe_private_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.actual_avoider_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.interval_avoider_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.ThickSupply
+'Erdos272.Nonstarred.positiveSlots_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.thick_line_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.line_defect_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.positive_line_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.thick_line_reserve_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedCountingLean.HittingCatalogue
+'Erdos272.Nonstarred.actual_rooted_hitting_catalogue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.actual_rooted_hit_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.ExceptionalCatalogue
+'Erdos272.Nonstarred.exceptional_missing_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.ordinary_private_charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.exceptional_position' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedTailLean.EndpointCount
+'Erdos272.Nonstarred.large_avoiding_ap_endpoint_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.twelve_step_endpoint_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.large_progression_step_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.fixed_step_endpoint_rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.PrivateCatalogue
+'Erdos272.Nonstarred.selected_one_sided_private_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.Assembly
+'Erdos272.Nonstarred.refined_straddling_at_least_three_from_budgets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.refined_straddling_step_two_from_budgets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.mixed_avoidance_no_ap_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.LineWindows
+'Erdos272.Nonstarred.scaledRootedInterval_of_AP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.scaledRootedInterval_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.line_catalogue_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.few_avoider_bound_from_line_catalogues' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.LineReserve
+'Erdos272.Nonstarred.actual_reserved_line_pair_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.thick_line_capacity_of_actual_reserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.reserved_line_pair_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.thin_line_reserve_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.triangular_reserve_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.UsableCoreGaps
+Nonstarred/OneSidedAllocationLean/UsableCoreGaps.lean:12:5: warning: unused variable `hd`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.spoiled_progression_gap_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.usable_progression_gap_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.usable_progression_gaps_are_consecutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedCountingLean.OneSidedEndpoints
+'Erdos272.Nonstarred.one_sided_avoiding_ap_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedCountingLean.StraddlingParity
+'Erdos272.Nonstarred.straddling_step_two_blocks_rooted_step_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.straddling_step_two_hitting_pair_odd_gcd' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.CrossSlots
+'Erdos272.Nonstarred.class_four_cross_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.class_five_joint_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.class_three_at_fixed_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.DeleteEndpointPairs
+'Erdos272.Nonstarred.endpoint_defect_members_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.survives_endpoint_deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.PrimeWitnessGeometry
+'Erdos272.Nonstarred.prime_obstruction_supplies_private_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.NearStarLean.GoodCharges
+'Erdos272.Nonstarred.positive_window_good_charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.LongestCore
+'Erdos272.Nonstarred.exists_longest_ap_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.longest_core_gap_private_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.deep_gap_witnesses_from_longest_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.OutsidePriority
+'Erdos272.Nonstarred.selected_pair_not_both_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.GlobalCatalogue
+Nonstarred/NearStarLean/GlobalCatalogue.lean:157:28: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/NearStarLean/GlobalCatalogue.lean:157:38: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/NearStarLean/GlobalCatalogue.lean:157:79: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/NearStarLean/GlobalCatalogue.lean:231:65: warning: unused variable `hF`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.global_ap_demand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.globalAPCharges_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.globalAPCharge_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.few_avoider_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.ReserveGeometry
+'Erdos272.Nonstarred.many_avoider_bound_from_line_catalogues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.reserved_endpoints_not_consecutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.CoreOutsideDepth
+'Erdos272.Nonstarred.core_gap_start_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.selected_core_outside_multiplicity' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.Cutoff820.Replacement
+'Erdos272.Nonstarred.Cutoff820.one_avoider_excludes_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.replace_unique_disjoint_member' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.ShorterCrossPair
+Nonstarred/OneSidedAllocationLean/ShorterCrossPair.lean:9:5: warning: unused variable `hci`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+Nonstarred/OneSidedAllocationLean/ShorterCrossPair.lean:9:33: warning: unused variable `hLR`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+Nonstarred/OneSidedAllocationLean/ShorterCrossPair.lean:10:5: warning: unused variable `hib`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+Nonstarred/OneSidedAllocationLean/ShorterCrossPair.lean:10:47: warning: unused variable `hap`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+Nonstarred/OneSidedAllocationLean/ShorterCrossPair.lean:11:24: warning: unused variable `hpn`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.selected_qx_restriction_no_long_ap' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.ClassTwoEndpoints
+Nonstarred/OneSidedAllocationLean/ClassTwoEndpoints.lean:20:19: warning: unused variable `hjl`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.class_two_pair_only_end_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.class_two_non_ap_end_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.CoreResidueCount
+'Erdos272.Nonstarred.selected_core_residue_cardinality' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.GlobalReserve
+'Erdos272.Nonstarred.global_reserved_overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.reservedAPSlots_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.global_line_reserve_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.OneSided
+'Erdos272.Nonstarred.actual_mixed_avoidance_no_ap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.mixed_one_sided_subprobability_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.one_sided_mixed_avoider_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.ClassTwoGrouping
+'Erdos272.Nonstarred.class_two_three_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.class_two_grouped_list_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.DisjointCorePairs
+'Erdos272.Nonstarred.disjoint_core_pair_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.disjoint_core_pair_bound_from_outside_multiplicity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.NearStarLean.NearStar
+'Erdos272.Nonstarred.nearStar_of_right_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.Reflection
+'Erdos272.Nonstarred.nearStar_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.CenterCountsLean.EndpointDeletion
+'Erdos272.Nonstarred.ap_member_with_extreme_is_deleted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.ap_endpoint_deletion' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.ReflectWitnesses
+'Erdos272.Nonstarred.reflect_defective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.reflect_hitting_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.NearStarLean.RefinedTail
+'Erdos272.Nonstarred.refined_tail_of_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_sieve_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_sieve_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_sieve_tail_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_window_loss_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedTailLean.PrimeTail
+Nonstarred/RefinedTailLean/PrimeTail.lean:23:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.refined_sieve_prime_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.odd_reciprocal_square_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.finite_large_prime_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.DeepGapMarks
+'Erdos272.Nonstarred.ordered_gap_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.deep_owner_mark_catalogue' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedSieveLean.Window
+'Erdos272.Nonstarred.window_multiples_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedTailLean.Assemble
+'Erdos272.Nonstarred.refined_deficit_at_controlled_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.rooted_window_loss_from_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.rooted_window_span_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.ClassTwoActual
+'Erdos272.Nonstarred.actual_class_two_grouping' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.GapWeightSupply
+Nonstarred/OneSidedAllocationLean/GapWeightSupply.lean:71:30: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/OneSidedAllocationLean/GapWeightSupply.lean:79:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.triangular_gap_weight_supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.deep_large_member_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedSieveLean.SmallPrimes
+'Erdos272.Nonstarred.small_prime_pairs_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.ProgressionCount
+'Erdos272.Nonstarred.fixed_step_ap_count_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.RoundingSum
+Nonstarred/MixedAvoiderLean/RoundingSum.lean:33:14: warning: 'ring' tactic does nothing
+note: this linter can be disabled with `set_option linter.unusedTactic false`
+Nonstarred/MixedAvoiderLean/RoundingSum.lean:33:14: warning: this tactic is never executed
+note: this linter can be disabled with `set_option linter.unreachableTactic false`
+Nonstarred/MixedAvoiderLean/RoundingSum.lean:57:20: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.mixed_class_six_rounding_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedSieveLean.RootedExtents
+'Erdos272.Nonstarred.actual_rooted_window_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.actual_rooted_ap_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.LargeMemberSplit
+'Erdos272.Nonstarred.shallow_core_at_most_twelve_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.large_crooked_105_from_selected_core_counts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.RefinedSieveLean.Primitive
+'Erdos272.Nonstarred.window_ordered_from_small_primes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.window_primitive_from_ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedSieveLean.SlotGeometry
+'Erdos272.Nonstarred.same_side_rooted_slot_not_defective' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.HigherSteps
+Nonstarred/MixedAvoiderLean/HigherSteps.lean:24:10: warning: this tactic is never executed
+note: this linter can be disabled with `set_option linter.unreachableTactic false`
+Nonstarred/MixedAvoiderLean/HigherSteps.lean:24:10: warning: 'ring' tactic does nothing
+note: this linter can be disabled with `set_option linter.unusedTactic false`
+'Erdos272.Nonstarred.higher_ap_member_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterDeepBudget
+Nonstarred/OneSidedAssemblyLean/CenterDeepBudget.lean:22:15: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.center_deep_large_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedSieveLean.RefinedBound
+'Erdos272.Nonstarred.refined_window_sieve' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RootedPackingLean.Windows
+'Erdos272.Nonstarred.rooted_window_map_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.Weights
+'Erdos272.Nonstarred.mixed_alpha_le_five_thirds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.mixed_finite_weights_without_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedSieveLean.RootedBudget
+'Erdos272.Nonstarred.rooted_members_count_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.actual_rooted_window_loss_from_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.OneSidedActual
+'Erdos272.Nonstarred.actual_one_sided_avoider_budget_from_allocation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.ClassThreeSum
+'Erdos272.Nonstarred.class_three_sum_of_endpoint_rectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.StepTwo
+'Erdos272.Nonstarred.actual_step_two_avoider_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_step_two_from_class_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.MobiusRectangle
+'Erdos272.Nonstarred.gcd_rectangle_moebius' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.APCatalogue
+'Erdos272.Nonstarred.one_sided_attained_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RefinedSieveLean.Deficit
+'Erdos272.Nonstarred.refined_deficit_from_packing_and_exceptions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.MobiusDensity
+Nonstarred/OneSidedAllocationLean/MobiusDensity.lean:50:79: warning: this tactic is never executed
+note: this linter can be disabled with `set_option linter.unreachableTactic false`
+Nonstarred/OneSidedAllocationLean/MobiusDensity.lean:50:79: warning: 'ring' tactic does nothing
+note: this linter can be disabled with `set_option linter.unusedTactic false`
+'Erdos272.Nonstarred.mobius_square_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.finite_mobius_square_density_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.RetainedAPs
+Nonstarred/OneSidedAssemblyLean/RetainedAPs.lean:56:41: warning: unused variable `hLR`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.retained_ap_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.retained_ap_ranges' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.RootedPackingLean.Packing
+'Erdos272.Nonstarred.refined_deficit_from_avoider_and_exception_budgets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.rooted_window_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.actual_rooted_window_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.RectangleError
+'Erdos272.Nonstarred.gcd_rectangle_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.UnitWindow
+'Erdos272.Nonstarred.unit_window_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.OffsetRectangles
+'Erdos272.Nonstarred.interval_offset_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.split_interval_offset_rounding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.ordered_gcd_pairs_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.ExceptionGeometry
+'Erdos272.Nonstarred.right_anchor_exception_or_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.UnitResidues
+'Erdos272.Nonstarred.unit_window_residue_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.ClassSixRectangles
+'Erdos272.Nonstarred.class_six_interval_rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.class_six_split_rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.class_six_inside_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.ClassSixRegions
+Nonstarred/OneSidedAllocationLean/ClassSixRegions.lean:33:47: warning: unused variable `n`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+Nonstarred/OneSidedAllocationLean/ClassSixRegions.lean:46:5: warning: unused variable `hcL`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+Nonstarred/OneSidedAllocationLean/ClassSixRegions.lean:46:19: warning: unused variable `hLr`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+Nonstarred/OneSidedAllocationLean/ClassSixRegions.lean:46:33: warning: unused variable `hrR`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+Nonstarred/OneSidedAllocationLean/ClassSixRegions.lean:46:47: warning: unused variable `ha`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.rooted_ap_covers_right_gcd_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.initial_strip_witness_must_start_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.class_six_witness_region_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.ExceptionShapes
+'Erdos272.Nonstarred.divisible_defective_pair_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.UnitStraddling
+Nonstarred/MixedAvoiderLean/UnitStraddling.lean:97:6: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.actual_unit_straddling_residue_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_step_at_least_three_from_family_cover' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.CoreDepthObstruction
+'Erdos272.Nonstarred.smaller_step_core_intersection_impossible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterLatticeLongest
+'Erdos272.Nonstarred.lattice_core_is_longest' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.ClassSixJointSlots
+Nonstarred/OneSidedAllocationLean/ClassSixJointSlots.lean:8:40: warning: unused variable `n`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.class_six_joint_endpoint_slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterAnchorDivisors
+'Erdos272.Nonstarred.right_anchor_runs_gcd_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.right_anchor_minimum_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.right_anchor_lattice_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.ExceptionCounting
+Nonstarred/OneSidedAssemblyLean/ExceptionCounting.lean:37:36: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.divisible_exception_slots_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.prime_exception_slots_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.ExceptionOwners
+Nonstarred/OneSidedAssemblyLean/ExceptionOwners.lean:20:5: warning: unused variable `hj`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.exception_owner_has_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.CoreOverlap
+'Erdos272.Nonstarred.longest_core_shared_segment_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.ClassSixAllocation
+'Erdos272.Nonstarred.class_six_actual_rectangle_allocation' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.PrimeReciprocal
+Nonstarred/OneSidedAssemblyLean/PrimeReciprocal.lean:31:24: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.prime_reciprocal_log_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.FamilyCover
+'Erdos272.Nonstarred.pair_member_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.actual_straddling_family_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_step_at_least_three_from_actual_families' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.CoreInsideDepth
+'Erdos272.Nonstarred.selected_core_inside_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.ClassSixBound
+'Erdos272.Nonstarred.class_six_nonempty_ap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterDensity
+'Erdos272.Nonstarred.non_ap_density_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.MixedAvoiderLean.ParityStraddling
+'Erdos272.Nonstarred.refined_straddling_or_no_ap_avoider_budget' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.refined_straddling_step_two_from_actual_families' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.IntersectingCorePairs
+'Erdos272.Nonstarred.disjoint_core_lower_from_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.disjoint_core_lower_from_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.selected_core_cardinality_from_incidence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.ClassSixEmpty
+Nonstarred/OneSidedAssemblyLean/ClassSixEmpty.lean:107:8: warning: try 'simp' instead of 'simpa'
+note: this linter can be disabled with `set_option linter.unnecessarySimpa false`
+'Erdos272.Nonstarred.class_six_empty_ap_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.SelectedCoreBound
+'Erdos272.Nonstarred.selected_core_step_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.ClassSixActual
+'Erdos272.Nonstarred.actual_class_six_at_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.RetainedWitnesses
+'Erdos272.Nonstarred.retained_private_pair_catalogue' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterSizeBand
+'Erdos272.Nonstarred.shallow_size_band_step_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterResidue
+'Erdos272.Nonstarred.shallow_same_residue_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.shallow_core_step_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.MixedSum
+Nonstarred/OneSidedAssemblyLean/MixedSum.lean:51:43: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.one_sided_six_class_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAllocationLean.LargeMember105
+'Erdos272.Nonstarred.refined_straddling_avoider_bound_from_large_avoiders' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.actual_large_crooked_105' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.actual_non_ap_avoider_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterShortSum
+Nonstarred/OneSidedAssemblyLean/CenterShortSum.lean:36:49: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/OneSidedAssemblyLean/CenterShortSum.lean:41:60: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/OneSidedAssemblyLean/CenterShortSum.lean:77:13: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.shallow_short_step_sum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterBandBound
+Nonstarred/OneSidedAssemblyLean/CenterBandBound.lean:36:49: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/OneSidedAssemblyLean/CenterBandBound.lean:41:60: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.shallow_size_band_log_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CatalogueSum
+'Erdos272.Nonstarred.actual_one_sided_from_attained_ends' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterShortShallow
+'Erdos272.Nonstarred.shallow_short_family_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterLarge
+'Erdos272.Nonstarred.center_large_member_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.MixedAvoiderActual
+'Erdos272.Nonstarred.actual_mixed_avoider_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.ExceptionCatalogue
+'Erdos272.Nonstarred.bounded_all_exceptional_owners' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.actual_center_exceptions' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterShortCharges
+'Erdos272.Nonstarred.short_private_anchor_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterHitting
+'Erdos272.Nonstarred.center_hitting_bound_for_small_members' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.actual_center_hitting_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.TailFromCenter
+'Erdos272.Nonstarred.refined_tail_from_selected_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterMargins
+Nonstarred/OneSidedAssemblyLean/CenterMargins.lean:45:51: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.center_uniform_bootstrap_margins' depends on axioms: [propext, Classical.choice, Quot.sound]
+Nonstarred/OneSidedAssemblyLean/CenterMargins.lean:221:57: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/OneSidedAssemblyLean/CenterMargins.lean:228:60: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.center_selection_from_short_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.exact_tail_from_short_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Nonstarred/OneSidedAssemblyLean/CenterMargins.lean:287:63: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/OneSidedAssemblyLean/CenterMargins.lean:293:63: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.center_short_normalized_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Nonstarred/OneSidedAssemblyLean/CenterMargins.lean:480:15: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.center_short_floor_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.center_short_log_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+Nonstarred/OneSidedAssemblyLean/CenterMargins.lean:524:15: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/OneSidedAssemblyLean/CenterMargins.lean:530:15: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/OneSidedAssemblyLean/CenterMargins.lean:545:15: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/OneSidedAssemblyLean/CenterMargins.lean:547:60: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'Erdos272.Nonstarred.center_short_budget_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterShortReduction
+'Erdos272.Nonstarred.exact_tail_from_short_family_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterShortAssembly
+'Erdos272.Nonstarred.short_family_bound_from_anchor_principle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.exact_tail_from_short_anchor_principle' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+BUILD Nonstarred.OneSidedAssemblyLean.CenterAnchor
+'Erdos272.Nonstarred.short_family_bound_25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_center_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.exact_refined_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Closure: Nonstarred.RefinedCountingLean.PrimeObstruction
+Optional.Masks
+Optional.Family
+Optional.SetStatement
+Nonstarred.Basic
+Nonstarred.PrivateTriple
+Nonstarred.NearStarLean.RootedBudget
+Nonstarred.RefinedTailLean.CenterSelection
+Nonstarred.NearStarLean.RefinedDeficit
+Nonstarred.InducedPaths.Gap
+Nonstarred.NearStarLean.RootedWitness
+Nonstarred.RootedPackingLean.DefectiveCharges
+Nonstarred.RefinedCountingLean.HittingCatalogue
+Nonstarred.CenterCountsLean.PairDeletion
+Nonstarred.OneSidedAllocationLean.PrivateCatalogue
+Nonstarred.OneSidedAssemblyLean.PrimeWitnessGeometry
+Nonstarred.CenterCountsLean.GapCore
+Nonstarred.RefinedTailLean.EndpointCount
+Nonstarred.NearStarLean.PrimitiveSupply
+Nonstarred.TotientTail
+Nonstarred.Counting
+Nonstarred.SharperCapacity
+Nonstarred.NearStarLean.ThickSupply
+Nonstarred.NearStarLean.FewAvoiders
+Nonstarred.NearStarLean.WindowOmissions
+Nonstarred.NearStarLean.LineWindows
+Nonstarred.NearStarLean.GlobalCatalogue
+Nonstarred.NearStarLean.Reserved
+Nonstarred.NearStarLean.Exceptional
+Nonstarred.SharperNearStar
+Nonstarred.NearStarLean.Geometry
+Nonstarred.NearStarLean.Fringe
+Nonstarred.NearStarLean.ExceptionalCatalogue
+Nonstarred.NearStarLean.LineReserve
+Nonstarred.NearStarLean.ReserveGeometry
+Nonstarred.NearStarLean.GlobalReserve
+Nonstarred.NearStarLean.GoodCharges
+Nonstarred.NearStarLean.NearStar
+Nonstarred.NearStarLean.Reflection
+Nonstarred.NearStarLean.TailClosure
+Nonstarred.NearStarLean.RefinedTail
+Nonstarred.RefinedTailLean.Uniform
+Nonstarred.RefinedTailLean.Assemble
+Nonstarred.MixedAvoiderLean.ProgressionCount
+Nonstarred.MixedAvoiderLean.HigherSteps
+Nonstarred.MixedAvoiderLean.Weights
+Nonstarred.OneSidedAllocationLean.MobiusRectangle
+Nonstarred.RefinedTailLean.Mixed
+Nonstarred.MixedAvoiderLean.ClassSix
+Nonstarred.MixedAvoiderLean.RoundingSum
+Nonstarred.OneSidedAllocationLean.MobiusDensity
+Nonstarred.OneSidedAllocationLean.RectangleError
+Nonstarred.OneSidedAllocationLean.OffsetRectangles
+Nonstarred.OneSidedAssemblyLean.ExceptionGeometry
+Nonstarred.OneSidedAssemblyLean.ReflectWitnesses
+Nonstarred.OneSidedAssemblyLean.ExceptionShapes
+Nonstarred.OneSidedAssemblyLean.CenterAnchorDivisors
+Nonstarred.OneSidedAllocationLean.UsableCoreGaps
+Nonstarred.OneSidedAllocationLean.LongestCore
+Nonstarred.OneSidedAssemblyLean.CenterLatticeLongest
+Nonstarred.OneSidedAllocationLean.CoreOutsideDepth
+Nonstarred.OneSidedAllocationLean.CoreResidueCount
+Nonstarred.OneSidedAllocationLean.DisjointCorePairs
+Nonstarred.OneSidedAllocationLean.ClassSixRectangles
+Nonstarred.OneSidedAllocationLean.ClassSixRegions
+Nonstarred.OneSidedAllocationLean.CoreDepthObstruction
+Nonstarred.RefinedTailLean.PrimeTail
+Nonstarred.RefinedSieveLean.Window
+Nonstarred.RefinedSieveLean.Inclusion
+Nonstarred.RefinedSieveLean.SmallPrimes
+Nonstarred.RefinedSieveLean.Primitive
+Nonstarred.RefinedSieveLean.RootedExtents
+Nonstarred.RefinedSieveLean.SlotGeometry
+Nonstarred.RootedPackingLean.Windows
+Nonstarred.RefinedSieveLean.RefinedBound
+Nonstarred.RefinedSieveLean.RootedBudget
+Nonstarred.RefinedSieveLean.Deficit
+Nonstarred.RootedPackingLean.Packing
+Nonstarred.MixedAvoiderLean.OutsidePairs
+Nonstarred.MixedAvoiderLean.UnitWindow
+Nonstarred.MixedAvoiderLean.UnitResidues
+Nonstarred.OneSidedAllocationLean.CoreOverlap
+Nonstarred.OneSidedAllocationLean.CoreInsideDepth
+Nonstarred.OneSidedAllocationLean.IntersectingCorePairs
+Nonstarred.OneSidedAllocationLean.SelectedCoreBound
+Nonstarred.RefinedCountingLean.WeightedMarks
+Nonstarred.OneSidedAllocationLean.DeepGapMarks
+Nonstarred.OneSidedAllocationLean.GapWeightSupply
+Nonstarred.MixedAvoiderLean.LargeCrooked
+Nonstarred.OneSidedAllocationLean.LargeMemberSplit
+Nonstarred.OneSidedAssemblyLean.CenterSizeBand
+Nonstarred.OneSidedAssemblyLean.CappedHarmonic
+Nonstarred.OneSidedAssemblyLean.CenterBandBound
+Nonstarred.OneSidedAssemblyLean.CenterDeepBudget
+Nonstarred.OneSidedAssemblyLean.CenterLarge
+Nonstarred.CenterCountsLean.EndpointDeletion
+Nonstarred.MixedAvoiderLean.Assembly
+Nonstarred.RefinedCountingLean.OneSidedEndpoints
+Nonstarred.MixedAvoiderLean.OneSided
+Nonstarred.MixedAvoiderLean.OneSidedActual
+Nonstarred.OneSidedAssemblyLean.APCatalogue
+Nonstarred.OneSidedAssemblyLean.RetainedAPs
+Nonstarred.MixedAvoiderLean.UnitStraddling
+Nonstarred.TransversalReduction
+Nonstarred.MixedAvoiderLean.FamilyCover
+Nonstarred.OneSidedAssemblyLean.CenterDensity
+Nonstarred.OneSidedAssemblyLean.ExceptionCounting
+Nonstarred.OneSidedAssemblyLean.PrimeReciprocal
+Nonstarred.OneSidedAssemblyLean.ExceptionOwners
+Nonstarred.OneSidedAllocationLean.OutsidePriority
+Nonstarred.OneSidedAllocationLean.ShorterCrossPair
+Nonstarred.EndpointAnchors.EndpointBounds
+Nonstarred.OneSidedAllocationLean.ClassTwoEndpoints
+Nonstarred.OneSidedAllocationLean.ClassTwoGrouping
+Nonstarred.OneSidedAssemblyLean.ClassTwoActual
+Nonstarred.OneSidedAllocationLean.ClassSixJointSlots
+Nonstarred.OneSidedAllocationLean.ClassSixAllocation
+Nonstarred.OneSidedAllocationLean.ClassSixBound
+Nonstarred.OneSidedAssemblyLean.ClassSixEmpty
+Nonstarred.OneSidedAssemblyLean.ClassSixActual
+Nonstarred.OneSidedAllocationLean.DeleteEndpointPairs
+Nonstarred.OneSidedAssemblyLean.RetainedWitnesses
+Nonstarred.OneSidedAssemblyLean.MixedSum
+Nonstarred.OneSidedAllocationLean.CrossSlots
+Nonstarred.OneSidedAllocationLean.ClassThreeSum
+Nonstarred.MixedAvoiderLean.StepTwo
+Nonstarred.RefinedCountingLean.StraddlingParity
+Nonstarred.MixedAvoiderLean.ParityStraddling
+Nonstarred.OneSidedAllocationLean.LargeMember105
+Nonstarred.OneSidedAssemblyLean.CatalogueSum
+Nonstarred.OneSidedAssemblyLean.MixedAvoiderActual
+Nonstarred.OneSidedAssemblyLean.ExceptionCatalogue
+Nonstarred.OneSidedAssemblyLean.CenterHitting
+Nonstarred.OneSidedAssemblyLean.TailFromCenter
+Nonstarred.OneSidedAssemblyLean.CenterMargins
+Nonstarred.OneSidedAssemblyLean.CenterShortReduction
+Nonstarred.OneSidedAssemblyLean.CenterResidue
+Nonstarred.OneSidedAssemblyLean.CenterShortSum
+Nonstarred.OneSidedAssemblyLean.CenterShortShallow
+Nonstarred.OneSidedAssemblyLean.CenterShortCharges
+Nonstarred.OneSidedAssemblyLean.CenterShortAssembly
+Nonstarred.OneSidedAssemblyLean.CenterAnchor
+Nonstarred.Cutoff820.Bridge
+Nonstarred.Cutoff820.Replacement
+Nonstarred.Cutoff820.FixedGap
+Nonstarred.Cutoff820.Arithmetic
+Nonstarred.Cutoff820.Coverage

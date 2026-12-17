@@ -1,0 +1,31 @@
+Nonstarred/Cutoff820/Bridge.lean:124:27: warning: unused variable `hh`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.Cutoff820.admissible_embed_board' depends on axioms: [propext, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.shortCore_thresholds_embed_board' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_subfamily_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.exists_small_row_at_first_contact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_card_after_at_most_one_small' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.adjoin_transversal_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.exists_first_short_thresholds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.shorter_core_contact_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.first_empty_contact_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.cutoff_lower_construction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.long_label_crooked_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.shared_interval_witness_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.fixed_pair_consecutive_in_members_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.intrinsic_joint_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.clipped_deletion_joint_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.one_avoider_excludes_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.replace_unique_disjoint_member' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

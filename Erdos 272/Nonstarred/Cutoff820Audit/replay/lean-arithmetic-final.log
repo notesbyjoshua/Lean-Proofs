@@ -1,0 +1,10 @@
+'Erdos272.Nonstarred.Cutoff820.large_omitter_rounding_uniform' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.two_point_large_exclusive_scalar_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.rectangle_pivot_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.two_missing_cliques_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.tail_scalar_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_omitter_margin' depends on axioms: [propext, Classical.choice, Quot.sound]

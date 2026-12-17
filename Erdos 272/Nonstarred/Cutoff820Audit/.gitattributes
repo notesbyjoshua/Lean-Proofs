@@ -1,0 +1,3 @@
+# Preserve byte-for-byte content from the supplied audit archive.
+/verify_820.py -whitespace
+/dependencies/short_core_check.py -whitespace

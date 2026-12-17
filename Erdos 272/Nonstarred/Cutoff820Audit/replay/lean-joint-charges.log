@@ -1,0 +1,5 @@
+'Erdos272.Nonstarred.Cutoff820.uncovered_triples_from_scaled_loss' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.intrinsic_joint_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.clipped_deletion_joint_charge' depends on axioms: [propext, Classical.choice, Quot.sound]

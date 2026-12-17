@@ -1,0 +1,119 @@
+BUILD 1: Optional.Masks
+BUILD 2: Optional.Family
+BUILD 3: Optional.SetStatement
+'Erdos272.isAP_iff_bounded_nonemptyAP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.setExactValueNonempty_iff_masks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.setExactValue_iff_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 4: Nonstarred.Basic
+'Erdos272.Nonstarred.lowerBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.exactThree' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 5: Nonstarred.Cutoff820.Bridge
+Nonstarred/Cutoff820/Bridge.lean:124:27: warning: unused variable `hh`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.Cutoff820.large_subfamily_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.exists_small_row_at_first_contact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_card_after_at_most_one_small' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.adjoin_transversal_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.exists_first_short_thresholds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.shorter_core_contact_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.first_empty_contact_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.cutoff_lower_construction' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 6: Nonstarred.NearStarLean.PrimitiveSupply
+'Erdos272.Nonstarred.thin_line_demand_le_supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 7: Nonstarred.TotientTail
+'Erdos272.Nonstarred.totientSum_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.totientSum_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.noncoprimeRectangle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.inverse_square_sieve_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.noncoprimeSquare_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 8: Nonstarred.Counting
+'Erdos272.Nonstarred.twice_count_rectangle_le_sum_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.quadratic_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.reserved_pair_capacity_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.cancellation' depends on axioms: [propext, Quot.sound]
+BUILD 9: Nonstarred.SharperCapacity
+'Erdos272.Nonstarred.sharperCapacity_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.sharperCapacity_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.sharperCapacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 10: Nonstarred.NearStarLean.ThickSupply
+'Erdos272.Nonstarred.positiveSlots_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.thick_line_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.line_defect_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.positive_line_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.thick_line_reserve_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 11: Nonstarred.NearStarLean.FewAvoiders
+'Erdos272.Nonstarred.omission_card_ge_lines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.minimum_omissions_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.few_avoider_omission_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 12: Nonstarred.PrivateTriple
+'Erdos272.Nonstarred.tripleHull_subset_of_AP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.defectiveTriple_private' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 13: Nonstarred.NearStarLean.RootedBudget
+'Erdos272.Nonstarred.private_rooted_charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.rooted_pair_slot_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.rooted_pair_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 14: Nonstarred.NearStarLean.WindowOmissions
+'Erdos272.Nonstarred.centeredFive_forbids_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.centeredFive_omission_quota' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.few_avoider_cardinality_from_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 15: Nonstarred.NearStarLean.LineWindows
+'Erdos272.Nonstarred.scaledRootedInterval_of_AP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.scaledRootedInterval_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.line_catalogue_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.few_avoider_bound_from_line_catalogues' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 16: Nonstarred.InducedPaths.Gap
+'Erdos272.Nonstarred.right_gap_hull_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.left_gap_hull_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 17: Nonstarred.NearStarLean.RootedWitness
+'Erdos272.Nonstarred.rooted_nonAP_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.rooted_defective_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.nonAP_rooted_charges' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 18: Nonstarred.NearStarLean.GlobalCatalogue
+Nonstarred/NearStarLean/GlobalCatalogue.lean:157:28: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/NearStarLean/GlobalCatalogue.lean:157:38: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/NearStarLean/GlobalCatalogue.lean:157:79: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+note: this linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Nonstarred/NearStarLean/GlobalCatalogue.lean:231:65: warning: unused variable `hF`
+note: this linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos272.Nonstarred.global_ap_demand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.globalAPCharges_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.globalAPCharge_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.few_avoider_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD 19: Nonstarred.Cutoff820.Replacement
+'Erdos272.Nonstarred.Cutoff820.one_avoider_excludes_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.replace_unique_disjoint_member' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+BUILD 20: Nonstarred.Cutoff820.Arithmetic
+'Erdos272.Nonstarred.Cutoff820.rectangle_pivot_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.two_missing_cliques_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.tail_scalar_envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.large_omitter_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Closure: Optional.Masks
+Optional.Family
+Optional.SetStatement
+Nonstarred.Basic
+Nonstarred.Cutoff820.Bridge
+Nonstarred.NearStarLean.PrimitiveSupply
+Nonstarred.TotientTail
+Nonstarred.Counting
+Nonstarred.SharperCapacity
+Nonstarred.NearStarLean.ThickSupply
+Nonstarred.NearStarLean.FewAvoiders
+Nonstarred.PrivateTriple
+Nonstarred.NearStarLean.RootedBudget
+Nonstarred.NearStarLean.WindowOmissions
+Nonstarred.NearStarLean.LineWindows
+Nonstarred.InducedPaths.Gap
+Nonstarred.NearStarLean.RootedWitness
+Nonstarred.NearStarLean.GlobalCatalogue
+Nonstarred.Cutoff820.Replacement
+Nonstarred.Cutoff820.Arithmetic

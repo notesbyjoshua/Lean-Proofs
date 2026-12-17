@@ -153,6 +153,10 @@ jobs:
               order.append(module)
 
           visit('Nonstarred.OneSidedAssemblyLean.CenterAnchor')
+          for module in ('Nonstarred.Cutoff820.Bridge', 'Nonstarred.Cutoff820.Arithmetic',
+                         'Nonstarred.Cutoff820.FixedGap', 'Nonstarred.Cutoff820.Replacement',
+                         'Nonstarred.Cutoff820.Coverage', 'Nonstarred.Cutoff820.JointCharges'):
+              visit(module)
           # Compile the specific local prerequisites audited in the addendum too.
           # Its LeanAudit file is a query file, not a proof of the addendum.
           for module in ('Nonstarred.NearStarLean.Reflection',

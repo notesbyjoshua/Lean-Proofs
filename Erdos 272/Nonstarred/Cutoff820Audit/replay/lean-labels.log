@@ -1,0 +1,5 @@
+'Erdos272.Nonstarred.Cutoff820.long_label_crooked_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.shared_interval_witness_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.fixed_pair_consecutive_in_members_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,0 +1,20 @@
+H_ 4 >=3 for all n from 676 to 999
+H_ 5 >=3 for all n from 707 to 999
+H_ 6 >=3 for all n from 818 to 999
+H_ 7 >=3 for all n from 952 to 999
+H_ 8 >=3 for all n from 1000 to 999
+r minimum 7 820-999 8
+two-triples exclusion maximum upper-bound excess (-3439, 677, 35)
+676 s<= 35 r>= 7 product<= 6
+700 s<= 35 r>= 7 product<= 8
+750 s<= 35 r>= 7 product<= 13
+800 s<= 36 r>= 8 product<= 16
+820 s<= 37 r>= 8 product<= 16
+850 s<= 37 r>= 8 product<= 18
+900 s<= 38 r>= 8 product<= 22
+950 s<= 39 r>= 8 product<= 25
+999 s<= 40 r>= 9 product<= 27
+14.8 max excess: (-534, 301)
+real 4.85
+user 4.71
+sys 0.06

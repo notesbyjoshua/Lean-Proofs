@@ -1,0 +1,8 @@
+PASS intermediate-size boxes: 8474 4255 18 -0.0008425707641111168 -0.0008361204013377926
+PASS large-avoider boxes: 83 46 -1.281399956376327e-05
+PASS small-avoider checks, maximum excess: -304
+PASS all scalar checks for concentrated families at n >= 300.
+PASS n>=676 large-minimum-omitter min-size-four reduction.
+real 4.35
+user 3.64
+sys 0.08

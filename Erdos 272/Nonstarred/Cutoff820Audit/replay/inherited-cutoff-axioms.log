@@ -1,0 +1,12 @@
+def Erdos272.Nonstarred.Admissible : ℕ → Finset (Finset ℕ) → Prop :=
+fun n F => Erdos272.SetValidNonempty n F ∧ ∀ (x : ℕ), ∃ A ∈ F, x ∉ A
+def Erdos272.Nonstarred.ExactValue : ℕ → ℕ → Prop :=
+fun n m => (∃ F, Admissible n F ∧ #F = m) ∧ ∀ (F : Finset (Finset ℕ)), Admissible n F → #F ≤ m
+Erdos272.Nonstarred.exact_refined_tail (n : ℕ) (hn : 1220000 ≤ n) : ExactValue n (n.choose 2 + 1)
+'Erdos272.Nonstarred.exact_refined_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_center_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.nearStar_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.rooted_window_packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.refined_deficit_from_avoider_and_exception_budgets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

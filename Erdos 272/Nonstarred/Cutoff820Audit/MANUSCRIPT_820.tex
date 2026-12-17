@@ -1,0 +1,1015 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Erdos Problem 272: Nonstarred extremal families},pdfauthor={Joshua Bie},pdfsubject={Proof and quantitative audit}}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Erd\H{o}s Problem \#272}
+\rhead{Nonstarred extremal bounds}
+\cfoot{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem*{audit}{Audit note}
+\newtheorem*{remark}{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\pos}[1]{(#1)_+}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Hf}{\mathcal H}
+\newcommand{\C}{\mathcal C}
+\newcommand{\AP}{\mathrm{AP}}
+\newcommand{\sh}{\partial_2}
+\newcommand{\tns}{t_{\mathrm{ns}}}
+\newcommand{\hull}{\operatorname{hull}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1em}
+\title{Nonstarred Extremal Families in Erd\H{o}s Problem \#272:\\ Eventual Exactness, Stability and Pair-Shadow Bounds}
+\author{Joshua Bie}
+\date{December 2026}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Let $t_{\mathrm{ns}}(n)$ be the maximum size of a family of distinct nonempty subsets of $[n]$ with nonempty arithmetic-progression pairwise intersections and empty total intersection. We prove $t_{\mathrm{ns}}(n)=\binom n2+1$ for every $n\ge1{,}220{,}000$. The proof combines an exact near-star bound, private arithmetic-hull witnesses, and quantitative concentration. The effective-tail theorem has been checked in Lean, including a clean source replay and transitive axiom audit. Independently, we establish $|\F|\le|\partial_2\F|+1$ when no member contains a seven-term progression, when all distinct-member intersections have size at most five, or under certain local avoider conditions. We also prove a short-intersection stability theorem and exhibit an obstruction to universal full augmented incidence rank. The general nonstarred and pair-shadow conjectures remain open in this work.
+\end{abstract}
+
+\section{Introduction}
+Write $[n]=\{1,\ldots,n\}$. A family $\F$ of distinct nonempty subsets of $[n]$ is \emph{admissible} if $A\cap B$ is a nonempty arithmetic progression (AP) for distinct $A,B\in\F$. Singletons and pairs are APs. A family is \emph{nonstarred} if $\bigcap\F=\varnothing$, and \emph{starred} otherwise. Let $t(n)$ and $\tns(n)$ be the unrestricted and nonstarred maxima. For a subfamily $\Hf$, write $\sh\Hf=\bigcup_{A\in\Hf}\binom A2$ for its pair shadow.
+
+Simonovits and S\'os proved a quadratic upper bound, and Szab\'o proved $t(n)=n^2/2+O(n^{5/3}(\log n)^3)$ and constructed starred families with $\binom n2+1+\lfloor(n-1)/4\rfloor$ members \cite{SS,Szabo}. Yang proved that this construction attains the maximum among starred families for every $n$ \cite{Yang}. We concentrate on the stronger nonstarred assertion stated below.
+
+\begin{conjecture}\label{conj:main}
+For every $n\ge3$, $\tns(n)=\binom n2+1$.
+\end{conjecture}
+
+The main result is Theorem~\ref{verified:thm:main}, which establishes the conjectured value for $n\ge1{,}220{,}000$. Together with Yang's starred maximum it gives the unrestricted eventual maximum (Corollary~\ref{verified:cor:unrestricted}). The near-star theorem (Theorem~\ref{thm:near}) is the structural ingredient of the effective proof. The restricted pair-shadow theorem and local avoider bounds address a stronger conjecture independently of the cutoff. Concurrent work reports smaller thresholds for the unrestricted extremal function \cite{Wu}; no priority or optimal-threshold claim is made here. Related endpoint and intersection-counting work is recorded in \cite{Albayrak}.
+
+\begin{lemma}[Lower bound]\label{lem:lower}
+For every $n\ge3$, $\tns(n)\ge\binom n2+1$.
+\end{lemma}
+
+\begin{proof}
+Take every two- and three-element set containing a fixed point $c$, and the set $[n]\setminus\{c\}$. Distinct rooted members meet in one or two points, and their intersections with the final member are also singletons or pairs. The total intersection is empty and the size is $(n-1)+\binom{n-1}{2}+1$ (which is equivalent to $\binom n2+1$).
+\end{proof}
+
+For $c\in[n]$ let $\F_c=\{A\in\F:c\in A\}$, $\G_c=\F\setminus\F_c$ and $r_c=|\G_c|$. Members of $\G_c$ are called avoiders. Write $H_n=\sum_{j=1}^n1/j$ and $\alpha=\sum_{j\ge1}j^{-2}$. We use $H_n\le1+\log n$. The proof below gives the effective cutoff directly, without the earlier weaker cutoff or superseded conditional derivation.
+
+\section{Private triples and the rooted budget}\label{sec:root}
+For a triple $T=\{x,y,z\}$ of distinct integers, write $g(T)=\gcd(|x-y|,|x-z|)$ and
+\[
+ \hull(T)=\{\min T+jg(T):0\le j\le (\max T-\min T)/g(T)\}.
+\]
+A triple $T\subseteq A$ is \emph{defective in $A$} if $\hull(T)\not\subseteq A$.
+
+\begin{lemma}[Privacy of defective triples]\label{lem:privacy}
+If $T$ is defective in a member $A$ of an admissible family, no distinct member contains $T$.
+\end{lemma}
+
+\begin{proof}
+An AP containing $T$ has common difference dividing $g(T)$ and endpoints enclosing $\min T,\max T$, so it contains $\hull(T)$. If another member contained $T$, its intersection with $A$ would be such an AP, contradicting defectiveness.
+\end{proof}
+
+\begin{lemma}[Consecutive-gap witnesses]\label{lem:gap}
+If $A$ is not an AP and $u<v$ are consecutive elements of $A$, some triple $\{u,v,z\}\subset A$ is defective. In particular, for every $c\in A$ a defective triple through $c$ exists.
+\end{lemma}
+
+\begin{proof}
+If all these hulls are contained in $A$, their steps equal $v-u$, since a smaller step would put a point strictly between $u,v$. Thus every point of $A$ is congruent to $u$ modulo $v-u$. The hulls using the two extreme points of $A$ fill this progression, a contradiction. Take a consecutive pair incident with $c$ for the last assertion.
+\end{proof}
+
+Translate a center $c$ to $0$; the ground interval is $[-\lambda,\rho]$, with $\lambda+\rho=n-1$. Let $\F_0$ consist of rooted members and $\G=\F\setminus\F_0$ be the nonempty avoider family. Define $U=\bigcup_{B\in\G}(([-\lambda,\rho]\setminus\{0\})\setminus B)$ and $m=|U|$. A pair of distinct nonzero coordinates $\{u,v\}$ is bad if $\{0,u,v\}$ is not an AP. For step $d$, let $D_d$ count rooted AP members of length at least four, and let $P_d$ be the set of bad pairs of absolute gcd $d$ covered by at least one of those members; write $p_d=|P_d|$.
+
+\begin{lemma}[Primitive-pair supply]\label{lem:supply}
+For each $d$, $D_d-p_d\le1$. If no interval of the scaled family contains $[-2,2]$, then $D_d-p_d\le0$. If $D_d-p_d=1$, all three windows
+\[
+ W_d^- = \{-2d,-d,0,d\},\qquad W_d^+=\{-d,0,d,2d\},\qquad
+ W_d=\{-2d,-d,0,d,2d\}
+\]
+are actual members.
+\end{lemma}
+
+\begin{proof}
+Scale by $d$, writing members as $[-l,r]$ with $l+r\ge3$. If all satisfy $\min(l,r)\le1$, assign the positive one-sided intervals to $\{1,r\}$, negative ones to $\{-1,-l\}$, and mixed ones with $l=1$ or $r=1$ to $\{-1,r\}$ or $\{-l,1\}$, respectively. These are distinct covered primitive bad pairs. This handles the absence of $[-2,2]$.
+
+Otherwise close the interval family under shrinking, subject to $l+r\ge3$. This increases demand and preserves supply and attained extents $a,b\ge2$. Let $\Phi(s)=\sum_{j=1}^s\varphi(j)$ with $\varphi(1)=1$, $E(s)=\Phi(s)-s$, and $J(a,b)=|\{(i,j)\in[a]\times[b]:\gcd(i,j)>1\}|$. The one-sided demands are $a-2,b-2$ and the same-sign supplies are $\Phi(a)-2,\Phi(b)-2$; the only excluded primitive same-sign pair on each side is $(1,2)$. Coprime mixed demand cells are in bijection with their primitive mixed supplies. Hence
+
+\begin{equation}\label{eq:line}
+ D_d-p_d\le J(a,b)-E(a)-E(b).
+\end{equation}
+
+For $a\le b$, partition $[b]^2$ into $[a]^2$, two transposed cross rectangles and the remaining square; the last square contributes nonnegatively, proving $2J(a,b)\le J(a,a)+J(b,b)$. Among $s^2$ ordered pairs, the coprime pairs consist of $(1,1)$ and two orientations of each pair $i<j$ with $\gcd(i,j)=1$. Their number is $1+2(\Phi(s)-1)$, hence $J(s,s)=s^2+1-2\Phi(s)$. For $s\ge2$ we have $4\Phi(s)\ge s^2+2s$. Indeed, a union bound over prime divisors gives
+
+\begin{equation}\label{eq:J}
+ J(a,b)\le\frac{83}{180}ab,\qquad
+ \Phi(s)\ge\frac{97}{360}s^2+\frac12.
+\end{equation}
+
+To see this, the prime reciprocal-square sum is bounded above by $1/4+1/9+\sum_{j\ge5,\ (j,6)=1}j^{-2}<83/180$: remove $5,7$, then telescope on the classes starting at $11,13$ using $j^{-2}<((j-3)^{-1}-(j+3)^{-1})/6$. The remaining sum including $5,7$ is less than $1/10$. The stated totient inequality follows for $s\ge26$; for $2\le s\le25$ it is a direct check (see Appendix~\ref{verified:sec:checks}). Consequently $J(s,s)\le2E(s)+1$, and \eqref{eq:line} proves the defect-one bound.
+
+If the surplus is one, the thin case is impossible, so an actual interval contains $[-2,2]$. Adding any missing one of the three windows would increase demand without increasing supply, contradicting the bound just proved. Therefore all three occur.
+\end{proof}
+
+Let $p$ be the number of positive lines (those with $D_d-p_d=1$). Let $g$ count any collection of distinct good noncentral pairs in the shadow of $\F_0$ whose rooted triples are forbidden because they miss an avoider. Good pairs are disjoint from every $P_d$ and every defective pair.
+
+\begin{lemma}[Rooted budget]\label{lem:budget}
+For a nonstarred admissible family and any center,
+
+\begin{equation}\label{eq:budget}
+ |\F_0|\le\binom n2-|U|+p-g.
+\end{equation}
+
+More precisely, the right side is $|V|+|Q|-|U\cap V|+p-g$, where $V=\bigcup\F_0\setminus\{0\}$ and $Q=\{\{u,v\}\in\sh\F_0:0\notin\{u,v\}\}$, with the obvious definition of $U\cap V$.
+\end{lemma}
+
+\begin{proof}
+A singleton root is impossible. There are at most $|V|-|U\cap V|$ rooted pairs. Each rooted non-AP of size at least four has a private defective triple through zero by Lemma~\ref{lem:gap}. Its noncentral pair is distinct from the chosen pairs for all other such sets and from $\bigcup_dP_d$: otherwise the triple would occur in a different member. Each selected defective pair, each pair of $P_d$, and each selected good pair forbids the corresponding rooted triple. If $Z$ denotes the number of rooted non-AP members of size at least four, then the number of rooted triples is at most $|Q|-Z-\sum_dp_d-g$. Adding back $Z$ and $\sum_dD_d$ proves the assertion (and the full ground-set version follows by counting all possible noncentral pairs and rooted pairs directly).
+\end{proof}
+
+\begin{lemma}[Few avoiders]\label{lem:few}
+If $1\le|\G|\le3$, then $|\F|\le\binom n2+1$.
+\end{lemma}
+
+\begin{proof}
+For a positive line $d$, every avoider omits at least two of the four nonzero points of $W_d$, since each of their three-element subsets and their full four-element set is non-AP. Form dyadic paths with edges $d\longleftrightarrow2d$. Put $m_j=|\{-j,j\}\setminus B|$ for an avoider $B$ and the distances appearing in the paths. Each edge gives $m_d+m_{2d}\ge2$. Summing on a path of $k$ edges yields at least $k$ omitted points. Equality requires zero endpoint counts, every edge tight, and alternating counts $0,2,0,\ldots,2,0$; there is at most one such omission pattern. Thus $|U|\ge p$. If $|U|=p$ there is at most one avoider, and if $|U|=p+1$ there are at most two: at most one with $p$ omissions, and one with all $p+1$. Hence $|U|-p\ge |\G|-1$ for $|\G|\le3$, proving the first claim by \eqref{eq:budget}.
+\end{proof}
+
+\section{Improved near-star theorem}\label{sec:near}
+
+\begin{theorem}[Thirty-percent deficit regime]\label{thm:near}
+Suppose $\F$ is nonstarred admissible and there exists a center $c$ such that every member $B$ avoiding $c$ has size at least $n-h$, where $h\ge1$ and
+
+\begin{equation}\label{eq:threshold}
+3n\ge10h-2.
+\end{equation}
+
+Then $|\F|\le\binom n2+1$.
+\end{theorem}
+
+\begin{proof}
+The case of at most three avoiders follows from Lemma~\ref{lem:few}; assume at least four. Then $h\ge2$, and \eqref{eq:threshold} implies $n\ge3h$.
+
+\textit{Step 1: all avoiding intersections are intervals.} Since all avoiders omit $c$, any two have intersection of size at least $n-2h+1>\lceil n/3\rceil$, so a noninterval intersection has step two. Suppose $P=B\cap C$ has step two. Every third avoider $D$ meets $P$ in at least $n-3h+2\ge2$ points. If both $D\cap B$ and $D\cap C$ were intervals, their common intersection would be an interval of at least two points inside a single parity class, impossible. Hence $D$ has a step-two intersection with at least one of $B,C$.
+
+No avoider $B$ can have two distinct step-two neighbors $D,E$. Their step-two intersections with $B$ have the same parity because $B\cap D\cap E$ has at least two points. Let $b$ be the number of opposite-parity points in $B$, so $b\ge\lfloor n/2\rfloor-h$. Both $D,E$ omit these $b$ points and $c$, giving
+\[
+ |D\cap E|\ge n-2h+1+b\ge n+\lfloor n/2\rfloor-3h+1.
+\]
+The final quantity is at least $2h$ by \eqref{eq:threshold} and exceeds $\lceil n/2\rceil$ (using $n\ge3h$ and the parity of $n$; when $n=3h$ with $h\ge2$, \eqref{eq:threshold} forces $h=2$). Thus $D\cap E$ is an interval of at least $2h$ terms. All its opposite-parity points are omitted by $B$, since they belong to $D\cap E$ and cannot belong to $B\cap D$. This gives at least $h$ omissions besides $c$, a contradiction. The step-two edge $BC$ therefore cannot have a third vertex adjacent to either endpoint, contradicting the preceding argument. All avoiding pairwise intersections are intervals.
+
+Every three avoiders meet, so the intervals obtained by intersecting a fixed avoider with all others are pairwise intersecting. Their total intersection is an interval, namely the common avoider core $L_0$. Translate $c$ to zero and reflect so that $L_0$ is positive. For each avoider $B$, let $J_B$ be its maximal integer interval containing $L_0$. Every point of $B\setminus J_B$ is private among the avoiders: a shared point and $L_0$ would lie in an interval contained in $B$, extending $J_B$. In particular all negative points are private among the avoiders.
+
+\textit{Step 2: charge positive lines without using omitted-point resources.} For each positive line $d$, at least one of the at least three avoiders misses both $-2d$ and $-d$, since these two negative points occur in at most two avoiders. The good pair $\{-2d,-d\}$ is covered by $W_d^-$, and forbids the associated rooted triple. These $p$ good pairs are distinct and cancel the $p$ surplus terms in \eqref{eq:budget}.
+
+Choose one private point from each noninterval avoider, forming a set $X_0\subseteq U$. If there are no interval avoiders, $|\G|=|X_0|\le |U|$ and \eqref{eq:budget} proves the claim with room to spare.
+
+\textit{Step 3: interval reservations.} Otherwise let $\mathcal I$ be the nonempty interval-avoider family, all lying to the right of zero and containing $L_0$. Write
+\[
+ a_0=\min_{I\in\mathcal I}\min I,\quad L=\max_{I\in\mathcal I}\min I,\quad
+ R=\min_{I\in\mathcal I}\max I,\quad b_0=\max_{I\in\mathcal I}\max I.
+\]
+Then $a_0\le L\le R\le b_0$. Put $S=[a_0,L-1]\cup[R+1,b_0]$, allowing empty intervals, and let $\mathcal I^+$ consist of all intervals $[a,b]$ with $a_0\le a\le L\le R\le b\le b_0$ containing some actual interval avoider. Set
+\[
+ Q_*=\{\{u,v\}:a_0\le u<L,\ R<v\le b_0,\
+ [u+1,v-1]\supseteq I\text{ for some }I\in\mathcal I\}.
+\]
+Each pair in $Q_*$ forbids its rooted triple. The intervals of $\mathcal I^+$ with both endpoints interior correspond exactly to $Q_*$; those with either extreme endpoint number at most $|S|+1$. Therefore
+
+\begin{equation}\label{eq:iplus}
+ |\mathcal I^+|\le |Q_*|+|S|+1.
+\end{equation}
+
+We have $S\subseteq U$ and $S\cap X_0=\varnothing$, since the interval avoiders cover $[a_0,b_0]$ and a private point of a noninterval avoider is absent from all interval avoiders. In particular $|U|\ge |S|+|X_0|$.
+
+\textit{Step 4: exceptional rooted members.} Call a rooted non-AP of size at least four exceptional if every defective pair through zero lies in $Q_*$. Choose for such a member $A$ a defective pair $\{u,v\}\in Q_*$ of minimum gap. There is a point of $A$ strictly between $u$ and $v$, since $A$ must meet an interval avoider contained in $[u+1,v-1]$. Let $w$ be the first such point. The triple $\{0,u,w\}$ is nondefective by minimality, hence its hull lies in $A$. Its step is $w-u$ by consecutiveness. If $[u,v]$ were an actual avoider, $A\cap[u,v]$ would be an AP with step $w-u$ (its first two points are $u,w$), ending at $v$. Together with the hull through $0,u,w$, this would contain the hull of $\{0,u,v\}$, contradiction. Thus $[u,v]\in\mathcal I^+\setminus\mathcal I$. Privacy makes the assignment injective. Writing $z$ for the number of exceptional members, we have
+
+\begin{equation}\label{eq:z}
+ |\mathcal I|+z\le|\mathcal I^+|.
+\end{equation}
+
+All other rooted non-AP members of size at least four can choose a private defective pair outside $Q_*$.
+
+\textit{Step 5: capacity on lines meeting $Q_*$.} The existence of a positive interval avoider of size $\ge n-h$ gives $\lambda\le h-1$, $L\le h$, $R\ge n-h$. For a line of difference $d$ with $Q_*\cap P_d\ne\varnothing$, put $t=\lfloor(h-1)/d\rfloor\ge1$. Let $l,M$ be the attained left and right extents in units of $d$. Since every reserved pair has $v-u\ge n-h+1$ and $v\le n-1$, its smaller point $u$ is at most $h-2$. For $u=jd$ the number of possible multiples $v$ is at most $t-j+1$, so $|Q_*\cap P_d|\le t(t+1)/2$. Also $l\le t$ and $Md\ge v>R\ge n-h$, implying $M>7t/3$ by \eqref{eq:threshold} (indeed $v\ge n-h+1\ge(7h+1)/3$).
+
+If $l\le1$, assign positive one-sided APs to $\{r-1,r\}$ and mixed APs to $\{-1,r\}$ in scaled coordinates. These are distinct primitive bad pairs; the consecutive positive pairs cannot be reserved, since reserved gaps are at least $n-h+1>d$. Thus $D_d+|Q_*\cap P_d|\le p_d$. If $l\ge2$, closing under shrinking as in Lemma~\ref{lem:supply} gives
+
+\begin{equation}\label{eq:capacity}
+ D_d+|Q_*\cap P_d|-p_d\le J(l,M)-E(l)-E(M)+t(t+1)/2\le0.
+\end{equation}
+
+The last inequality is Lemma~\ref{lem:cap}. In particular no positive line meets the reserved supply.
+
+\textit{Step 6: final accounting.} Choose private pairs outside $Q_*$ for nonexceptional rooted non-APs. Count forbidden rooted triples using these pairs, all of $Q_*$, the remaining bad supply $\bigcup_d(P_d\setminus Q_*)$, and the $p$ good pairs from Step 2. These resources are mutually disjoint, and \eqref{eq:capacity} pays for rooted APs on each affected line. Adding the exceptional members gives
+\[
+ |\F_0|\le \binom n2-|U|-|Q_*|+z.
+\]
+By \eqref{eq:iplus}--\eqref{eq:z}, $|\G|+z\le |Q_*|+|S|+1+|X_0|$. Together with $|U|\ge |S|+|X_0|$, this proves the bound.
+\end{proof}
+
+\begin{lemma}[Finite arithmetic capacity]\label{lem:cap}
+For integers $2\le l\le t$, $M>7t/3$,
+\[
+ J(l,M)-E(l)-E(M)+t(t+1)/2\le0.
+\]
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:J}, the expression is at most
+\[
+ F_t(l,M)=\frac{83}{180}lM-\frac{97}{360}(l^2+M^2)+l+M-1+\frac{t(t+1)}2.
+\]
+For $M\ge7t/3$, the derivative with respect to $l$ is positive on $[2,t]$, and $F_t(t,M)$ decreases with $M$ there for $t\ge2$. Thus it is at most
+\[
+ F_t(t,7t/3)=-\frac{13}{81}t^2+\frac{23}{6}t-1<0\qquad(t\ge24).
+\]
+For $2\le t\le23$, $M\ge55$, the expression is at most $F_{23}(23,55)<0$: it decreases with $M$ on this region and increases with $t$ after setting $l=t$. The remaining integer region $2\le t\le23$, $2\le l\le t$, $\lfloor7t/3\rfloor+1\le M\le54$ consists of 4,306 triples. The exact integer check in Appendix~\ref{verified:sec:checks} yields maximum zero, attained at $(2,2,5),(2,2,6)$.
+\end{proof}
+
+\section{Effective exactness and its formal proof}\label{verified:sec:refined}
+We prove the effective cutoff using the counting estimates below, which are also formalized at the pinned source revision \cite{LeanProof}. The formal source supplies the detailed proofs of the large-member, exceptional-witness, and mixed-family estimates; those estimates are not new assumptions of the final theorem. In particular, this section does not claim a second, independent, line-by-line prose verification of the revised constants.
+
+Put $n_0=1220000$, $H=1+\log n$, and
+\[
+ e_t=\frac12(0.82+\tfrac4{15}\log t)^2+2\log n,\qquad e=e_n.
+\]
+Only size caps $t\ge120$ are needed for the refined exceptional-witness bound in the formal proof. For the quantitative arguments assume $n\ge n_0$ and $|\F|\ge\binom n2+2$. Denote the non-AP members by $\mathcal S$, and let $N_{>t}$ be their number of size greater than $t$.
+
+\subsection{Density, large members, and the exceptional catalogue}
+\begin{proposition}[Counting inputs]\label{verified:prop:counting-inputs}
+The following bounds hold for the admissible family under consideration:
+\begin{align}
+ |\mathcal S|&\ge0.08873n^2,\label{verified:eq:delta}\\
+ N_{>t}&\le 10n^3/t^3+17.2n^2/t\quad(t\in\mathbb Z,\ t\ge50),\label{verified:eq:bandtotal}\\
+ |\{A\in\mathcal S:c\in A\}|&\le n(|B|+e)\quad(B\in\F,\ c\notin B).\label{verified:eq:primehit}
+\end{align}
+In the last bound, except for at most $ne$ members there is an injective choice of a private defective triple through $c$ with a noncentral point in $B$. For members of size at most $t\ge120$ the exception allowance is $ne_t$. The same allowance bounds all owners of exceptional private triples of the catalogue shapes at the fixed center, rather than only members without a hitting witness.
+\end{proposition}
+\begin{proof}
+AP members of any one step $d$ occupy a single residue class and, within that class, their intervals have a common point. The number with at least three elements is at most $n^2/(4d^2)+n/d$: if the common point has index $i$ on an $m$-point line, the interval count is at most $i(m-i+1)$. Pair members lie in a star or triangle, hence number at most $n-1$. With $\alpha=\sum_{j\ge1}j^{-2}<1.645$ (sum through 12 and bound the convex tail by $\int_{12.5}^\infty x^{-2}\,dx$), the count of non-APs is therefore at least $0.08875n^2-n(H+1.5)$, which is at least $0.08873n^2$ in the stated range. This count and the uniform estimate are the declarations \texttt{non\_ap\_density\_26} and \texttt{center\_density\_uniform}.
+
+For the large-member estimate, For a consecutive gap of width $d$ in a member $A$, its gap core is the maximal contiguous step-$d$ AP through that gap. Every point outside the gap core gives a defective triple with that gap: an off-lattice point forces a point inside the gap; an on-lattice point outside the core forces an extension of the core. Choose a longest AP subset of each non-AP member as its core. This distinction matters: a longest run of consecutive equal gaps in the ordered member need not be a longest AP subset, because an outside point can interrupt that run. The corresponding formal arguments are in \texttt{LongestCore.lean} and \texttt{ConsecutiveRunExample.lean}.
+
+For integer $t\ge50$ and $h=\lfloor t/5\rfloor$, first consider members of size greater than $t$ whose longest AP leaves at least $h+1$ outside points. Every gap core then leaves at least $h+1$ outside points. Let $D=2(n-1)/t$ and weight a gap of width $d$ by $(1-d/D)_+$. The total gap weight in each member is at least $t-(n-1)/D=t/2$. Each gap has at least $h+1$ private marked triples. The total weight supply is at most $n^2\sum_{d\ge1}(1-d/D)_+\le n^2D/2$. Thus this class has size at most $2n^3/(t^2(h+1))\le10n^3/t^3$.
+
+For the other members partition sizes into bands $(s,5s]$ with $s=5^jt$, keeping the same $h$ and writing $L=s-2h$. The chosen longest core has at least $L$ gaps consecutive in the member: each of the at most $h$ outside points can spoil at most one core gap. Each such usable gap and each outside point give a private marked triple. For fixed step $d$, let $M_d$ be the number of members and $b_d$ the maximum number of their cores in a single residue class. A fixed outside point occurs in at most $n/L$ members, or at most $n/(Ld)$ in a specified residue class, by counting the disjoint marked gaps. Also $b_d\le n^2/(Ld)$.
+
+At a fixed point, at most $2n$ chosen cores of step $d$ contain it if each core has at least $2h+3$ points. To prove this, choose an outside witness and a direction in which the core extends at least $h+1$ steps from the fixed point. Two members sharing these choices would share the consecutive segment of $h+2$ core points and the witness. An AP intersection with smaller step must insert more than $h$ points outside the core. An intersection of step $d$ would extend the core to the witness, also impossible. Thus each witness and direction is used at most once. Ordering cores by their right endpoints bounds intersecting pairs of cores by $(2n-1)M_d$; alternatively, pairs in different residue classes are disjoint, giving at least $M_d(M_d-b_d)/2$ disjoint pairs. If $o_z,r_z$ count the members with $z$ outside and inside the selected core respectively, any disjoint core pair meets in a point outside at least one core, so its count is at most
+\[
+ \sum_z o_zr_z+\sum_z\binom{o_z}{2}
+ \le\frac nL M_d\min(5s,n/d+1)+\frac{n}{2L}M_dh.
+\]
+Combining the bounds gives
+\begin{equation}\label{verified:eq:core-depth}
+ M_d\le\min(4n,n^2/(Ld))+
+ \frac{2n}{L}\min(5s,n/d+1)+\frac{hn}{L}.
+\end{equation}
+Since $d\le n/L$, sum using the decreasing-function integral for $\min(C,M/x)$. For example,
+$\sum_{d\le X}\min(C,M/d)\le M(1+\log(XC/M))$ when $X\ge M/C$; the same bound with real cutoff applies to the integer sum. Bounding the $+1$ in the second minimum separately gives the band estimate
+\begin{equation}\label{verified:eq:band}
+ \frac{n^2}{L}\left(3+\log4+2\log\frac{5s}{L}\right)
+ +\frac{(h+2)n^2}{L^2}.
+\end{equation}
+In the first band $L/s\ge0.6$ and $h/s\le0.2$; in subsequent bands $L/s\ge0.92$ and $h/s\le0.04$. The later weights relative to the first sum to $1/4$. Substitution of $s\ge50$ in the first and $s\ge250$ in later bands gives a total coefficient less than $17.2$, using $\log4<1.387$, $\log(25/3)<2.121$, and $\log(125/23)<1.694$. These log bounds follow by comparing their finite exponential series to the indicated arguments. This proves \eqref{verified:eq:bandtotal}; the full geometric sum on actual families is \texttt{center\_large\_member\_bound} in \texttt{CenterLarge.lean}.
+
+For \eqref{verified:eq:primehit}, translate the center to zero and select a hitting point $b>0$ after reflection. Define $\mathcal D_A(b)=\{d\mid b:[0,b]\cap d\mathbb Z\subseteq A\}$. If this upward-closed family of divisors is not gcd-closed, choose missing $g_0=\gcd(d_1,d_2)$ for eligible $d_1,d_2$ and a maximal missing divisor $g$ divisible by $g_0$. There are distinct primes $p,q$ with $gp,gq$ eligible and $gpq\mid b$: choose exponents missing from $d_1,d_2$, which must concern different primes because $g_0\mid g$. If $g$ belongs to $A$, then $\{0,g,b\}$ is defective, since its hull would supply the missing divisor progression. Otherwise $\{0,gp,gq\}$ is defective. In the latter case $p,q\le|A|$ by the lengths of the two eligible progressions.
+
+If $\mathcal D_A(b)$ is gcd-closed, its least divisor $d$ generates the full step-$d$ lattice between the two anchors. Take the maximal contiguous step-$d$ run through them. A point of $A$ on this lattice but outside the run yields the defective divisible-offset triple $\{0,d,z\}$. A point off the lattice yields a defective triple $\{0,b,z\}$, since a complete hull would put a proper divisor of $d$ in $\mathcal D_A(b)$. Thus, except for members owning a divisible-offset or prime-obstruction triple, the member decomposes as an anchored run and off-lattice outside points. A non-AP has at least one outside point, which supplies a private hitting witness.
+
+The exceptional triples through a fixed center with divisible absolute offsets number at most $2(n-1)(H_n-1)$, where $H_n=\sum_{j\le n}1/j$. Equal opposite offsets form an AP and are not defective. For each $p<q$ the prime-obstruction triples have at most $(n-1)/(pq)$ choices counting both directions. The prime reciprocal bound $\sum_{p\le t}1/p\le0.82+(4/15)\log t$ is verified in \texttt{PrimeReciprocal.lean} for $t\ge120$ by separating the small primes and bounding eight residue progressions modulo 30. This proves the catalogue allowance; privacy gives at most one owner for each triple. In particular it also bounds the larger filter of all owners of exceptional triples, which is essential below. Counting noncentral pairs that meet $B$ gives \eqref{verified:eq:primehit}. The corresponding actual-family theorems are in \texttt{ExceptionCatalogue.lean}, \texttt{ExceptionOwners.lean}, and \texttt{CenterHitting.lean}.
+\end{proof}
+
+\subsection{The short-family count and uniform center selection}
+Let
+\begin{equation}\label{verified:eq:center-parameters}
+ x=(n/n_0)^{1/21},\quad v=\lceil609x^7\rceil,\quad t=\lceil1948x^9\rceil,\quad m_0=165.5x^{14},\quad u=\lfloor n/200\rfloor.
+\end{equation}
+These parameters are used throughout the center-selection argument.
+
+Suppose every center has an avoider of size at most $v$. Let $m$ be the minimum size of a non-AP member, and assume $m_0<m\le v$. Let $\mathcal S_t$ be the non-AP members of size at most $t$. Put $h=\lfloor11m/200\rfloor$, $L=m-1-2h$. The actual anchored short-family estimate is
+\begin{equation}\label{verified:eq:small}
+\begin{split}
+ |\mathcal S_t|\le{}&mne_t+\frac{mvn}{h+1}
+ +\frac{n^2}{L}\left(3+\log2+2\log\frac tL\right)\\
+ &+\frac{hnH_n}{L}+\frac{(h+2)n^2}{L^2}.
+\end{split}
+\end{equation}
+To see the counting mechanism, choose a smallest non-AP $A_0$ and assign each member of $\mathcal S_t$ a point $c$ of its intersection with $A_0$. Fix a short avoider $B_c$ of each assigned center and choose $b$ in its intersection with the member. Remove all members owning an exceptional private triple at their assigned center, at cost at most $mne_t$ by Proposition~\ref{verified:prop:counting-inputs}; it is not sufficient to remove only members having no hitting witness. For a survivor the anchored lattice core described above is the whole intersection of the member with its residue class, and all points off the lattice give private triples through $c,b$. More than $h$ outside points therefore charge at least $h+1$ distinct private triples to one of at most $mv$ choices of $(c,b)$ and at most $n$ third points. This gives the second term.
+
+Otherwise the anchored core has at least $2h+3$ points. It is a longest AP: an AP with step divisible by the core step and meeting the core lies on the core lattice; any AP of a different step cannot have consecutive terms both on that lattice. Mapping its core points to their successors, except possibly its last term, bounds its length by $2h+1$. The disjoint case has length at most $h$. Thus the usable-gap and depth bounds used in \eqref{verified:eq:core-depth} apply with this core. At a fixed step and residue, take the earliest core right endpoint. At most $2n$ cores contain it, and all other members must meet that first member outside both cores (the outside sets are off their common residue lattice). The within-residue outside-witness count gives $b_d\le2n+hn/(Ld)$, as well as $b_d\le n^2/(Ld)$. Combining these with the outside-point incidence bound and summing over $d\le n/L$ yields the last three terms in \eqref{verified:eq:small}, with cap two in place of cap four. The formal construction of the core, reflection and count are \texttt{CenterAnchorDivisors.lean}, \texttt{CenterLatticeLongest.lean}, \texttt{CenterShortAssembly.lean}, and \texttt{short\_family\_bound\_25} in \texttt{CenterAnchor.lean}.
+
+\begin{proposition}[Uniform center selection]\label{verified:prop:center}
+If $n\ge n_0$ and $|\F|\ge\binom n2+2$, some center $c$ has every avoider larger than $n/12$.
+\end{proposition}
+\begin{proof}
+Write $\delta=0.08873$ and $\mathcal L(w)=10n/w^3+17.2/w$. The following uniform comparisons use \eqref{verified:eq:center-parameters}:
+\begin{align*}
+ &m_0(v+e)/n<\delta,\qquad (u+e)/n+\mathcal L(v)<\delta,\\
+ &1/12+e/n+\mathcal L(u)<\delta,\qquad 0.0782+\mathcal L(t)<\delta.
+\end{align*}
+Indeed $609x^7\le v\le610x^7$, $1948x^9\le t\le1949x^9$, $u\ge6099x^{21}$, and $n=n_0x^{21}$. Using $\log x\le x-1$ and $\log n_0<14.015$ gives $\log n\le14.015x^2$ and $e\le39x^4$. Likewise $\log t\le7.58x^2$ and $e_t\le33x^4$. The logarithmic endpoint inequalities follow by a rational lower bound on the exponential series through degree 35. Every resulting ratio with numerator a lower power of $x$ than its denominator is at most its value at $x=1$. The four strict rational comparisons are thus implied respectively by
+\[
+ \frac{165.5(610+39)}{n_0}<\delta,\quad
+ \frac1{200}+\frac{39}{n_0}+\frac{10n_0}{609^3}+\frac{17.2}{609}<\delta,
+\]
+\[
+ \frac1{12}+\frac{39}{n_0}+\frac{10n_0}{6099^3}+\frac{17.2}{6099}<\delta,
+ \qquad 0.0782+\frac{10n_0}{1948^3}+\frac{17.2}{1948}<\delta.
+\]
+These comparisons and their uniformity are also checked in \texttt{center\_uniform\_bootstrap\_margins}.
+
+If all avoiders of a center exceed $v$, every non-AP of size at most $v$ contains that center, giving non-AP degree at least $(\delta-\mathcal L(v))n^2$ by \eqref{verified:eq:delta}--\eqref{verified:eq:bandtotal}. The hitting bound forces all avoiders to exceed $u$; repeat at $u$ to obtain the required bound $n/12$. If the minimum non-AP size satisfies $m\le m_0$, some point of a smallest member has non-AP degree at least $|\mathcal S|/m$. The first comparison and \eqref{verified:eq:primehit} force every avoider there to exceed $v$, giving the same conclusion.
+
+It remains to consider the short-avoider branch with $m>m_0$. Since $\mathcal L(v)<\delta$, some non-AP has size at most $v$. Thus $m\le v\le t$ and \eqref{verified:eq:small} applies. Here $L\ge0.883m$ and $3h+3\le m$. The first two inverse-$L$ terms in \eqref{verified:eq:small} that have coefficient $n^2$ are bounded together by $10.15n^2/m$: use $t/L\le1949/(0.883\cdot165.5)$, $\log2\le0.694$, $\log(1949/(0.883\cdot165.5))\le2.592$, and $h\le0.055m$. After division by $n^2$ the upper bound becomes
+\[
+ \frac{me_t}{n}+\frac{10.15}{m}+\frac{v}{0.055n}+
+ \frac{0.055H}{0.883n}.
+\]
+The sum of its first two terms is convex in $m$. For $m\in[165.5x^{14},610x^7]$ evaluate at the two endpoints using $e_t\le33x^4$. The upper bounds are $33(165.5)/n_0+10.15/165.5$ and $33(610)/n_0+10.15/610$, both less than $0.06582$. The last terms are at most $610/(0.055n_0)+0.055(15.015)/(0.883n_0)$. Their addition gives at most $0.075$. But \eqref{verified:eq:delta} and \eqref{verified:eq:bandtotal} imply $|\mathcal S_t|>0.0782n^2$, a contradiction. This proves the proposition. The final declaration is \texttt{refined\_center\_selection}.
+\end{proof}
+
+\subsection{Mixed-family bound at the selected center}
+Let $r_c$ be the number of avoiders of the selected center. The refined count, proved for actual families in \texttt{MixedAvoiderActual.lean}, gives
+\begin{equation}\label{verified:eq:R}
+ r_c\le nR(n),\qquad R(n)=\frac{1.565}{0.119}(M(n)+1/2)+106.565+3.104(1+1/n)+12/n,
+\end{equation}
+where
+\[
+ J_H=H^2/2+H-1/2,\qquad M(n)=111+12H+3J_H+e=126+18\log n+\tfrac32(\log n)^2+e.
+\]
+For clarity, the mixed-family count is summarized here with the precise constants and the module map; the full one-sided allocation proof is supplied by the cited formalization. It is adapted from Szab\'o's six-class approach \cite[Section 4]{Szabo} using private defective triples, not a substitution of a smaller error into Szab\'o's asymptotic theorem.
+
+First, all avoiders have size greater than $n/12$. Taking $s=\lfloor n/12\rfloor$, $h=1000$, $L=s-2000$ in the deep-gap bound and \eqref{verified:eq:core-depth}, with the core cap $n/d+1$, bounds non-AP avoiders by $105n$: their step-core sum is at most
+\[
+ \frac{2n^2}{s^2(1001)}+12+\frac nL(3H_{12}-11/6)+\frac{12(1002)}L<105
+\]
+after dividing by $n$. Here the first three minima use $4n$, the remaining nine use $n^2/(Ld)$, and $n/L<12.25$. This is verified in \texttt{LargeMember105.lean}. AP avoiders have step at most 12, with $\alpha_{12}=\sum_{d\le12}d^{-2}<1.565$, $H_{12}<3.104$.
+
+If there is a one-sided AP avoider, reflect so that it lies right of $c$. Among AP avoiders put $L=\max\min B$, $R=\min\max B$, $q=L-c$, $r=R-L$, $z_0=n-R$. Thus $c<L\le R$. Partition the ground into $C=[1,c]$, $Q=(c,L]$, $J=(L,R]$, $X=(R,n]$. Delete APs with an endpoint at $c,L,R$, rooted non-APs owning a defective triple through $c$ using $L$ or $R$, and the exceptional non-APs from the hitting catalogue. Retain one private pair per remaining rooted non-AP, preferring a pair meeting $J$, then a pair crossing from $C\cup Q$ to $X$, then a smaller gap. A preferable hull that is not chosen is contained in the member. The checked joint budgets are:
+\begin{center}
+\begin{tabular}{@{}p{.43\linewidth}p{.43\linewidth}@{}}\toprule
+Class & Leading count \\ \midrule
+Private pairs within $X$ & $0$\\
+Step-one avoiders and pairs in $Q\times X$ & $qz_0$\\
+Higher-step avoiders and rooted APs reaching $X$ & $(\alpha-1)Lz_0$\\
+Private pairs in $J\times X$ & $rz_0$\\
+Step-one rooted APs and pairs in $C\times X$ & $cz_0$\\
+Rooted APs and pairs reaching $J$ but not $X$, step $d$ & $c(r-s_d)/d^2+(s_d(L+r)-s_d^2/2)/(\alpha d^2)$\\\bottomrule
+\end{tabular}
+\end{center}
+Here $R-s_d$ is the largest right endpoint of the retained rooted APs of step $d$ ending in $J$ (take $s_d=r$ if none). Class 1 uses the closest noncentral point outside $X$ and the two preferable hulls to contradict the defective selected pair. Class 2 groups the actual avoider starts and the selected pair-only and non-AP restrictions. At successive starts, the least avoider endpoint $\ell$ and first non-AP witness endpoint $p_*$ give three disjoint capacity bounds $\ell-R$, $p_*-\ell$, $n-p_*+1$; the first and last unpaired lists and the extra unit in each group cost at most $4n$. The actual start allocation is \texttt{ClassTwoActual.lean}. Classes 3 and 4 count endpoint slots and private pairs, respectively; class 5 uses their disjointness because an interval occupying the same slot contains the defective triple.
+
+For class 6, split $J$ at its attained right endpoint into strips of sizes $r-s_d,s_d$. In the first strip, APs and private pairs cannot use the same endpoint slot. Within the covered same-side window a defective pair of gcd $d$ is impossible. For the remaining rectangles use the gcd density $1/(\alpha d^2)$ from M\"obius inversion. In the three gcd counts, the combined harmonic coefficient is at most $3n$, the combined floor-constant cost at most $3.5n/d$, and the common-cutoff tail cost at most $n/d$ (the underlying pair regions have total area at most $n^2/2$); the endpoint rounding adds at most $2n/d$. Since $\sum_{d\le n}(1+\log(n/d))/d\le J_H$, this gives class 6 error $n(3J_H+7H)$. The cases of empty and nonempty retained AP classes are both checked in \texttt{ClassSixActual.lean}. The discarded counts and the other rounding costs are bounded by
+\[
+ 105n+3nH+2n+ne+4n+2nH+n(3J_H+7H)=nM(n).
+\]
+Writing $z=r-s_d$, the leading deficit from $n^2/2$ of the weighted contribution is
+\[
+ \tfrac12(L^2+z_0^2+z^2)-(\alpha-1)L(z_0+z)+\alpha(L-c)z.
+\]
+Completing the square in $z$, then using $\alpha-1<0.645$, bounds it below by $0.119Lz_0$. Indeed $\sqrt{1-0.645^2}-0.645>0.119$. Summing the normalized weights $1/(\alpha d^2)$, and comparing with $|\F|\ge\binom n2$, gives $Lz_0\le n(M(n)+1/2)/0.119$. All original AP avoiders have endpoints in $[1,L]$ and $[R,n]$; their count is at most $\alpha_{12}L(z_0+1)+H_{12}(L+z_0+1)+12$. Adding the non-AP avoiders proves \eqref{verified:eq:R}. The complete catalogue and sum are in \texttt{CatalogueSum.lean} and \texttt{MixedAvoiderActual.lean}.
+
+If every AP avoider straddles the center, choose one of step $k\ge2$. Extend it to its residue class for an upper bound on the selected hitting pairs. Within the attained step-one rooted window, only mixed-side pairs can be defective, and the mixed endpoint slot cannot be occupied by both an AP and a defective pair. If $T$ is the number of nonzero window positions and $U=n-1-T$, the residue-cross and exterior counts, for residue populations $a,b$, are $aU+bT-ab$ and at most $bU-b^2/2$ (the exact latter count is $bU-b^2/2-b/2$). Using $a=T/k+O(1)$, $b=U/k+O(1)$ with errors at most two yields for $k\ge3$ a leading total at most $5n^2/18$ before adding higher-step APs, which cost at most $(\alpha-1)n^2/4$. If all straddling avoiders have step two, they have parity opposite to the center. No rooted step-two AP or selected hitting pair of gcd two is possible. At each other step $d$ the normalized window/exterior budget is at most $n^2/(2\alpha d^2)$, and AP avoiders contribute at most $n^2/16+2n$. The resulting leading coefficient is $1/2-1/(8\alpha)+1/16<1/2-1/80$. Both straddling errors are bounded by $n(200+e+4H+36H^2)<n^2/80-n/2$, uniformly for $n\ge n_0$. Thus neither straddling case occurs in a counterexample. These are actual-family theorems in \texttt{MixedAvoiderLean} and their assembly in \texttt{MixedAvoiderActual.lean}. If no AP avoider exists, $105n$ alone suffices. This explains the full case distinction underlying \eqref{verified:eq:R}.
+
+\subsection{Sieve, packing, and the final deficit}
+For each step $d$ let $l_d,r_d$ be the attained extents in units of $d$ of rooted APs of length at least three; set $T_d=l_d+r_d$ and let $W_d$ denote the number of unordered distinct primitive pairs in this signed window. Since $\sum_dT_d\le nH$, the rooted-window packing inequality is
+\begin{equation}\label{verified:eq:rootloss}
+ |\F_c|+\sum_d W_d\le\binom n2+\sum_d(T_d^2/4+T_d).
+\end{equation}
+Indeed one private defective pair for each rooted non-AP lies outside all rooted APs. Within a signed window, a chosen primitive defective pair cannot have both points on the same side, because an attaining AP contains its triple. Mixed slots for APs and defective pairs are disjoint, and their capacity is $l_dr_d$. One-sided APs cost at most $T_d$. Outside all windows there are at most the complementary noncentral pair slots, and rooted two-element members cost at most $n-1$. Absolute gcd separates the primitive windows, yielding \eqref{verified:eq:rootloss}. The full actual-family declaration is \texttt{rooted\_window\_packing}.
+
+For the primitive-pair sieve use the primes $\mathcal Q$ at most 47 and $K=\prod_{p\in\mathcal Q}p$. Write $a_j$ for the number of nonzero window coordinates divisible by $j$. Then $0\le T/j-a_j<2$. Inclusion-exclusion gives $\sum_{j\mid K}\mu(j)a_j^2$ ordered pairs with no common small prime. Rounding the positive terms down costs at most $4T/j$ per $j>1$, negative terms help. Remove pairs sharing a larger prime, subtract at most two coprime diagonal positions, and halve. Therefore
+\[
+ W(T)\ge\frac{T^2}{2}\left(\prod_{p\in\mathcal Q}(1-p^{-2})-\sum_{p>47}p^{-2}\right)
+ -2T\sum_{\substack{j\mid K,\ j>1\\\mu(j)=1}}j^{-1}-1.
+\]
+The certified constants (Appendix~\ref{verified:sec:checks}) give $W(T)\ge0.303T^2-2.54T-1$. This and \eqref{verified:eq:rootloss} imply
+\[
+ |\F_c|\le\binom n2-0.053\sum_dT_d^2+3.54nH+n.
+\]
+Since $|\F_c|\ge\binom n2+2-r_c$, the number of rooted AP members of size at least three is at most $a(r_c+3.54nH+n)+nH$, where $a=1/0.212$. Use the private hitting-pair count for each original avoider $B$, writing $q_B=n-1-|B|$. The number of rooted non-APs is at most $\binom{n-1}{2}-\binom{q_B}{2}+ne$. Adding the APs and at most $n-1$ rooted pairs and comparing again with $|\F_c|$ gives
+\begin{equation}\label{verified:eq:final-small}
+ \binom{q_B}{2}\le(1+a)r_c+an(3.54H+1)+nH+ne.
+\end{equation}
+The uniform budget \texttt{refined\_uniform\_budgets} and \eqref{verified:eq:R} bound this expression by $0.04464n^2$. For example put $y=\sqrt{n/n_0}$; $\log n\le14.015y$, $y\ge1$, so all positive quadratic-polynomial envelopes and terms in $1/n$ are bounded after division by $n$ by their corresponding base constants. The base comparisons are exact rational inequalities.
+
+\begin{theorem}[Effective nonstarred exactness]\label{verified:thm:main}
+For every integer $n\ge1{,}220{,}000$,
+\[
+ t_{\mathrm{ns}}(n)=\binom n2+1.
+\]
+\end{theorem}
+\begin{proof}
+Suppose a counterexample exists. Proposition~\ref{verified:prop:center} selects a center. The actual mixed-family bound and exceptional-witness catalogue at that center imply \eqref{verified:eq:final-small}, hence $\binom{q_B}{2}\le0.04464n^2$ for every avoider. If the near-star condition failed at some avoider, then $3n+2<10(n-|B|)$, so $3n\le10q_B+7$. For $n\ge n_0$ this gives $q_B,q_B-1\ge0.29999n$, hence $\binom{q_B}{2}>0.04499n^2$, a contradiction. Therefore each avoider has deficit at most $h=\lfloor(3n+2)/10\rfloor$. Theorem~\ref{thm:near} contradicts the assumed cardinality. The lower construction proves equality.
+
+For the fully checked version, the theorem \texttt{exact\_refined\_tail} in \texttt{CenterAnchor.lean} applies \texttt{refined\_tail\_from\_selected\_center} to \texttt{refined\_center\_selection}. The former invokes the actual exception catalogue, the actual mixed-family budget, the refined deficit theorem and \texttt{nearStar\_bound}, followed by the checked lower construction. Thus no unproved counting hypothesis is left in the final declaration. The source and replay procedure are specified in Section~\ref{sec:formal}.
+\end{proof}
+\begin{corollary}[Unrestricted eventual maximum]\label{verified:cor:unrestricted}
+For $n\ge1{,}220{,}000$, $t(n)=\binom n2+1+\lfloor(n-1)/4\rfloor$, and every extremal family is starred.
+\end{corollary}
+\begin{proof}
+Yang's exact starred maximum \cite[Theorem 1.4]{Yang} is strictly larger than Theorem~\ref{verified:thm:main}'s nonstarred maximum for $n\ge5$.
+\end{proof}
+\section{Restricted pair-shadow bounds}\label{sec:shadow-results}
+
+\begin{conjecture}[Nonstarred pair-shadow conjecture]\label{shadow:conj:shadow}
+Every nonstarred admissible family satisfies $|\F|\leq |\partial_2\F|+1$.
+\end{conjecture}
+
+This would imply the cardinality bound in Conjecture~\ref{conj:main}. The lower-bound construction of Lemma~\ref{lem:lower} need not satisfy the seven-term-AP-free restriction considered below.
+
+\begin{theorem}[Restricted pair-shadow bound]\label{shadow:thm:main}
+Let $\F$ be a nonstarred admissible family. If either
+
+\begin{enumerate}
+\item no member of $\F$ contains a seven-term AP, or
+\item $|A\cap B|\leq5$ for all distinct $A,B\in\F$,
+\end{enumerate}
+
+then the augmented pair-incidence matrix $[P\mid\one]$ has full row rank over $\mathbb R$. In particular,
+\[
+ |\F|\leq |\partial_2\F|+1\leq\binom n2+1.
+\]
+Here $P_{A,p}=\mathbf1_{\{p\subseteq A\}}$ for $A\in\F$ and $p\in\partial_2\F$.
+\end{theorem}
+
+\section{Counting arithmetic progressions}\label{shadow:sec:counts}
+
+For a finite set $A\subset\mathbb Z$, put $s=|A|$, $a_k(A)=|\{S\subseteq A:S\text{ is a }k\text{-term AP}\}|$ and $f(s)=\binom{s-1}{2}$ for $s\geq1$. Let $I_s=[s]$. For $k\geq3$,
+
+\begin{equation}\label{shadow:eq:interval}
+ a_k(I_s)=\sum_{d=1}^{\lfloor(s-1)/(k-1)\rfloor}(s-(k-1)d).
+\end{equation}
+
+The general inequality $a_k(A)\leq a_k(I_s)$ is known by work of \'Abrego, Fern\'andez-Merchant, Katz and Kolesnikov \cite{abrego}. We give a short self-contained argument for the two cases needed here, including a combined stability estimate.
+
+\begin{lemma}[Three- and four-term counts]\label{shadow:lem:34}
+For $s\geq3$,
+\[
+ a_3(A)\leq a_3(I_s)=\left\lfloor\frac{(s-1)^2}{4}\right\rfloor,
+ \qquad a_4(A)\leq a_4(I_s).
+\]
+In particular, if $\ell=a_3(I_s)-a_3(A)$, then
+\[
+ a_3(A)+a_4(A)\leq a_3(I_s)+a_4(I_s)-\ell.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $A=\{a_1<\cdots<a_s\}$ and $m_i=\min(i-1,s-i)$. At most $m_i$ three-term APs have centre $a_i$, since their left and right endpoints are paired uniquely by reflection. Summation proves the first inequality. Put $a=a_3(I_s)$.
+
+Form a graph on the three-term APs in $A$, joining the first and last three-term segments of every four-term AP. Each component is a path: its step is fixed, and edges translate the progression by that step. If $U$ is the number of components, then $a_4(A)=a_3(A)-U$.
+
+Write $s=3q+r$ with $0\leq r\leq2$ and let $W$ be the block of indices $q+1,\ldots,2q$ if $r=0$, and $q+1,\ldots,2q+1$ otherwise. Set $k=|W|=\lceil s/3\rceil$. The induced vertices with centres indexed by $W$ meet each path in a contiguous subpath, possibly empty. Each pair of distinct centres determines at most one edge, because the difference of the centres determines the step. Thus, if $O_i$ counts the APs centred at $a_i$,
+\[
+ \sum_{i\in W}O_i\leq U+\binom k2,
+ \qquad
+ U\geq\sum_{i\in W}m_i-\ell-\binom k2.
+\]
+For $I_s$ the inequalities are equalities: every path meets $W$, and each pair of distinct indices in $W$ determines a four-term AP whose middle points are those indices. Indeed, the possible centres at step $d$ range from $d+1$ to $s-d$. If $d\leq q$, that range contains $W$ and $W$ meets every residue modulo $d$; if $d>q$, the range lies inside $W$. For $i<j$ in $W$ we have $2i-j\geq1$ and $2j-i\leq s$, giving the claimed edge. It follows that
+\[
+ a_4(A)=a-\ell-U\leq a-\sum_{i\in W}m_i+\binom k2=a_4(I_s).
+\]
+\end{proof}
+
+\begin{lemma}[Packing long runs]\label{shadow:lem:packing}
+Put $R(A)=a_6(A)-a_7(A)$. Then $R(A)\geq0$ and $3R(A)\leq a_4(A)$. Moreover, one may select $R(A)$ six-term APs $B_1,\ldots,B_{R(A)}$ contained in $A$ with the following properties:
+
+\begin{enumerate}
+\item distinct selected APs intersect in at most three points;
+\item if two selected APs intersect in three points, the ratio of their steps is $2$ or $1/2$.
+\end{enumerate}
+
+In particular, any $r$ selected APs satisfy
+
+\begin{equation}\label{shadow:eq:overlap}
+ \sum_{i<j}|B_i\cap B_j|\leq 2\binom r2+\left\lfloor\frac{r^2}{4}\right\rfloor.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each positive step $d$, partition $A$ into maximal consecutive runs in each residue class modulo $d$. A run of length $L$ contributes $(L-5)_+-(L-6)_+$ to $a_6-a_7$, where $u_+=\max(u,0)$. Thus $R(A)$ is exactly the number of runs of length at least six, counted over all steps. Every such run contains three consecutive four-term APs, which are distinct across different runs (a four-term AP determines its step). This proves $3R(A)\leq a_4(A)$.
+
+Select one six-term AP in each long run. Two selected APs of equal step are disjoint, since they arise from distinct maximal runs. If their steps are $d,e$ and they have at least $k\geq2$ common points, their common span is at least $(k-1)\operatorname{lcm}(d,e)$ and at most $5\min(d,e)$. For $k\geq4$ this forces $d=e$: otherwise $\operatorname{lcm}(d,e)\geq2\min(d,e)$. For $k=3$, both $d/\gcd(d,e)$ and $e/\gcd(d,e)$ are at most two, so unequal steps have ratio $2$ or $1/2$. The graph of three-point overlaps is therefore bipartite by the parity of the exponent of $2$ in the step. It has at most $\lfloor r^2/4\rfloor$ edges, and all other overlaps have size at most two. This gives \eqref{shadow:eq:overlap}.
+\end{proof}
+
+\begin{theorem}[Progression-count defect]\label{shadow:thm:defect}
+For every finite integer set $A$ with $s=|A|\geq2$,
+
+\begin{equation}\label{shadow:eq:defect}
+ \eta(A):=f(s)-a_3(A)-a_4(A)-a_6(A)+a_7(A)\geq0.
+\end{equation}
+
+Equality holds exactly when $A$ is an AP of length at most seven. In particular, if $A$ contains no seven-term AP, then
+
+\begin{equation}\label{shadow:eq:no7def}
+ \delta(A):=f(s)-a_3(A)-a_4(A)-a_6(A)\geq0,
+\end{equation}
+
+with equality exactly for APs of length at most six.
+\end{theorem}
+
+\begin{proof}
+By Lemmas \ref{shadow:lem:34} and \ref{shadow:lem:packing},
+\[
+ a_3(A)+a_4(A)+R(A)\leq a_3(I_s)+\tfrac43 a_4(I_s).
+\]
+From \eqref{shadow:eq:interval}, $a_4(I_s)\leq s^2/6-s/2+3/8$ (in fact the remainder-dependent constant is at most $1/3$). Hence
+\[
+ \eta(A)\geq\frac{s^2-12s+9}{36}=\frac{(s-6)^2-27}{36}>0
+ \qquad(s\geq12).
+\]
+The remaining numerical bounds are direct evaluations of \eqref{shadow:eq:interval} and $R(A)\leq\lfloor a_4(A)/3\rfloor$:
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$s$ & $a_3(I_s)$ & $a_4(I_s)$ & $\lfloor a_4(I_s)/3\rfloor$ & $f(s)$\\
+\midrule
+2&0&0&0&0\\
+3&1&0&0&1\\
+4&2&1&0&3\\
+5&4&2&0&6\\
+6&6&3&1&10\\
+7&9&5&1&15\\
+8&12&7&2&21\\
+9&16&9&3&28\\
+10&20&12&4&36\\
+11&25&15&5&45\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In each row the three bounds sum to $f(s)$, proving nonnegativity. Equality requires attainment of all three bounds.
+
+For $8\leq s\leq11$, choose the $r=R(A)$ six-term APs supplied by Lemma \ref{shadow:lem:packing}. If $b_x$ counts the chosen APs through $x\in A$, then $\sum_x b_x=6r$ and $\sum_{i<j}|B_i\cap B_j|=\sum_x\binom{b_x}{2}$. For every nonnegative integer $b$, both $\binom b2\geq b-1$ and $\binom b2\geq2b-3$. Thus the total overlap is at least $\max(6r-s,12r-3s)$. The required equality values of $r$ contradict \eqref{shadow:eq:overlap}:
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+$s$ & Required $r$ & Lower overlap & Upper overlap\\
+\midrule
+8&2&4&3\\
+9&3&9&8\\
+10&4&18&16\\
+11&5&27&26\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $s=7$, equality requires a six-term AP and five four-term APs. After an affine normalization, write $A=\{0,1,2,3,4,5\}\cup\{z\}$. A four-term AP containing $z$ uses three points of the displayed six-term AP. Among their three positions within four consecutive positions there are consecutive positions, so its step is an integer. Their span is at most five and at least twice the step; hence the step is one or two. If $z=-1$ or $6$, then $A$ is a seven-term AP. Otherwise no new step-one four-term AP exists, and at most one step-two four-term AP uses $z$: the only possible additional points extending the step-two triples are $-2,6,-1,7$. Thus $a_4(A)\leq3+1=4$, ruling out equality unless $A$ is a seven-term AP.
+
+For $s=6$, equality requires $R(A)=1$, hence a six-term AP. For $s=5$ it requires two distinct four-term APs, whose intersection has at least three points. Their steps must agree, since $2\operatorname{lcm}(d,e)\leq3\min(d,e)$, and their union is a five-term AP. For $s=4$ and $3$, equality forces a four-term and three-term AP, respectively; every two-element set is an AP. Conversely, substituting $I_s$ into \eqref{shadow:eq:interval} gives equality for $2\leq s\leq7$, and affine images have the same counts. The no-seven-term assertion follows by setting $a_7(A)=0$.
+\end{proof}
+
+We also need the shorter defect
+
+\begin{equation}\label{shadow:eq:shortdef}
+ \theta(A)=f(s)-a_3(A)-a_4(A).
+\end{equation}
+
+\begin{corollary}\label{shadow:cor:short}
+For $s\geq2$, $\theta(A)\geq0$, with equality exactly for APs of length at most five.
+\end{corollary}
+
+\begin{proof}
+For $s\geq6$, Lemma \ref{shadow:lem:34} gives $\theta(A)\geq s^2/12-s/2+3/8>0$. For $2\leq s\leq5$, $\theta(A)=\eta(A)$, so Theorem \ref{shadow:thm:defect} applies.
+\end{proof}
+
+\section{The signed Gram matrix and its kernel}\label{shadow:sec:rank}
+Let $V$ denote the point-incidence matrix of $\F$ and $T_k$ its incidence matrix on the $k$-term APs in $[n]$. Columns with zero support may be omitted. All matrices are over $\mathbb R$. Nonstarredness implies every member has size at least two: a singleton member would force every other member to contain its sole point. We may assume $\F$ is nonempty, as the rank claim is trivial otherwise.
+
+Define
+
+\begin{equation}\label{shadow:eq:K}
+ K=PP^{\mathsf T}+\one\one^{\mathsf T}-VV^{\mathsf T}.
+\end{equation}
+
+For any $A,B\in\F$, including the diagonal,
+
+\begin{equation}\label{shadow:eq:Kentry}
+ K_{A,B}=\binom{|A\cap B|}{2}+1-|A\cap B|=f(|A\cap B|),
+\end{equation}
+
+since their intersection is nonempty. Also $(T_kT_k^{\mathsf T})_{A,B}=a_k(A\cap B)$.
+
+If no member contains a seven-term AP, every distinct-member intersection is an AP of length at most six. By Theorem \ref{shadow:thm:defect},
+
+\begin{equation}\label{shadow:eq:PSD}
+ K=T_3T_3^{\mathsf T}+T_4T_4^{\mathsf T}+T_6T_6^{\mathsf T}+\diag(\delta(A):A\in\F)\succeq0.
+\end{equation}
+
+If instead every distinct-member intersection has size at most five, Corollary \ref{shadow:cor:short} gives
+
+\begin{equation}\label{shadow:eq:PSDshort}
+ K=T_3T_3^{\mathsf T}+T_4T_4^{\mathsf T}+\diag(\theta(A):A\in\F)\succeq0.
+\end{equation}
+
+\begin{lemma}[Five-term cancellation]\label{shadow:lem:cancel}
+Suppose $\F$ is nonstarred and admissible. If a vector $w\in\mathbb R^{\F}$ is supported on two-element members and AP members of length three, four or five, and satisfies
+\[
+ P^{\mathsf T}w=T_3^{\mathsf T}w=T_4^{\mathsf T}w=0,
+\]
+then $w=0$.
+\end{lemma}
+
+\begin{proof}
+Extend $w$ by zero to formal coordinates $[S]$ indexed by all two-element sets and APs of lengths three through five in $[n]$. Extend the incidence maps accordingly, using all pairs in $[n]$ as column coordinates. For a five-term AP $B=\{c-2d,c-d,c,c+d,c+2d\}$ define
+\[
+ L_B=B\setminus\{c+2d\},\quad R_B=B\setminus\{c-2d\},\quad
+ M_B=\{c-d,c,c+d\},\quad S_B=\{c-2d,c,c+2d\}.
+\]
+The formal combination
+\[
+ C_B=[B]-[L_B]-[R_B]+[M_B]-[S_B]
+\]
+annihilates every three- and four-term AP incidence column: the four-term APs are the two trims; the three-term APs are the three consecutive triples and the sparse triple $S_B$. By inclusion-exclusion on the endpoints,
+
+\begin{equation}\label{shadow:eq:pairres}
+ P^{\mathsf T}C_B=-e_{\{c-2d,c\}}-e_{\{c,c+2d\}}.
+\end{equation}
+
+Here $e_p$ is the unit coordinate of pair $p$. Subtract $\sum_B w_BC_B$ from $w$, summing over actual five-term AP members. The difference has no five-term coordinates and annihilates $T_3,T_4$. For each four-term AP its own column therefore forces the corresponding formal coefficient to vanish; then the same holds for each three-term AP. Thus
+
+\begin{equation}\label{shadow:eq:formal}
+ w=\sum_B\alpha_B C_B+\sum_{p\in\F,\,|p|=2}\beta_p[p],
+ \qquad \alpha_B=w_B.
+\end{equation}
+
+The pair coordinates of a formal AP combination can use only pairs from its constituent members; the preceding identity is valid in the enlarged space.
+
+Set $g=2d$ and consider the nonzero terms $\alpha_B$ of a fixed half-span $g$. Equation \eqref{shadow:eq:pairres} gives two consecutive edges in an integer lattice of step $g$, centred at $c$. On each residue class modulo $g$, group the supported centres into maximal chains of consecutive lattice points. The first and last edges of such a chain have nonzero residuals (each comes from exactly one supported centre). They must both be actual pair members by $P^{\mathsf T}w=0$. If a chain has at least two centres, these edges are disjoint, contradicting admissibility. Therefore all supported centres are isolated, and their two arm pairs are actual members. Distinct gaps cannot affect these pair coordinates.
+
+If some $\alpha_B\ne0$, choose $B$ with smallest half-span $g$. Its middle trim $M_B$ has coefficient $\alpha_B$ on the right of \eqref{shadow:eq:formal}. Other middle trims cannot equal it (they uniquely determine their five-term extension), and the only sparse triple that could cancel it comes from a five-term AP of half-span $g/2$. Such an AP has zero coefficient by minimality. Hence $M_B$ is an actual member.
+
+By nonstarredness choose $D\in\F$ with $c\notin D$. Since both arm pairs are members, $D$ contains $c-g,c+g$. It also meets $M_B$, so $D\cap B$ contains both endpoints and at least one interior point but not $c$. This is impossible: an AP subset of $B$ containing both endpoints and an interior point has step $d$ or $2d$, and contains $c$. Thus every $\alpha_B=0$. Now the pair columns force every $\beta_p=0$, proving the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{shadow:thm:main}]
+Suppose $P^{\mathsf T}w=0$ and $\one^{\mathsf T}w=0$. Then by \eqref{shadow:eq:K},
+\[
+ w^{\mathsf T}Kw=-\|V^{\mathsf T}w\|^2\leq0.
+\]
+Under the first hypothesis, \eqref{shadow:eq:PSD} implies $T_3^{\mathsf T}w=T_4^{\mathsf T}w=T_6^{\mathsf T}w=0$, and $w_A=0$ if $\delta(A)>0$. Theorem \ref{shadow:thm:defect} shows that $w$ is supported on AP members of length at most six. A six-term AP's own $T_6$ column eliminates its coefficient, because no other supported member contains it. Lemma \ref{shadow:lem:cancel} now gives $w=0$.
+
+Under the second hypothesis, \eqref{shadow:eq:PSDshort} and Corollary \ref{shadow:cor:short} directly show that $w$ is supported on AP members of length at most five and annihilates $T_3,T_4$. Again Lemma \ref{shadow:lem:cancel} gives $w=0$. Thus the rows of $[P\mid\one]$ are independent in both cases, giving the desired bound by the number of columns.
+\end{proof}
+
+\section{Intersections of length seven and a rank obstruction}
+The unrestricted defect inequality yields a signed rather than a positive decomposition when intersections of length seven are permitted.
+
+\begin{theorem}\label{shadow:thm:seven}
+Let $\F$ be nonstarred and admissible, and suppose all distinct-member intersections have size at most seven. Then $[P\mid\one\mid T_7]$ has full row rank, and
+\[
+ |\F|\leq |\partial_2\F|+1+\rank T_7.
+\]
+\end{theorem}
+
+\begin{proof}
+By \eqref{shadow:eq:Kentry} and Theorem \ref{shadow:thm:defect},
+
+\begin{equation}\label{shadow:eq:signed7}
+ K=T_3T_3^{\mathsf T}+T_4T_4^{\mathsf T}+T_6T_6^{\mathsf T}-T_7T_7^{\mathsf T}+\diag(\eta(A):A\in\F).
+\end{equation}
+
+If $w$ annihilates $P,\one,T_7$ under transposition, then $w^{\mathsf T}Kw\leq0$ while the right side of \eqref{shadow:eq:signed7} has nonnegative quadratic form on $w$. Consequently, $w$ annihilates $T_3,T_4,T_6$ and is supported on APs of length at most seven. First the $T_7$ columns eliminate seven-term members; then $T_6$ eliminates six-term members. Lemma \ref{shadow:lem:cancel} eliminates the remainder. The rank bound follows from the dimension of the column space.
+\end{proof}
+
+\begin{remark}
+The no-seven-term-AP hypothesis of Theorem \ref{shadow:thm:main} is a condition on members, not merely on pairwise intersections. Theorem \ref{shadow:thm:seven} allows seven-term APs in arbitrarily large members, at the cost of the additional rank term. Removing that term is not established here.
+\end{remark}
+
+\subsection{An obstruction to unrestricted full rank}
+The stronger linear-algebra statement cannot hold for every nonstarred admissible family, even though Conjecture \ref{shadow:conj:shadow} may hold.
+
+\begin{example}\label{shadow:ex:rankfail}
+In coordinates $0,\ldots,12$, take
+\[
+ B=\{0,3,6,9,12\},\qquad C=\{0,2,4,6,8,10,12\}.
+\]
+Include $B,C$, their left, right and middle trims (deleting the maximum, minimum, or both endpoints), and $D=\{0,2,3,4\}$. These nine distinct sets form a nonstarred admissible family. Indeed, the eight APs all contain $6$ and their intersections are APs; the intersections with $D$ are nonempty APs, being among $\{0,3\},\{3\},\{0,2,4\},\{2,4\}$. The common intersection of the eight APs is $\{6\}$, which $D$ avoids. Translate all points by one to obtain a family on $[13]$.
+
+For either $X=B,C$, let $E_X=[X]-[L_X]-[R_X]+[M_X]$ denote the four-term formal vector. Its constant-coordinate sum is zero, and its pair-incidence image is $e_{\{0,12\}}$ by inclusion-exclusion. Hence $E_B-E_C$ is a nonzero relation annihilating $[P\mid\one]$. This does not contradict the pair-shadow bound, but prevents a general proof based solely on full augmented rank.
+\end{example}
+\section{Local pair-shadow bounds and short-intersection stability}
+\label{sec:long-stability}
+
+The following results use the actual pair shadow and do not require the effective cutoff. The stability theorem applies also to starred families.
+
+\subsection{An exact shadow budget for avoider families}
+
+Throughout this subsection $\F$ is nonstarred and admissible. Fix an occupied point $c$, translate it to zero, and write the ground interval as $[-\lambda,\rho]$. Let $\F_0$ be the subfamily containing zero and $\G$ the nonempty avoider subfamily, with $a=|\G|$. Set
+\[
+ V=\left(\bigcup\F_0\right)\setminus\{0\},\quad
+ P_0=\partial_2\F_0,\quad P=\partial_2\F,\quad
+ m=|U\cap V|,\quad e=|P\setminus P_0|,
+\]
+where $U$ is the union of the complements of the avoiders in the noncentral ground set. Let $p$ be the number of positive lines of Lemma~\ref{lem:supply}. For a positive line of step $d$, the three windows $W_d^-,W_d^+,W_d$ of that lemma are actual rooted members. The refined form of Lemma~\ref{lem:budget} reads
+\begin{equation}\label{eq:add-root-shadow}
+ |\F_0|\le |P_0|-m+p-g,
+\end{equation}
+where $g$ counts distinct good pairs in $P_0$ whose rooted triples are forbidden by an avoider. In fact $P_0$ partitions into its $|V|$ central pairs and its noncentral shadow. This is why no unused ground-set pair is counted in \eqref{eq:add-root-shadow}.
+
+\begin{lemma}[Omission patterns and external support]\label{lem:add-pattern}
+Every avoider omits at least $p$ points of $V$. There is at most one possible omission subset of $V$ of size $p$. If $m=p+1$, the avoiders have at most two distinct traces on $V$. Moreover, if $Z=(\bigcup\G)\setminus V$, then $|Z|\le e$.
+\end{lemma}
+\begin{proof}
+An avoider $B$ intersects $W_d$ in an AP not containing zero. Each three-element subset of $\{-2d,-d,d,2d\}$ is non-AP, as is the full four-element set. Consequently $B$ omits at least two of these four points, all of which belong to $V$.
+
+Form the graph on positive distances having an edge $d\longleftrightarrow2d$ for each positive line. It is a disjoint union of finite paths, since multiplication by two preserves the odd part and increases the exponent of two by one. On a path of $k$ edges let $b_j$ count the omissions from $\{-j,j\}$ at each vertex $j$. Every edge has endpoint sum at least two. Summing yields $2\sum b_j-b_{\rm first}-b_{\rm last}\ge2k$, so the path accounts for at least $k$ omissions. Summing over paths gives at least $p$ omissions. Equality forces zero endpoint counts, equality on every edge, and no omissions elsewhere in $V$. The counts must alternate $0,2,0,2,\ldots,0$ along each path. If such a pattern exists, it uniquely specifies the omitted points; in particular, no choice of sign is involved. This also covers $p=0$. If $m=p+1$, an omission set is either the unique pattern of size $p$ or the whole set $U\cap V$. Thus there are at most two traces on $V$.
+
+For each $z\in Z$ choose $B\in\G$ containing $z$. Since $B$ meets every rooted member and $c$ is occupied, $B\cap V\ne\varnothing$. Choose $y\in B\cap V$. The pair $\{z,y\}$ is in $P\setminus P_0$. Such pairs for distinct $z$ are distinct, because exactly one endpoint is outside $V$. Hence $|Z|\le e$.
+\end{proof}
+
+\begin{theorem}[Pair-shadow bound with few avoiders]\label{thm:add-few-shadow}
+A nonstarred admissible family with an occupied point having at most three avoiders satisfies
+\[
+ |\F|\le |\partial_2\F|+1.
+\]
+\end{theorem}
+\begin{proof}
+By \eqref{eq:add-root-shadow} with $g=0$, it suffices to prove $m-p+e\ge a-1$. Lemma~\ref{lem:add-pattern} gives $m\ge p$. If $m\ge p+a-1$, the assertion is immediate, including $a=1$.
+
+Otherwise, if $a=2$ then $m=p$, and the two avoiders have the same trace on $V$. Distinctness implies $|Z|\ge1$, hence $e\ge1$. If $a=3$ and $m=p+1$, at most two traces occur; again $|Z|\ge1$. Finally, if $a=3$ and $m=p$, all three avoiders have the same trace on $V$. Their three distinct external subsets require $|Z|\ge2$, since a set of at most one point has at most two subsets. Thus $e\ge2$ in this last case. These exhaust $a\le3$ and prove the required inequality.
+\end{proof}
+
+\begin{lemma}[Interval-core structure]\label{lem:add-core}
+Suppose $a\ge2$, each distinct pair of avoiders has an ordinary interval as its intersection, and the common intersection $I=\bigcap\G$ is nonempty. Then $I$ is an interval. After reflection if necessary, $I$ lies on the positive side of zero. For each $B\in\G$, let $J_B$ be the maximal integer interval contained in $B$ and containing $I$. Every point of $B\setminus J_B$ belongs to no other avoider; in particular, every negative point belongs to at most one avoider.
+\end{lemma}
+\begin{proof}
+Fix $B_0\in\G$. The intersection of the intervals $B_0\cap B$ for $B\ne B_0$ is $I$, hence is an interval. It avoids zero, so lies on one side. If $y\in B\setminus J_B$ belongs to $D\in\G\setminus\{B\}$, the interval $B\cap D$ contains $I$ and $y$. Its union with $J_B$ is a larger interval contained in $B$, a contradiction. If $y<0$ is shared, the interval $B\cap D$ contains $y$ and $I$ and therefore contains zero, also a contradiction.
+\end{proof}
+
+\begin{theorem}[Interval-core pair budget]\label{thm:add-interval-shadow}
+Under the hypotheses of Lemma~\ref{lem:add-core}, if $a\ge3$, then
+\begin{equation}\label{eq:add-interval-budget}
+ |\F|\le |P_0|-m+a,\qquad
+ |\F|\le\binom n2+a-(n-1-|I|).
+\end{equation}
+In particular, $|\F|\le |P|+1$ if $a\le m+e+1$, and $|\F|\le\binom n2+1$ if $a\le n-|I|$.
+\end{theorem}
+\begin{proof}
+For each positive line $d$, the pair $\{-2d,-d\}$ is in $P_0$ since $W_d^-$ is an actual member. It is a good pair: together with zero it is a three-term AP. The two negative points belong collectively to at most two avoiders by Lemma~\ref{lem:add-core}. Because $a\ge3$, some avoider misses both, so the corresponding rooted triple cannot be a member. These $p$ distinct good pairs supply $g=p$ in \eqref{eq:add-root-shadow}, proving the first bound.
+
+For the full ground-set version of the same rooted budget, use $|U|=n-1-|I|$ and the same $g=p$. It gives $|\F_0|\le\binom n2-(n-1-|I|)$. Adding the $a$ avoiders gives the second bound. The final statements follow by substitution, using $|P|=|P_0|+e$.
+\end{proof}
+
+\begin{corollary}[All noninterval avoiders]\label{cor:add-crooked-shadow}
+Suppose the hypotheses of Lemma~\ref{lem:add-core} hold and no avoider is an ordinary interval. Then
+\[
+ |\F|\le |\partial_2\F|+1.
+\]
+If $a\ge3$, the stronger bound $|\F|\le |\partial_2\F|$ holds.
+\end{corollary}
+\begin{proof}
+The case $a=2$ is Theorem~\ref{thm:add-few-shadow}. If $a\ge3$, choose one point $z_B\in B\setminus J_B$ for each avoider. The points $z_B$ are distinct and private among the avoiders by Lemma~\ref{lem:add-core}. Those in $V$ belong to $U\cap V$ (each is missed by every other avoider), and those outside $V$ belong to $Z$. Consequently $a\le m+|Z|\le m+e$ by Lemma~\ref{lem:add-pattern}. Equation~\eqref{eq:add-interval-budget} gives $|\F|\le|P_0|-m+a\le|P|$.
+\end{proof}
+
+\subsection{Codegrees when intersections are short}
+
+For $n\ge3$ set $D(n)=\max_{1\le q<n}\tau(q)$, where $\tau(q)$ is the divisor function. For an admissible subfamily $\mathcal L$ with maximum distinct-member intersection size at most an integer $k\ge2$, write
+\[
+ B(n,k)=n-2+(1+D(n))\binom{2(k-1)D(n)}2,
+ \qquad R(n,k)=kD(n).
+\]
+These bounds are deliberately conservative. The subfamily $\mathcal L$ may be starred.
+
+\begin{lemma}[Short-intersection codegree]\label{lem:add-codegree}
+For all distinct points $u,v$, the number of members of $\mathcal L$ containing both is at most $B(n,k)$.
+\end{lemma}
+\begin{proof}
+Take $u<v$, $\Delta=v-u$, and let $\mathcal M$ be the members containing $u,v$. If a point $z$ belongs to at least two members of $\mathcal M$, it lies in an AP of length at most $k$ containing $u,v$. After normalization by $(z-u)/\Delta$, its coordinate is $i/j$, where
+\[
+ j\mid\Delta,\quad 1\le j\le k-1,\quad j-k+1\le i\le k-1.
+\]
+Indeed $j$ is the number of step gaps between $u,v$. The displayed set of possible coordinates, denoted $T$, includes $0,1$ and contains at most $2(k-1)D(n)$ points.
+
+Assign every member possessing a private noncentral point (relative to $\mathcal M$, outside $\{u,v\}$) one such point. These members number at most $n-2$. Every remaining member has all its points in the physical-coordinate copy of $T$. For a non-AP member $A$ in this second class, we claim there are distinct $z,w\in A\setminus\{u,v\}$ for which the arithmetic hull of $\{u,v,z,w\}$ is not contained in $A$. Here the arithmetic hull of any finite set of at least two integers is the AP from its minimum to its maximum with step the gcd of its differences.
+
+To prove the claim, translate $u$ to zero and suppose all these four-point hulls are contained in $A$. The hull of $\{0,\Delta,z\}$ is also contained for every $z\in A$: each noncentral point is shared with another member of $\mathcal M$. Hence for each $z$ the positive integer $\gcd(\Delta,|z|)$ belongs to $A$. Combining two such positive divisors via their four-point hull with $0,\Delta$ produces their gcd in $A$; if either equals $\Delta$ or they agree, no new operation is needed. Iteration gives $g=\gcd\{|z|:z\in A\}$ in $A$, where the zero entry has no effect. If $g=\Delta$, the three-point hulls already fill its lattice to both extremes. Otherwise use the hull through $0,\Delta,g$ and each extreme, reducing to a three-point or smaller hull when coordinates coincide. This fills every multiple of $g$ between the extremes. This proves $A$ is an AP, a contradiction.
+
+The witness $\{z,w\}$ is private within $\mathcal M$: a second member containing it would have an AP intersection containing all four points and their hull. The number of non-AP members in the second class is therefore at most $\binom{|T|}{2}$. An AP in that class is specified by its two endpoints in $T$ and a step dividing $\Delta$, so there are at most $D(n)\binom{|T|}{2}$ APs. Adding the three counts gives the bound.
+\end{proof}
+
+\begin{lemma}[Private triples]\label{lem:add-private-triples}
+Let $R=R(n,k)$. For every $A\in\mathcal L$ of size $s$, at least
+\begin{equation}\label{eq:add-private}
+ p_R(s)=\max\left\{0,\binom s3-R\binom s2\right\}
+\end{equation}
+triples of $A$ are contained in no other member of $\mathcal L$.
+\end{lemma}
+\begin{proof}
+For each fixed outer pair $u<v$ in $A$, a shared triple $\{u,z,v\}$ must have $z=u+i(v-u)/j$ with $j\mid(v-u)$, $2\le j\le k-1$, and $1\le i<j$. There are at most $kD(n)=R$ possible middle points. Each triple has a unique outer pair. Subtracting the resulting bound on shared triples proves \eqref{eq:add-private}.
+\end{proof}
+
+\begin{lemma}[Subpolynomial divisor bound]\label{lem:add-divisor}
+For each $\eta>0$ there exists $C_\eta$ such that $D(n)\le C_\eta n^\eta$ for every $n\ge3$; in particular $D(n)=n^{o(1)}$.
+\end{lemma}
+\begin{proof}
+If $q=\prod p^{a_p}$, then $\tau(q)=\prod(a_p+1)$. For $p\ge2^{1/\eta}$ one has $a+1\le2^a\le p^{\eta a}$ for all $a\ge0$. For each of the finitely many smaller primes the supremum of $(a+1)/p^{\eta a}$ over integers $a\ge0$ is finite. Their product is a suitable $C_\eta$.
+\end{proof}
+
+\subsection{Short-intersection stability}
+
+\begin{theorem}[Short-intersection stability]\label{thm:add-stability}
+Fix $0<\varepsilon<1/2$ and $\gamma>0$, and let $k=\lfloor n^{1/2-\varepsilon}\rfloor$. For all sufficiently large $n$ (depending only on $\varepsilon,\gamma$), every admissible family $\mathcal L$ on $[n]$ with at least $\gamma n^2$ members and distinct-member intersections of size at most $k$ has a point contained in all but at most $\lfloor1/\gamma\rfloor$ members. If $\gamma>1/3$, at most two members avoid this point.
+\end{theorem}
+\begin{proof}
+We may take $n$ large enough that $k\ge2$. By Lemma~\ref{lem:add-divisor} with exponent $\eta=\varepsilon/2$, $R(n,k)=o(\sqrt n)$ and $B(n,k)=n+o(n)$. All error terms are uniform over the families under consideration. Write $M=|\mathcal L|\ge\gamma n^2$.
+
+Private triples in different members are distinct. Averaging Lemma~\ref{lem:add-private-triples} over $\mathcal L$ gives a member $S$ with $p_R(|S|)\le\binom n3/M$. Since
+\[
+ \binom s3-R\binom s2=\frac{s(s-1)(s-2-3R)}6,
+\]
+this implies $|S|\le3R+2+\lceil(n/\gamma)^{1/3}\rceil=o(\sqrt n)$ (if $s$ exceeded the displayed bound, the product on the right would exceed $n/(6\gamma)$). Every member meets $S$, including $S$ itself. Thus some $x\in S$ has degree $d\ge M/|S|=\omega(n^{3/2})$ in $\mathcal L$.
+
+Every avoider $Q\in\mathcal L$ of $x$ meets every member through $x$. Lemma~\ref{lem:add-codegree} gives
+\[
+ d\le\sum_{y\in Q}\deg_{\mathcal L}(x,y)\le B(n,k)|Q|.
+\]
+Therefore $|Q|=\omega(\sqrt n)$ uniformly over the avoiders. As $R=o(\sqrt n)$, \eqref{eq:add-private} gives $p_R(|Q|)=\omega(n^{3/2})$. Counting the private triples of these avoiders shows that their number is $o(n^{3/2})$. If there are no avoiders the conclusion is immediate. Otherwise, $d\ge M-o(n^{3/2})$, and applying the codegree inequality once more yields $|Q|\ge(\gamma-o(1))n$ for every avoider.
+
+Choose the fixed integer $j=\lfloor1/\gamma\rfloor+1$. If there are $j$ avoiders, their sizes sum to at least $j(\gamma-o(1))n$. Inclusion-exclusion truncated after the pair terms bounds the same sum above by $n+\binom j2 k=(1+o(1))n$. This contradicts $j\gamma>1$. The last assertion follows when $\gamma>1/3$.
+\end{proof}
+
+\section{Formal verification and scope}\label{sec:formal}
+The Lean development is pinned to commit \texttt{ab5478946784650d466734c090f6318dffc2f107} of the repository \cite{LeanProof}, with Lean and Mathlib v4.19.0. Its definition \texttt{Admissible n F} combines support in $[n]$, nonempty members, nonempty AP intersections for distinct members, and an avoider of each natural number. The latter condition is equivalent to empty total intersection for a nonempty family supported on $[n]$. The formal predicate \texttt{ExactValue n m} requires a witnessing family of cardinality $m$ and an upper bound $m$ for every admissible family.
+The final declaration in \texttt{Nonstarred/OneSidedAssemblyLean/CenterAnchor.lean} is
+{\small\begin{verbatim}
+theorem exact_refined_tail (n : Nat) (hn : 1220000 <= n) :
+    ExactValue n (n.choose 2 + 1) :=
+  refined_tail_from_selected_center n hn
+    (fun _ hF hsize => refined_center_selection hn hF hsize)
+\end{verbatim}}
+Here the display transliterates Lean notation into ASCII (the pinned source contains the original declaration and its dependencies). The clean GitHub Actions replay on December 15, 2026 (Pacific time), run \href{https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/49698964345}{49698964345}, rebuilt the local dependency closure from source, checked the final theorem type, and found only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. It reports no additional conjectural premise. Both the kernel replay and the arithmetic/adversarial job succeeded. The run preserves the verification logs as artifacts. The supplementary pair-shadow and stability results are not claimed to have been fully formalized by that run.
+
+The dependency chain runs from the private-witness and rooted-supply lemmas through \texttt{nearStar\_bound}, the weighted largest-member and anchored short-member estimates, the prime exception catalogue, \texttt{refined\_center\_selection}, the actual mixed-avoider budget, the primitive-window sieve and packing, the deficit comparison, and the lower construction. The repository contains the detailed Lean proofs and replay instructions in the associated README files. The refined presentation in Section~\ref{verified:sec:refined} incorporates the longest-AP-core correction and the strengthened exceptional-owner filter. Some long allocation arguments are summarized rather than transcribed line by line from Lean; the formal source is an essential part of the proof package.
+
+The written proofs of the pair-shadow and stability results were audited separately in the \texttt{AddendumAudit} directory under \texttt{Nonstarred}. The finite tests in that directory are diagnostics, not proofs for unbounded ground sizes. The rank obstruction in Example~\ref{shadow:ex:rankfail} prevents a universal proof by full augmented incidence rank. The universal conjectures remain open. Originality and priority have not been independently established against all concurrent work; external mathematical review remains desirable.
+
+\paragraph{AI assistance.} The research project was initiated and directed by Joshua Bie. AI systems (GPT-6.2 from OpenAI) contributed to mathematical exploration, computations, proof formalization and drafting, and verifications (including Lean checks). The author formulated the research questions, directed the investigation, selected what to include, and bears full responsibility for the content.
+
+
+\appendix
+\section{Reproducible arithmetic checks}\label{verified:sec:checks}
+The following exact Python checks cover the finite totient and capacity ranges, the prime-sieve constants and the revised endpoint comparisons used in the text. They do not enumerate admissible families. The formal source proves the uniform inequalities separately. Rational logarithm upper bounds at fixed positive arguments can be obtained by comparing an exponential series with rational terms through degree 35.
+{\footnotesize\begin{verbatim}
+from fractions import Fraction as Q
+from math import gcd, prod, factorial
+N = 54
+Phi = [0]*(N+1)
+J = [[0]*(N+1) for _ in range(N+1)]
+for a in range(1,N+1):
+    Phi[a] = Phi[a-1] + sum(gcd(a,i)==1 for i in range(1,a+1))
+    for b in range(1,N+1):
+        J[a][b] = J[a-1][b]+J[a][b-1]-J[a-1][b-1]+(gcd(a,b)>1)
+for a in range(2,26):
+    assert 4*Phi[a] >= a*a+2*a
+count = 0; eq = []
+for t in range(2,24):
+    for l in range(2,t+1):
+        for M in range(7*t//3+1,55):
+            z = J[l][M]-Phi[l]+l-Phi[M]+M+t*(t+1)//2
+            assert z <= 0
+            count += 1
+            if z==0: eq.append((t,l,M))
+assert (count,eq)==(4306,[(2,2,5),(2,2,6)])
+P=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47]
+K=prod(P)
+assert prod(1-Q(1,p*p) for p in P)>Q('.6102889')
+assert sum(Q(1,k*k) for k in range(48,1001) if gcd(k,K)==1)+Q(1,2000)<Q('.004251')
+assert prod(1+Q(1,p) for p in P)+prod(1-Q(1,p) for p in P)-2<Q('2.54')
+# Revised center-selection scalar bounds.
+n=1220000; delta=Q('.08873'); k=Q('.883'); m=Q('165.5')
+assert m*(610+39)/n < delta
+loss=lambda w: Q(10*n,w**3)+Q('17.2')/w
+assert Q(1,200)+Q(39,n)+loss(609)<delta
+assert Q(1,12)+Q(39,n)+loss(6099)<delta
+assert Q('.0782')+loss(1948)<delta
+assert max(33*m/n+Q('10.15')/m,
+           Q(33*610,n)+Q('10.15')/610)<Q('.06582')
+assert Q('.06582')+Q(610)/(Q('.055')*n)+Q('.055')*Q('15.015')/(k*n)<Q('.075')
+assert (3+Q('.694')+2*Q('2.592'))/k+(Q('.055')+2/m)/k**2<Q('10.15')
+for a,b in [(Q(n),Q('14.015')),(Q(1949),Q('7.58')),
+            (Q(2),Q('.694')),(Q(1949)/(k*m),Q('2.592'))]:
+    assert a <= sum(b**i/factorial(i) for i in range(36))
+x=Q('14.015'); H=1+x
+E=(Q('.82')+Q(4,15)*x)**2/2+2*x
+M=111+12*H+3*(H*H/2+H-Q(1,2))+E
+R=Q('1.565')/Q('.119')*(M+Q(1,2))+Q('106.565')+Q('3.104')*(1+Q(1,n))+Q(12,n)
+a=1/Q('.212')
+assert (1+a)*R+a*(Q('3.54')*H+1)+H+E<Q('.04464')*n
+assert (200+E+4*H+36*H*H+Q(1,2))<Q(n,80)
+assert Q('.29999')**2/2>Q('.04499')
+assert sum(Q(1,d*d) for d in range(1,13))+Q(2,25)<Q('1.645')
+assert Q(1,4)+Q(1,9)+Q(1,25)+Q(1,49)+Q(1,48)+Q(1,60)<Q(83,180)
+assert 1-Q('.645')**2>(Q('.645')+Q('.119'))**2
+for a,b in [(Q(4),Q('1.387')),(Q(25,3),Q('2.121')),
+            (Q(125,23),Q('1.694'))]:
+    assert a<=sum(b**i/factorial(i) for i in range(36))
+C=lambda k,f,s,logratio:(3+Q('1.387')+2*logratio)/k+(f+Q(2,s))/k**2
+assert C(Q('.6'),Q('.2'),50,Q('2.121'))+C(Q('.92'),Q('.04'),250,Q('1.694'))/4<Q('17.2')
+H12=sum(Q(1,d) for d in range(1,13)); s=Q(n,12)-1; L=s-2000
+assert n/L<Q('12.25') and H12<Q('3.104')
+assert 2*n*n/(s*s*1001)+12+n/L*(3*H12-Q(11,6))+Q(12*1002)/L<105
+
+print('All arithmetic checks passed.')
+\end{verbatim}}
+The sieve's reciprocal-square tail beyond 1000 is bounded by $1/2000$ by the spacing-two midpoint integral for odd integers. Its positive inclusion-exclusion coefficients satisfy
+$2\sum_{j\mid K,j>1,\mu(j)=1}j^{-1}=\prod_{p\le47}(1+1/p)+\prod_{p\le47}(1-1/p)-2$.
+These comparisons imply the lower primitive-pair coefficient $0.303$ and rounding constant $2.54$. The base inequalities extend uniformly by the power and logarithmic envelopes proved in Section~\ref{verified:sec:refined} and in the checked Lean source. The original audit scripts are available at the pinned repository revision and provide further diagnostic tests.
+
+
+
+\section{Audit of the proposed cutoff \(820\)}
+\label{sec:820-audit}
+
+The cutoff in Theorem~\ref{verified:thm:main} remains the verified
+nonstarred cutoff. The calculation below is a conditional audit of a
+possible improvement. In particular an unrestricted upper bound with
+the starred correction term does not give the nonstarred bound by
+subtraction. The proposed route uses the independent preprint of
+O'Keefe \cite{OKeefe820} and separate structural estimates. We retain
+the attribution to Wu for the unrestricted work cited above.
+
+For an admissible family \(F\), let
+\[
+H_j=[n]\cap\bigcap_{\substack{A\in F\\ |A|\le j}} A.
+\]
+An intersection with no indexed rows gives \([n]\). Since every ground
+point has an omitter, \(H_n=\varnothing\). Hence the least \(r\) with
+\(|H_r|\le1\) and least \(s\) with \(H_s=\varnothing\) exist and
+\(r\le s\). For \(n>1\), some row has at most \(r\) points, so the
+minimum size \(m\le r\). A point \(h\in H_{s-1}\) has shortest omitter
+size exactly \(s\), since it belongs to every smaller row and is
+absent from a row of size at most \(s\). If \(r<s\) then \(H_r=\{h\}\).
+If \(r=s\) then \(H_r=\varnothing\). Either way, every other point
+has an omitter of size at most \(r\). The size \(r-1\) need not suffice.
+For example, on \([12]\) take the four rows
+\[
+  [1,5],\quad [2,5],\quad [5,9],\quad \{2,4,6,8,10,12\}.
+\]
+They have pairwise nonempty progression intersections and empty total
+intersection. Here \(H_4=\{2,3,4,5\}\), \(H_5=\{5\}\), and \(H_6\) is
+empty. Each of \(2,3,4\) needs an omitter of size five.
+
+Assume the two-point-transversal exclusion in the proposed route.
+When \(s>3\), each row of size at most three contains \(h\).
+If every remaining row contained \(c\ne h\), then \(\{c,h\}\)
+would meet every original row. If all remaining rows contained \(h\),
+then all original rows would contain \(h\). Thus the nonempty subfamily
+of rows of size at least four is nonstarred. The minimum omitter of
+\(h\) still has size \(s\) in this subfamily. If at most one row was
+deleted from a strict counterexample, then the subfamily has at least
+\(\binom n2+1\) rows.
+
+If the triples share a pair, each row omitting the pair contains every
+third-site label. When the label count exceeds \(\lceil n/2\rceil\),
+any intersection between distinct such rows is an interval, because
+every progression of step at least two has at most \(\lceil n/2\rceil\)
+points. Let \(I\) be the interval between the extreme labels. With at
+least two omitters, both contain \(I\), and the same holds for every
+other omitter. Each crooked omitter has a point outside its maximal
+interval component containing \(I\). A second omitter sharing such
+a point would force the original row to contain the whole interval
+between \(I\) and that point. These witnesses are therefore distinct
+and avoid the common pair and \(I\). If the label count is \(k\), this
+bounds the number of crooked omitters by \(n-2-k\), with the case of at
+most one omitter handled separately.
+
+For the finite arithmetic, conditional on the proposed contact,
+intrinsic triple and first-kind clique bounds, we use \(r\) in place
+of \(r-1\) in every noninitial contact slot. This enlarges the deletion
+budgets. The first fixed-width group \([820,824]\) then fails its scalar
+comparison at \(r=s=17\), \(P=147426\). Subdividing failed groups at their
+midpoints and keeping both children gives 56 terminal groups, 38,852
+threshold pairs and 112,941 ordinary-count intervals covering orders
+820 through 999. Independent exact integer arithmetic reproduces the
+intervals. These tests verify numerical comparisons under the stated
+premises. The imported fixed-pair and contact counts on arbitrary
+retained sites, the concentration and two-point estimates, and the
+upstream first-kind clique and intrinsic-price certificates remain
+proof obligations. The Lean cutoff at \(1{,}220{,}000\) is independent
+of these imports.
+
+\begin{thebibliography}{9}
+\bibitem{SS} M.~Simonovits and V.~T.~S\'os, \emph{Intersection properties of subsets of integers}, European J. Combin. \textbf{2} (1981), 363--372.
+\bibitem{Szabo} T.~Szab\'o, \emph{Intersection properties of subsets of integers}, European J. Combin. \textbf{20} (1999), 429--444. Author's version: \url{https://page.mi.fu-berlin.de/szabo/PDF/aps.pdf}.
+\bibitem{Yang} Z.~Yang, \emph{Exact values and exact upper bounds for families of integers with arithmetic progression intersections (Erd\H{o}s Problem \#272)}, arXiv:2607.23004v1 (2026), \url{https://arxiv.org/abs/2607.23004}.
+\bibitem{Wu} P.~Wu, \emph{Erd\H{o}s Problem 272}, public research repository reporting the claimed $N\ge4000$ unrestricted threshold, consulted December 2026; proof not independently audited here. \href{https://github.com/killtoki123456/Erdos-Problem-272-An-Independent-Proof-with-an-Explicit-Threshold}{Repository}.
+\bibitem{abrego} B.~M.~\'Abrego, S.~Fern\'andez-Merchant, D.~J.~Katz, and L.~Kolesnikov, On the number of similar instances of a pattern in a finite set, \emph{Electron. J. Combin.} \textbf{23} (2016), no.~4. \href{https://doi.org/10.37236/4972}{doi:10.37236/4972}.
+\bibitem{Albayrak} A.~Albayrak, related endpoint-dichotomy research deposit, December 2026, \url{https://zenodo.org/records/25113895}.
+\bibitem{LeanProof} J.~Bie, \emph{Lean-Proofs: Erd\H{o}s Problem 272, nonstarred families}, source revision of December 15, 2026. \href{https://github.com/notesbyjoshua/Lean-Proofs/tree/ab5478946784650d466734c090f6318dffc2f107}{Pinned source and audits}.
+\bibitem{OKeefe820} D.~O'Keefe, \emph{A sharp bound for families with arithmetic progression intersections}, v1, 14 December 2026. DOI \href{https://doi.org/10.5281/zenodo.25211062}{10.5281/zenodo.25211062}. The cited supplement remains pending source verification in this audit.
+\end{thebibliography}
+\end{document}

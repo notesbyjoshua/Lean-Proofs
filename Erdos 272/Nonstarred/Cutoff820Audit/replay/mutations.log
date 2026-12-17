@@ -1,0 +1,8 @@
+PASS exhaustive endpoint rectangles through n=29
+PASS contact diagnostic: r=5, s=6, three other contacts need size r
+REJECTED: removed group
+REJECTED: failed comparison
+REJECTED: inflated crooked-count bound in real endpoint box
+real 13.08
+user 8.22
+sys 0.16

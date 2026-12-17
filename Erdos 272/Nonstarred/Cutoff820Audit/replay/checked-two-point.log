@@ -1,0 +1,18 @@
+PASS through 300 worst -518 cases 530100
+PASS through 350 worst -354 cases 31840575
+PASS through 400 worst -354 cases 73583550
+PASS through 450 worst -354 cases 127259025
+PASS through 500 worst -354 cases 194367000
+PASS through 550 worst -354 cases 276407475
+PASS through 600 worst -354 cases 374880450
+PASS through 650 worst -354 cases 491285925
+PASS through 700 worst -354 cases 627123900
+PASS through 750 worst -354 cases 783894375
+PASS through 800 worst -354 cases 963097350
+PASS through 850 worst -354 cases 1166232825
+PASS through 900 worst -354 cases 1394800800
+PASS through 950 worst -354 cases 1650301275
+PASS 1928267250 comparisons; worst -354 at 301 6 37 90
+real 154.69
+user 134.31
+sys 2.58
