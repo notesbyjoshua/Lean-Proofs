@@ -1,0 +1,125 @@
+import Nonstarred.Cutoff820.Coverage
+import Nonstarred.Cutoff820.GenuineStock
+import Nonstarred.Cutoff820.ShortCore820.ExactException
+import Mathlib.Data.Nat.Sqrt
+
+namespace Erdos272.Nonstarred.Cutoff820
+
+open Finset
+
+def sqrtOmitterCap (n : ℕ) : ℕ := Nat.sqrt (729*n/400)
+
+def shortCoreScalar (n t : ℕ) : ℕ :=
+  genuineStock n+(sqrtOmitterCap n+3*t-2)*n+t*reducedExceptionBound n
+
+private theorem icc_sum_to_list (a b : ℕ) (f : ℕ → ℕ) :
+    (∑ k ∈ Icc a b, f k) = ((List.range' a (b+1-a)).map f).sum := by
+  rw [Nat.Icc_eq_range',Finset.sum_def]
+  change ((↑(List.range' a (b+1-a)) : Multiset ℕ).map f).sum = _
+  rw [Multiset.map_coe,Multiset.sum_coe]
+
+private theorem short_core_scalar_mono {a b t : ℕ} (hab : a ≤ b) :
+    shortCoreScalar a t ≤ shortCoreScalar b t := by
+  have hN := Nat.sub_le_sub_right hab 1
+  have hIc (k u v : ℕ) (h : u ≤ v) : Icc k u ⊆ Icc k v :=
+    fun _ hx => mem_Icc.mpr ⟨(mem_Icc.mp hx).1,(mem_Icc.mp hx).2.trans h⟩
+  have hg : genuineStock a ≤ genuineStock b := by
+    unfold genuineStock
+    refine (sum_le_sum (g := fun d => (((b-1)/d+2)^2/4-3)) ?_).trans
+      (sum_le_sum_of_subset_of_nonneg (hIc _ _ _ (Nat.div_le_div_right hN))
+        (fun _ _ _ => Nat.zero_le _))
+    intro d _
+    exact Nat.sub_le_sub_right (Nat.div_le_div_right
+      (Nat.pow_le_pow_left (Nat.add_le_add_right (Nat.div_le_div_right hN) 2) 2)) 3
+  have he : reducedExceptionBound a ≤ reducedExceptionBound b := by
+    unfold reducedExceptionBound
+    apply Nat.add_le_add
+    · apply Nat.mul_le_mul_left
+      exact (sum_le_sum (fun _ _ => Nat.div_le_div_right hN)).trans
+        (sum_le_sum_of_subset_of_nonneg (hIc _ _ _ hab) (fun _ _ _ => Nat.zero_le _))
+    · exact Nat.div_le_div_right (Nat.mul_le_mul_left 17 hN)
+  have hs : sqrtOmitterCap a ≤ sqrtOmitterCap b :=
+    Nat.sqrt_le_sqrt (Nat.div_le_div_right (Nat.mul_le_mul_left 729 hab))
+  unfold shortCoreScalar
+  exact Nat.add_le_add (Nat.add_le_add hg (Nat.mul_le_mul
+    (Nat.sub_le_sub_right (Nat.add_le_add_right hs _) _) hab)) (Nat.mul_le_mul_left _ he)
+
+private theorem short_core_scalar_from_groups {groups : List (ℕ × ℕ)} {lo hi n t lossDiv : ℕ}
+    (hgroup : consecutiveIntervals lo hi groups = true)
+    (hcheck : groups.all (fun g => decide
+      (shortCoreScalar g.2 t ≤ g.1*(g.1-1)/2+1+g.1^2/lossDiv)) = true)
+    (hl : lo ≤ n) (hh : n < hi) :
+    shortCoreScalar n t ≤ n.choose 2+1+n^2/lossDiv := by
+  obtain ⟨g,hg,ha,hb⟩ := consecutiveIntervals_sound hgroup hl hh
+  have hk := List.all_eq_true.mp hcheck g hg
+  have hk' := of_decide_eq_true hk
+  rw [Nat.choose_two_right]
+  exact (short_core_scalar_mono hb).trans (hk'.trans
+    (Nat.add_le_add (Nat.add_le_add_right (Nat.div_le_div_right
+      (Nat.mul_le_mul ha (Nat.sub_le_sub_right ha 1))) _) (Nat.div_le_div_right
+        (Nat.pow_le_pow_left ha 2))))
+
+private def pairCoreGroups : List (ℕ × ℕ) :=
+  [(820,820), (821,821), (822,822), (823,824), (825,826), (827,828),
+   (829,830), (831,832), (833,834), (835,836), (837,838), (839,840),
+   (841,842), (843,844), (845,846), (847,848), (849,851), (852,854),
+   (855,858), (859,862), (863,866), (867,870), (871,875), (876,879),
+   (880,884), (885,889), (890,894), (895,900), (901,906), (907,913),
+   (914,920), (921,927), (928,935), (936,944), (945,953), (954,963),
+   (964,973), (974,984), (985,996), (997,1009), (1010,1022), (1023,1036),
+   (1037,1052), (1053,1068), (1069,1086), (1087,1105), (1106,1125), (1126,1147),
+   (1148,1170), (1171,1195), (1196,1221), (1222,1250), (1251,1280), (1281,1313),
+   (1314,1348), (1349,1349)]
+
+private def tripleCoreGroups : List (ℕ × ℕ) :=
+  [(1088,1088), (1089,1089), (1090,1090), (1091,1091), (1092,1092), (1093,1093),
+   (1094,1094), (1095,1095), (1096,1096), (1097,1098), (1099,1100), (1101,1102),
+   (1103,1104), (1105,1106), (1107,1108), (1109,1110), (1111,1112), (1113,1114),
+   (1115,1116), (1117,1118), (1119,1120), (1121,1122), (1123,1125), (1126,1128),
+   (1129,1131), (1132,1134), (1135,1138), (1139,1142), (1143,1146), (1147,1151),
+   (1152,1156), (1157,1161), (1162,1166), (1167,1172), (1173,1178), (1179,1185),
+   (1186,1192), (1193,1200), (1201,1209), (1210,1218), (1219,1227), (1228,1237),
+   (1238,1248), (1249,1260), (1261,1272), (1273,1285), (1286,1299), (1300,1314),
+   (1315,1330), (1331,1347), (1348,1349)]
+
+private def enclosedCoreGroups : List (ℕ × ℕ) :=
+  [(820,825), (826,831), (832,837), (838,844), (845,851), (852,859),
+   (860,868), (869,877), (878,887), (888,898), (899,910), (911,923),
+   (924,937), (938,952), (953,968), (969,986), (987,1007), (1008,1029),
+   (1030,1053), (1054,1079), (1080,1087)]
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem short_core_scalar_two {n : ℕ} (hl : 820 ≤ n) (hh : n < 1350) :
+    shortCoreScalar n 2 ≤ n.choose 2+1 := by
+  simpa only [Nat.div_zero,Nat.add_zero] using short_core_scalar_from_groups (groups := pairCoreGroups) (lossDiv := 0)
+    (t := 2) (by decide +kernel) (by
+      simp only [pairCoreGroups, List.all_cons, List.all_nil, Bool.and_eq_true, decide_eq_true_eq]
+      simp only [shortCoreScalar,genuineStock,reducedExceptionBound,icc_sum_to_list]
+      repeat' first | apply And.intro | decide +kernel) hl hh
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem short_core_scalar_three {n : ℕ} (hl : 1088 ≤ n) (hh : n < 1350) :
+    shortCoreScalar n 3 ≤ n.choose 2+1 := by
+  simpa only [Nat.div_zero,Nat.add_zero] using short_core_scalar_from_groups (groups := tripleCoreGroups) (lossDiv := 0)
+    (t := 3) (by decide +kernel) (by
+      simp only [tripleCoreGroups, List.all_cons, List.all_nil, Bool.and_eq_true, decide_eq_true_eq]
+      simp only [shortCoreScalar,genuineStock,reducedExceptionBound,icc_sum_to_list]
+      repeat' first | apply And.intro | decide +kernel) hl hh
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+theorem short_core_scalar_enclosed {n : ℕ} (hl : 820 ≤ n) (hh : n < 1088) :
+    shortCoreScalar n 3 ≤ n.choose 2+1 + n^2/40 := by
+  exact short_core_scalar_from_groups (groups := enclosedCoreGroups) (lossDiv := 40)
+    (t := 3) (by decide +kernel) (by
+      simp only [enclosedCoreGroups, List.all_cons, List.all_nil, Bool.and_eq_true, decide_eq_true_eq]
+      simp only [shortCoreScalar,genuineStock,reducedExceptionBound,icc_sum_to_list]
+      repeat' first | apply And.intro | decide +kernel) hl hh
+
+#print axioms short_core_scalar_two
+#print axioms short_core_scalar_three
+#print axioms short_core_scalar_enclosed
+
+end Erdos272.Nonstarred.Cutoff820

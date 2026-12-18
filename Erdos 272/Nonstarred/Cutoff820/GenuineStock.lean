@@ -423,10 +423,13 @@ theorem genuine_stock_nine_saving {n : ℕ} (hn : 820 ≤ n) :
 #print axioms genuine_stock_nine_saving
 #print axioms genuine_ap_stock_at_least_bound
 
-theorem genuine_ap_stock_bound {n : ℕ} {F S : Finset (Finset ℕ)}
+theorem genuine_ap_stock_bound_with_savings {n : ℕ} {saving : ℕ → ℕ} {F S : Finset (Finset ℕ)}
     (hF : Admissible n F) (hSF : S ⊆ F)
-    (hS : ∀ A ∈ S, 3 ≤ A.card ∧ NonemptyAP A) :
-    S.card ≤ genuineStock n := by
+    (hS : ∀ A ∈ S, 3 ≤ A.card ∧ NonemptyAP A)
+    (hsave : ∀ d ∈ Icc 1 ((n-1)/2), ∀ T ⊆ S,
+      (∀ A ∈ T, 3 ≤ A.card ∧ APWithStep A d) →
+      T.card+saving d ≤ ((n-1)/d+2)^2/4-3) :
+    S.card + (∑ d ∈ Icc 1 ((n-1)/2), saving d) ≤ genuineStock n := by
   classical
   have existsStep A : ∃ d : ℕ, A ∈ S →
       d ∈ Icc 1 ((n-1)/2) ∧ APWithStep A d := by
@@ -443,13 +446,21 @@ theorem genuine_ap_stock_bound {n : ℕ} {F S : Finset (Finset ℕ)}
   have hpartition : S.card = ∑ j ∈ Icc 1 ((n-1)/2), (S.filter (fun A => d A = j)).card := by
     simp only [card_eq_sum_ones]
     exact (sum_fiberwise_of_maps_to (fun A hA => (hd A hA).1) (fun _ => 1)).symm
-  rw [genuineStock,hpartition]
+  rw [genuineStock,hpartition,← sum_add_distrib]
   apply sum_le_sum
   intro j hj
-  apply fixed_step_genuine_stock hF ((filter_subset _ _).trans hSF) (mem_Icc.mp hj).1
+  apply hsave j hj _ (filter_subset _ _)
   intro A hA
   obtain ⟨hAS,he⟩ := mem_filter.mp hA
   exact ⟨(hS A hAS).1,he ▸ (hd A hAS).2⟩
+
+theorem genuine_ap_stock_bound {n : ℕ} {F S : Finset (Finset ℕ)}
+    (hF : Admissible n F) (hSF : S ⊆ F)
+    (hS : ∀ A ∈ S, 3 ≤ A.card ∧ NonemptyAP A) :
+    S.card ≤ genuineStock n := by
+  simpa using genuine_ap_stock_bound_with_savings (saving := fun _ => 0) hF hSF hS
+    (fun d hd T hTS hT => by
+      simpa using fixed_step_genuine_stock hF (hTS.trans hSF) (mem_Icc.mp hd).1 hT)
 
 theorem genuine_stock_log_bound {n : ℕ} (hn : 3 ≤ n) :
     (genuineStock n : ℝ) ≤ (329/800)*(n : ℝ)^2 + n * Real.log (n/2) + 1 := by

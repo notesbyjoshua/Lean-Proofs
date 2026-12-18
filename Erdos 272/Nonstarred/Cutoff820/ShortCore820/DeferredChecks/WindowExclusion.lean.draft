@@ -1,0 +1,111 @@
+import Nonstarred.Cutoff820.LargeExclusiveSplit
+import Nonstarred.Cutoff820.ShortCore820.ScalarWindow
+import Nonstarred.Cutoff820.CrossContactGeometry.IntervalStock
+
+namespace Erdos272.Nonstarred.Cutoff820
+
+open Finset
+
+private theorem admissible_members_meet_for_window {n : ℕ} {F : Finset (Finset ℕ)}
+    {A B : Finset ℕ} (hF : Admissible n F) (hA : A ∈ F) (hB : B ∈ F) :
+    (A ∩ B).Nonempty := by
+  by_cases h : A = B
+  · simpa [h] using nonempty_iff_ne_empty.mpr (hF.1.2 B hB)
+  · exact nonempty_iff_ne_empty.mpr (nonemptyAP_ne_empty (hF.1.1.2 A hA B hB h))
+
+theorem singleton_short_core_finite_count {n c t loss : ℕ}
+    {F : Finset (Finset ℕ)} {W B : Finset ℕ} (hn : n < 1350)
+    (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (ht : t = 2 ∨ t = 3) (hWF : W ∈ F) (hW : W.card ≤ t) (hcW : c ∈ W)
+    (hshort : ∀ x ∈ W.erase c, ∃ D ∈ F, D.card ≤ 3 ∧ c ∈ D ∧ x ∉ D)
+    (hBF : B ∈ F) (hcB : c ∉ B)
+    (hstock : ∀ S ⊆ F, (∀ A ∈ S, 3 ≤ A.card ∧ NonemptyAP A) →
+      S.card+loss ≤ genuineStock n) :
+    F.card+loss ≤ genuineStock n+(B.card+3*t-2)*n+t*reducedExceptionBound n := by
+  let E := reducedExceptionBound n
+  have hslots x (hx : x ∈ Icc 1 n) :
+      ((exceptionSlots n x n).card : ℝ) ≤ (E : ℝ) := by
+    exact_mod_cast (exception_slots_floor_bound hx).trans
+      (floor_exception_le_reduced (show n ≤ 1349 by omega))
+  have hcrooked := singleton_short_core_crooked_count hF hc hWF hshort hBF hcB hslots
+  have hk : (crookedMembers F).card ≤ B.card*n+(W.erase c).card*(2*n+E)+E := by
+    exact_mod_cast hcrooked
+  have he : (W.erase c).card ≤ t-1 := by
+    rw [card_erase_of_mem hcW]
+    omega
+  have hwood := family_count_with_stock_loss hF
+    (fun A hA => admissible_members_meet_for_window hF hA hWF) hstock
+  have hcalc : B.card*n+(t-1)*(2*n+E)+E+genuineStock n+t*n =
+      genuineStock n+(B.card+3*t-2)*n+t*reducedExceptionBound n := by
+    have hsub : B.card+3*t-2 = B.card+(3*t-2) :=
+      Nat.add_sub_assoc (by rcases ht with rfl | rfl <;> decide) _
+    rw [hsub]
+    rcases ht with rfl | rfl <;> dsimp [E] <;> norm_num <;> ring
+  rw [← hcalc]
+  exact hwood.trans (Nat.add_le_add (Nat.add_le_add (hk.trans
+    (Nat.add_le_add_right (Nat.add_le_add (le_refl _)
+      (Nat.mul_le_mul_right _ he)) _)) (le_refl _)) (Nat.mul_le_mul_right n hW))
+
+private theorem singleton_short_core_window_count {n c t loss : ℕ}
+    {F : Finset (Finset ℕ)} {W B : Finset ℕ} (hn : n < 1350)
+    (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (ht : t = 2 ∨ t = 3) (hWF : W ∈ F) (hW : W.card ≤ t) (hcW : c ∈ W)
+    (hshort : ∀ x ∈ W.erase c, ∃ D ∈ F, D.card ≤ 3 ∧ c ∈ D ∧ x ∉ D)
+    (hBF : B ∈ F) (hcB : c ∉ B) (hB : 400*B.card^2 ≤ 729*n)
+    (hstock : ∀ S ⊆ F, (∀ A ∈ S, 3 ≤ A.card ∧ NonemptyAP A) →
+      S.card+loss ≤ genuineStock n) :
+    F.card+loss ≤ shortCoreScalar n t := by
+  have hcap : B.card ≤ sqrtOmitterCap n := Nat.le_sqrt'.mpr
+    ((Nat.le_div_iff_mul_le (by decide : 0 < 400)).mpr (by simpa only [Nat.mul_comm 400] using hB))
+  have h := singleton_short_core_finite_count hn hF hc ht hWF hW hcW hshort hBF hcB hstock
+  unfold shortCoreScalar
+  exact h.trans (Nat.add_le_add_right (Nat.add_le_add_left (Nat.mul_le_mul_right n
+    (Nat.sub_le_sub_right (Nat.add_le_add_right hcap _) _)) _) _)
+
+/-- The two-site short row permits the square-root omitter bound across the whole window. -/
+theorem singleton_short_core_pair_window {n c : ℕ}
+    {F : Finset (Finset ℕ)} {W B : Finset ℕ} (hn : 820 ≤ n) (hn' : n < 1350)
+    (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hWF : W ∈ F) (hW : W.card ≤ 2) (hcW : c ∈ W)
+    (hshort : ∀ x ∈ W.erase c, ∃ D ∈ F, D.card ≤ 3 ∧ c ∈ D ∧ x ∉ D)
+    (hBF : B ∈ F) (hcB : c ∉ B) (hB : 400*B.card^2 ≤ 729*n) :
+    F.card ≤ n.choose 2+1 := by
+  have h := singleton_short_core_window_count (t := 2) (loss := 0) hn' hF hc
+    (Or.inl rfl) hWF hW hcW hshort hBF hcB hB (by
+      intro S hSF hS
+      simpa using genuine_ap_stock_bound hF hSF hS)
+  exact (by simpa using h : F.card ≤ shortCoreScalar n 2).trans (short_core_scalar_two hn hn')
+
+/-- In the upper part of the window the same omitter bound covers triple short rows. -/
+theorem singleton_short_core_triple_window {n c : ℕ}
+    {F : Finset (Finset ℕ)} {W B : Finset ℕ} (hn : 1088 ≤ n) (hn' : n < 1350)
+    (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hWF : W ∈ F) (hW : W.card ≤ 3) (hcW : c ∈ W)
+    (hshort : ∀ x ∈ W.erase c, ∃ D ∈ F, D.card ≤ 3 ∧ c ∈ D ∧ x ∉ D)
+    (hBF : B ∈ F) (hcB : c ∉ B) (hB : 400*B.card^2 ≤ 729*n) :
+    F.card ≤ n.choose 2+1 := by
+  have h := singleton_short_core_window_count (t := 3) (loss := 0) hn' hF hc
+    (Or.inr rfl) hWF hW hcW hshort hBF hcB hB (by
+      intro S hSF hS
+      simpa using genuine_ap_stock_bound hF hSF hS)
+  exact (by simpa using h : F.card ≤ shortCoreScalar n 3).trans (short_core_scalar_three hn hn')
+
+/-- In the lower part of the window an outer-third omitter supplies the missing genuine stock loss. -/
+theorem singleton_short_core_enclosed_window {n c : ℕ}
+    {F : Finset (Finset ℕ)} {W B D : Finset ℕ} (hn : 820 ≤ n) (hn' : n < 1088)
+    (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hWF : W ∈ F) (hW : W.card ≤ 3) (hcW : c ∈ W)
+    (hshort : ∀ x ∈ W.erase c, ∃ D ∈ F, D.card ≤ 3 ∧ c ∈ D ∧ x ∉ D)
+    (hBF : B ∈ F) (hcB : c ∉ B) (hB : 400*B.card^2 ≤ 729*n)
+    (hD : D ∈ F) (hDr : D ⊆ Icc 1 (n/3) ∨ D ⊆ Icc (n+1-n/3) n) :
+    F.card ≤ n.choose 2+1 := by
+  have h := singleton_short_core_window_count (t := 3) (loss := n^2/40) (by omega)
+    hF hc (Or.inr rfl) hWF hW hcW hshort hBF hcB hB (fun S hSF hS =>
+      genuine_stock_saves_outer_third hn hF hSF hS hD hDr)
+  exact Nat.le_of_add_le_add_right (h.trans (short_core_scalar_enclosed hn hn'))
+
+#print axioms singleton_short_core_pair_window
+#print axioms singleton_short_core_triple_window
+#print axioms singleton_short_core_enclosed_window
+
+end Erdos272.Nonstarred.Cutoff820

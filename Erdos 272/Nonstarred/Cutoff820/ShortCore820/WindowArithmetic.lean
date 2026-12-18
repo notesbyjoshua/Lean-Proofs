@@ -1,0 +1,4 @@
+import Nonstarred.Cutoff820.ShortCore820.ArithmeticPairs
+import Nonstarred.Cutoff820.ShortCore820.ArithmeticTriples
+import Nonstarred.Cutoff820.ShortCore820.ArithmeticHoles
+import Nonstarred.Cutoff820.ShortCore820.ArithmeticRootedPairs

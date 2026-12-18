@@ -395,47 +395,50 @@ theorem large_exclusive_no_counterexample_at_820 {n u v : ℕ}
 #print axioms family_14_8_scalar_at_820
 #print axioms large_exclusive_no_counterexample_at_820
 
-private theorem log_820_le_seven : Real.log (820 : ℝ) ≤ 7 := by
-  have h : (820 : ℚ) ≤ ∑ i ∈ range 27, (7 : ℚ)^i/i.factorial := by decide +kernel
+private theorem log_820_le_twenty_seven_fourths : Real.log (820 : ℝ) ≤ 27/4 := by
+  have h : (820 : ℚ) ≤ ∑ i ∈ range 27, (27/4 : ℚ)^i/i.factorial := by decide +kernel
   have hr := (Rat.cast_le (K := ℝ)).mpr h
   push_cast at hr
-  have he := hr.trans (Real.sum_le_exp_of_nonneg (x := 7) (by norm_num) 27)
+  have he := hr.trans (Real.sum_le_exp_of_nonneg (x := 27/4) (by norm_num) 27)
   rwa [← Real.exp_log (by norm_num : (0 : ℝ) < 820),Real.exp_le_exp] at he
 
-private theorem exception_slots_at_820 {n c : ℕ} (hn : 820 ≤ n) (hc : c ∈ Icc 1 n) :
-    ((exceptionSlots n c n).card : ℝ) ≤ (n : ℝ)^2/46 := by
+private theorem exception_slots_scaled {n c : ℕ} {base a : ℝ}
+    (hn : 120 ≤ n) (hc : c ∈ Icc 1 n) (hbase : 0 < base)
+    (hbn : base ≤ (n : ℝ)) (ha : 2 ≤ a) (hlogBase : Real.log base ≤ a) :
+    ((exceptionSlots n c n).card : ℝ) ≤
+      ((2*a+(82/100+(4/15)*a)^2/2)/base)*(n : ℝ)^2 := by
   classical
-  let z := Real.sqrt ((n : ℝ)/820)
-  have hnR : (820 : ℝ) ≤ n := by exact_mod_cast hn
+  let z := Real.sqrt ((n : ℝ)/base)
   have hn0 : 0 ≤ (n : ℝ) := by positivity
   have hz0 : 0 ≤ z := Real.sqrt_nonneg _
   have hz1 : 1 ≤ z := by
-    have h : (1 : ℝ) ≤ (n : ℝ)/820 := by linarith
+    have h : (1 : ℝ) ≤ (n : ℝ)/base := (one_le_div hbase).2 hbn
     simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt h
-  have hz2 : z^2 = (n : ℝ)/820 := Real.sq_sqrt (by positivity)
+  have hz2 : z^2 = (n : ℝ)/base := Real.sq_sqrt (div_nonneg hn0 hbase.le)
   have hzz : z ≤ z^2 := by
     have hm := mul_le_mul_of_nonneg_right hz1 hz0
     simpa only [one_mul,pow_two] using hm
-  have hlog : Real.log (n : ℝ) ≤ 7*z := by
-    have harg : 0 < (n : ℝ)/820 := by positivity
+  have hlog : Real.log (n : ℝ) ≤ a*z := by
+    have harg : 0 < (n : ℝ)/base := div_pos (hbase.trans_le hbn) hbase
     have hs := Real.log_le_sub_one_of_pos (show 0 < z by linarith)
-    change Real.log (Real.sqrt ((n : ℝ)/820)) ≤ z-1 at hs
+    change Real.log (Real.sqrt ((n : ℝ)/base)) ≤ z-1 at hs
     rw [Real.log_sqrt harg.le] at hs
-    rw [show (n : ℝ) = 820*((n : ℝ)/820) by ring,Real.log_mul (by norm_num) harg.ne']
-    linarith only [hs,log_820_le_seven,hz1]
+    rw [show (n : ℝ) = base*((n : ℝ)/base) by field_simp,Real.log_mul hbase.ne' harg.ne']
+    nlinarith only [hs,hlogBase,mul_nonneg (sub_nonneg.mpr ha) (sub_nonneg.mpr hz1)]
   have hH := harmonic_le_one_add_log n
-  have hd : ((divisibleExceptionSlots n c).card : ℝ) ≤ 14*(n : ℝ)*z^2 := by
+  have hd : ((divisibleExceptionSlots n c).card : ℝ) ≤ (2*a)*(n : ℝ)*z^2 := by
     have h := divisible_exception_slots_bound hc
     push_cast at h
-    have hh : (harmonic n : ℝ)-1 ≤ 7*z^2 := by linarith only [hH,hlog,hzz]
+    have hlin := mul_le_mul_of_nonneg_left hzz (show 0 ≤ a by linarith)
+    have hh : (harmonic n : ℝ)-1 ≤ a*z^2 := by linarith only [hH,hlog,hlin]
     exact h.trans ((mul_le_mul_of_nonneg_left hh (show 0 ≤ 2*(n : ℝ) by positivity)).trans_eq (by ring))
   let P := ∑ p ∈ primeSteps n, (1 : ℝ)/(p : ℝ)
   have hp0 : 0 ≤ P := by dsimp [P]; positivity
-  have hp := prime_reciprocal_log_bound (show 120 ≤ n by omega)
-  have hP : P ≤ (403/150)*z := by
+  have hp := prime_reciprocal_log_bound hn
+  have hP : P ≤ (82/100+(4/15)*a)*z := by
     change P ≤ 82/100+(4/15)*Real.log (n : ℝ) at hp
-    linarith only [hp,hlog,hz1]
-  have hP2 : P^2 ≤ (403/150 : ℝ)^2*z^2 :=
+    nlinarith only [hp,hlog,hz1]
+  have hP2 : P^2 ≤ (82/100+(4/15)*a)^2*z^2 :=
     (pow_le_pow_left₀ hp0 hP 2).trans_eq (by ring)
   have hprime := prime_exception_slots_bound (t := n) hc
   change ((primeExceptionSlots n c n).card : ℝ) ≤ (n : ℝ)/2*P^2 at hprime
@@ -443,14 +446,39 @@ private theorem exception_slots_at_820 {n c : ℕ} (hn : 820 ≤ n) (hc : c ∈ 
   have hE : ((exceptionSlots n c n).card : ℝ) ≤
       (divisibleExceptionSlots n c).card+(primeExceptionSlots n c n).card := by
     exact_mod_cast card_union_le (divisibleExceptionSlots n c) (primeExceptionSlots n c n)
-  rw [hz2] at hd hpr
-  nlinarith only [hE,hd,hpr,sq_nonneg (n : ℝ)]
+  calc
+    _ ≤ (2*a)*(n : ℝ)*z^2 + (n : ℝ)/2*((82/100+(4/15)*a)^2*z^2) :=
+      hE.trans (add_le_add hd hpr)
+    _ = _ := by rw [hz2]; ring
 
-private theorem crooked_rows_hit_budget_at_820 {n c : ℕ} {F S : Finset (Finset ℕ)}
-    {B : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+private theorem exception_slots_at_820 {n c : ℕ} (hn : 820 ≤ n) (hc : c ∈ Icc 1 n) :
+    ((exceptionSlots n c n).card : ℝ) ≤ (n : ℝ)^2/48 := by
+  have hb : (820 : ℝ) ≤ n := by exact_mod_cast hn
+  have h := exception_slots_scaled (by omega) hc (by norm_num) hb (by norm_num)
+    log_820_le_twenty_seven_fourths
+  refine h.trans ?_
+  rw [div_eq_mul_inv ((n : ℝ)^2), mul_comm ((n : ℝ)^2)]
+  exact mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg (n : ℝ))
+
+private theorem exception_slots_at_1350 {n c : ℕ} (hn : 1350 ≤ n) (hc : c ∈ Icc 1 n) :
+    ((exceptionSlots n c n).card : ℝ) ≤ (n : ℝ)^2/73 := by
+  have hb : (1350 : ℝ) ≤ n := by exact_mod_cast hn
+  have hlog : Real.log (1350 : ℝ) ≤ 29/4 := by
+    have h : (1350 : ℚ) ≤ ∑ i ∈ range 27, (29/4 : ℚ)^i/i.factorial := by decide +kernel
+    have hr := (Rat.cast_le (K := ℝ)).mpr h
+    push_cast at hr
+    have he := hr.trans (Real.sum_le_exp_of_nonneg (x := 29/4) (by norm_num) 27)
+    rwa [← Real.exp_log (by norm_num : (0 : ℝ) < 1350),Real.exp_le_exp] at he
+  have h := exception_slots_scaled (by omega) hc (by norm_num) hb (by norm_num) hlog
+  refine h.trans ?_
+  rw [div_eq_mul_inv ((n : ℝ)^2), mul_comm ((n : ℝ)^2)]
+  exact mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg (n : ℝ))
+
+private theorem crooked_rows_hit_budget_with_slots {n c : ℕ} {F S : Finset (Finset ℕ)}
+    {B : Finset ℕ} (hF : Admissible n F) (hc : c ∈ Icc 1 n)
     (hS : S ⊆ rootedMembers (crookedMembers F) c) (hBc : c ∉ B)
     (hB : ∀ A ∈ S, (A ∩ B).Nonempty) :
-    (S.card : ℝ) ≤ (B.card : ℝ)*n+(n : ℝ)^2/46 := by
+    S.card ≤ B.card*n+(exceptionSlots n c n).card := by
   classical
   let G := S.filter (fun A => hittingDefect A B c)
   let E := S \ G
@@ -515,9 +543,24 @@ private theorem crooked_rows_hit_budget_at_820 {n c : ℕ} {F S : Finset (Finset
     rw [card_product,Nat.card_Icc,Nat.add_sub_cancel] at hT
     exact hGC.trans (hZ.trans hT)
   have htotal : E.card+G.card = S.card := card_sdiff_add_card_eq_card hGS
-  have htotalR : (S.card : ℝ) ≤ (B.card : ℝ)*n+(exceptionSlots n c n).card := by
-    exact_mod_cast (show S.card ≤ B.card*n+(exceptionSlots n c n).card by omega)
-  exact htotalR.trans (add_le_add_left (exception_slots_at_820 hn hc) _)
+  omega
+
+private theorem crooked_rows_hit_budget_48_at_820 {n c : ℕ} {F S : Finset (Finset ℕ)}
+    {B : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hS : S ⊆ rootedMembers (crookedMembers F) c) (hBc : c ∉ B)
+    (hB : ∀ A ∈ S, (A ∩ B).Nonempty) :
+    (S.card : ℝ) ≤ (B.card : ℝ)*n+(n : ℝ)^2/48 := by
+  have h : (S.card : ℝ) ≤ (B.card : ℝ)*n+(exceptionSlots n c n).card := by
+    exact_mod_cast crooked_rows_hit_budget_with_slots hF hc hS hBc hB
+  exact h.trans (add_le_add_left (exception_slots_at_820 hn hc) _)
+
+private theorem crooked_rows_hit_budget_at_820 {n c : ℕ} {F S : Finset (Finset ℕ)}
+    {B : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hS : S ⊆ rootedMembers (crookedMembers F) c) (hBc : c ∉ B)
+    (hB : ∀ A ∈ S, (A ∩ B).Nonempty) :
+    (S.card : ℝ) ≤ (B.card : ℝ)*n+(n : ℝ)^2/46 := by
+  have h := crooked_rows_hit_budget_48_at_820 hn hF hc hS hBc hB
+  nlinarith only [h,sq_nonneg (n : ℝ)]
 
 private theorem admissible_members_meet {n : ℕ} {F : Finset (Finset ℕ)}
     {A B : Finset ℕ} (hF : Admissible n F) (hA : A ∈ F) (hB : B ∈ F) :
@@ -634,12 +677,13 @@ theorem two_point_small_omitters_no_counterexample_at_820 {n u v : ℕ}
   rw [Nat.choose_two_right]
   omega
 
-/-- A transversal of at most three points with a short omitter at each point
-excludes a counterexample at every order at least 820. -/
-theorem three_point_transversal_with_short_omitters_at_820 {n : ℕ}
+/-- At most three transversal points suffice when their chosen omitters
+have combined size at most eleven. -/
+theorem three_point_transversal_with_small_total_omitters_at_820 {n : ℕ}
     {F : Finset (Finset ℕ)} {W : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F)
     (hWU : W ⊆ Icc 1 n) (hw : W.card ≤ 3) (hmeet : ∀ A ∈ F, (A ∩ W).Nonempty)
-    (havoid : ∀ c ∈ W, ∃ B ∈ F, B.card ≤ 3 ∧ c ∉ B) :
+    (B : ℕ → Finset ℕ) (havoid : ∀ c ∈ W, B c ∈ F ∧ c ∉ B c)
+    (hBsum : (∑ c ∈ W, (B c).card) ≤ 11) :
     F.card ≤ n.choose 2+1 := by
   classical
   let K := crookedMembers F
@@ -651,24 +695,22 @@ theorem three_point_transversal_with_short_omitters_at_820 {n : ℕ}
     obtain ⟨c,hc⟩ := hmeet A (mem_filter.mp hA).1
     obtain ⟨hcA,hcW⟩ := mem_inter.mp hc
     exact mem_biUnion.mpr ⟨c,hcW,mem_filter.mpr ⟨hA,hcA⟩⟩
-  have hbudget c (hc : c ∈ W) : ((R c).card : ℝ) ≤ 3*n+(n : ℝ)^2/46 := by
-    obtain ⟨B,hB,hsize,hmiss⟩ := havoid c hc
-    have hh := crooked_rows_hit_budget_at_820 hn hF (hWU hc)
-      (S := R c) (B := B) (fun _ h => h) hmiss (fun A hA =>
+  have hbudget c (hc : c ∈ W) : ((R c).card : ℝ) ≤ ((B c).card : ℝ)*n+(n : ℝ)^2/48 := by
+    obtain ⟨hB,hmiss⟩ := havoid c hc
+    exact crooked_rows_hit_budget_48_at_820 hn hF (hWU hc)
+      (S := R c) (B := B c) (fun _ h => h) hmiss (fun A hA =>
         admissible_members_meet hF (mem_filter.mp (mem_filter.mp hA).1).1 hB)
-    have hR : (B.card : ℝ) ≤ 3 := by exact_mod_cast hsize
-    exact hh.trans (add_le_add_right (mul_le_mul_of_nonneg_right hR (by positivity)) _)
-  have hK : (K.card : ℝ) ≤ 9*n+3*(n : ℝ)^2/46 := by
+  have hK : (K.card : ℝ) ≤ 11*n+3*(n : ℝ)^2/48 := by
     have hc : K.card ≤ ∑ c ∈ W, (R c).card :=
       (card_le_card hcover).trans card_biUnion_le
     have hcR : (K.card : ℝ) ≤ ∑ c ∈ W, ((R c).card : ℝ) := by exact_mod_cast hc
     have hWR : (W.card : ℝ) ≤ 3 := by exact_mod_cast hw
-    calc
-      _ ≤ ∑ _ ∈ W, (3*n+(n : ℝ)^2/46) := hcR.trans (sum_le_sum hbudget)
-      _ ≤ 3*(3*n+(n : ℝ)^2/46) := by
-        rw [sum_const,nsmul_eq_mul]
-        exact mul_le_mul_of_nonneg_right hWR (by positivity)
-      _ = _ := by ring
+    have hBS : (∑ c ∈ W, ((B c).card : ℝ)) ≤ 11 := by exact_mod_cast hBsum
+    have hs := hcR.trans (sum_le_sum hbudget)
+    rw [sum_add_distrib,← sum_mul,sum_const,nsmul_eq_mul] at hs
+    have hm := mul_le_mul_of_nonneg_right hBS (show (0 : ℝ) ≤ n by positivity)
+    have hm' := mul_le_mul_of_nonneg_right hWR (show (0 : ℝ) ≤ (n : ℝ)^2/48 by positivity)
+    linarith only [hs,hm,hm']
   have hP : P.card ≤ genuineStock n := by
     apply genuine_ap_stock_bound hF ((filter_subset _ _).trans sdiff_subset)
     intro A hA
@@ -702,6 +744,25 @@ theorem three_point_transversal_with_short_omitters_at_820 {n : ℕ}
   rw [Nat.choose_two_right]
   omega
 
+theorem three_point_transversal_with_short_omitters_at_820 {n : ℕ}
+    {F : Finset (Finset ℕ)} {W : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F)
+    (hWU : W ⊆ Icc 1 n) (hw : W.card ≤ 3) (hmeet : ∀ A ∈ F, (A ∩ W).Nonempty)
+    (havoid : ∀ c ∈ W, ∃ B ∈ F, B.card ≤ 3 ∧ c ∉ B) :
+    F.card ≤ n.choose 2+1 := by
+  classical
+  have hx c : ∃ B : Finset ℕ, c ∈ W → B ∈ F ∧ B.card ≤ 3 ∧ c ∉ B := by
+    by_cases h : c ∈ W
+    · obtain ⟨B,hB⟩ := havoid c h
+      exact ⟨B,fun _ => hB⟩
+    · exact ⟨∅,fun hc => (h hc).elim⟩
+  choose B hB using hx
+  refine three_point_transversal_with_small_total_omitters_at_820 hn hF hWU hw hmeet B
+    (fun c hc => ⟨(hB c hc).1,(hB c hc).2.2⟩) ?_
+  calc
+    _ ≤ ∑ _ ∈ W, (3 : ℕ) := sum_le_sum (fun c hc => (hB c hc).2.1)
+    _ = W.card*3 := sum_const_nat (fun _ _ => rfl)
+    _ ≤ 11 := by omega
+
 theorem short_core_empty_at_three_no_counterexample_at_820 {n : ℕ}
     {F : Finset (Finset ℕ)} {W : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F)
     (hW : W ∈ F) (hw : W.card ≤ 3)
@@ -726,9 +787,893 @@ theorem counterexample_short_core_three_nonempty {n : ℕ} {F : Finset (Finset �
     (fun c hc => homit c (mem_Icc.mpr (hF.1.1.1 W hW c hc))))) hlarge
 
 #print axioms counterexample_short_core_three_nonempty
+#print axioms three_point_transversal_with_small_total_omitters_at_820
 #print axioms three_point_transversal_with_short_omitters_at_820
 #print axioms short_core_empty_at_three_no_counterexample_at_820
 #print axioms two_point_small_omitters_no_counterexample_at_820
+
+/-- Separate the short stock from genuine progressions of length at least three.
+Any uniform loss in the latter is retained in the family bound. -/
+theorem family_count_with_stock_loss {n loss : ℕ} {F : Finset (Finset ℕ)} {W : Finset ℕ}
+    (hF : Admissible n F) (hmeet : ∀ A ∈ F, (A ∩ W).Nonempty)
+    (hstock : ∀ S ⊆ F, (∀ A ∈ S, 3 ≤ A.card ∧ NonemptyAP A) →
+      S.card+loss ≤ genuineStock n) :
+    F.card+loss ≤ (crookedMembers F).card+genuineStock n+W.card*n := by
+  classical
+  let K := crookedMembers F
+  let P := (F \ K).filter (fun A => 3 ≤ A.card)
+  let J := (F \ K).filter (fun A => ¬ 3 ≤ A.card)
+  have hP : P.card+loss ≤ genuineStock n := by
+    apply hstock P ((filter_subset _ _).trans sdiff_subset)
+    intro A hA
+    obtain ⟨hAK,hcard⟩ := mem_filter.mp hA
+    exact ⟨hcard,Classical.byContradiction (fun he =>
+      (mem_sdiff.mp hAK).2 (mem_filter.mpr ⟨(mem_sdiff.mp hAK).1,he⟩))⟩
+  have hJ := short_family_contact_bound hF (S := J) (W := W)
+    ((filter_subset _ _).trans sdiff_subset)
+    (fun A hA => hmeet A ((mem_sdiff.mp (mem_filter.mp hA).1).1))
+    (fun _ hA => Nat.lt_of_not_ge (mem_filter.mp hA).2)
+  have hsplit₁ : P.card+J.card = (F \ K).card := filter_card_add_filter_neg_card_eq_card _
+  have hsplit₂ : (F \ K).card+K.card=F.card :=
+    card_sdiff_add_card_eq_card (filter_subset _ _)
+  have hcount : F.card = K.card+P.card+J.card := by omega
+  change F.card+loss ≤ K.card+genuineStock n+W.card*n
+  omega
+
+private theorem family_bound_of_crooked_envelope {n m : ℕ} {a b : ℝ}
+    {F : Finset (Finset ℕ)} {W : Finset ℕ} (hm : 820 ≤ m) (hn : m ≤ n) (hF : Admissible n F)
+    (ha : 0 ≤ a) (hmargin : a+86/10 ≤ (1/2-329/800-1/820-b)*(m : ℝ))
+    (hw : W.card ≤ 3) (hmeet : ∀ A ∈ F, (A ∩ W).Nonempty)
+    (hK : ((crookedMembers F).card : ℝ) ≤ a*n+b*(n : ℝ)^2) :
+    F.card ≤ n.choose 2+1 := by
+  have hcount := family_count_with_stock_loss (loss := 0) hF hmeet (by
+    intro S hSF hS
+    simpa using genuine_ap_stock_bound hF hSF hS)
+  have hcountR : (F.card : ℝ) ≤
+      ((crookedMembers F).card : ℝ)+genuineStock n+(W.card : ℝ)*n := by
+    simp only [Nat.add_zero] at hcount
+    exact_mod_cast hcount
+  have hwR : (W.card : ℝ) ≤ 3 := by exact_mod_cast hw
+  have hWn := mul_le_mul_of_nonneg_right hwR (show (0 : ℝ) ≤ n by positivity)
+  have hstock := genuine_stock_log_bound (show 3 ≤ n by omega)
+  have hmR : (820 : ℝ) ≤ m := by exact_mod_cast hm
+  have hmnR : (m : ℝ) ≤ n := by exact_mod_cast hn
+  have hlogN := mul_le_mul_of_nonneg_left (log_half_at_820 (hm.trans hn))
+    (show (0 : ℝ) ≤ n by positivity)
+  let δ : ℝ := 1/2-329/800-1/820-b
+  change a+86/10 ≤ δ*(m : ℝ) at hmargin
+  have hδ : 0 ≤ δ := by
+    by_contra! hneg
+    have hh := mul_neg_of_neg_of_pos hneg (show (0 : ℝ) < m by linarith)
+    exact (not_lt_of_ge ((show 0 ≤ a+86/10 by positivity).trans hmargin)) hh
+  have hmN := mul_le_mul_of_nonneg_right
+    (hmargin.trans (mul_le_mul_of_nonneg_left hmnR hδ)) (show (0 : ℝ) ≤ n by positivity)
+  dsimp [δ] at hmN
+  have hR : 2*(F.card : ℝ) ≤ (n : ℝ)*((n : ℝ)-1)+2 := by
+    nlinarith only [hK,hcountR,hWn,hstock,hlogN,hmN]
+  have hsub : (↑(n-1 : ℕ) : ℝ) = (n : ℝ)-1 := by
+    simpa only [Nat.cast_one] using (Nat.cast_sub (show 1 ≤ n by omega) :
+      (↑(n-1 : ℕ) : ℝ) = ↑n - ↑(1 : ℕ))
+  rw [← hsub] at hR
+  have hNat : 2*F.card ≤ n*(n-1)+2 := by exact_mod_cast hR
+  rw [Nat.choose_two_right]
+  omega
+
+private theorem family_bound_of_moderate_crooked_budget_at_820 {n : ℕ}
+    {F : Finset (Finset ℕ)} {W : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F)
+    (hw : W.card ≤ 3) (hmeet : ∀ A ∈ F, (A ∩ W).Nonempty)
+    (hK : ((crookedMembers F).card : ℝ) ≤ n+(3/40)*(n : ℝ)^2) :
+    F.card ≤ n.choose 2+1 := by
+  apply family_bound_of_crooked_envelope (m := 820) (a := 1) (b := 3/40)
+    le_rfl hn hF (by norm_num) (by norm_num) hw hmeet
+  simpa only [one_mul] using hK
+
+private theorem family_bound_of_crooked_budget_at_820 {n : ℕ}
+    {F : Finset (Finset ℕ)} {W : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F)
+    (hw : W.card ≤ 3) (hmeet : ∀ A ∈ F, (A ∩ W).Nonempty)
+    (hK : ((crookedMembers F).card : ℝ) ≤ 4*n+(n : ℝ)^2/46) :
+    F.card ≤ n.choose 2+1 := by
+  apply family_bound_of_moderate_crooked_budget_at_820 hn hF hw hmeet
+  have hnR : (820 : ℝ) ≤ n := by exact_mod_cast hn
+  have hquad := mul_nonneg (show 0 ≤ (n : ℝ) by positivity)
+    (show 0 ≤ (n : ℝ)-820 by linarith)
+  nlinarith only [hK,hquad,hnR]
+
+private theorem common_crooked_pair_budget {n u v : ℕ} {F S : Finset (Finset ℕ)}
+    (hn : 820 ≤ n) (hF : Admissible n F) (hu : u ∈ Icc 1 n) (huv : u ≠ v)
+    (hS : S ⊆ crookedMembers F) (hpair : ∀ A ∈ S, u ∈ A ∧ v ∈ A) :
+    (S.card : ℝ) ≤ n+(n : ℝ)^2/46 := by
+  have hh := crooked_rows_hit_budget_at_820 hn hF hu (S := S) (B := {v})
+    (fun A hA => mem_filter.mpr ⟨hS hA,(hpair A hA).1⟩)
+    (by simpa only [mem_singleton] using huv)
+    (fun A hA => ⟨v,mem_inter.mpr ⟨(hpair A hA).2,mem_singleton_self _⟩⟩)
+  simpa only [card_singleton,Nat.cast_one,one_mul] using hh
+
+private theorem convex_exclusive_crooked_count {n u v : ℕ} {F : Finset (Finset ℕ)}
+    (hF : Admissible n F)
+    (hconvex : ∀ A ∈ F, ∀ B ∈ F, u ∈ A → v ∉ A → u ∈ B → v ∉ B → A ≠ B →
+      ∀ x ∈ A ∩ B, ∀ y ∈ A ∩ B, Icc x y ⊆ A ∩ B) :
+    (exclusiveAt F u v).card ≤ n := by
+  classical
+  have h := shared_interval_witness_bound (a := u) (b := u) (U := Icc 1 n)
+    (S := exclusiveAt F u v) le_rfl
+    (fun A hA x hx => mem_Icc.mpr (hF.1.1.1 A (mem_filter.mp hA).1 x hx))
+    (fun A hA x hx => by
+      have he : x = u := by obtain ⟨hl,hr⟩ := mem_Icc.mp hx; omega
+      rw [he]
+      exact (mem_filter.mp hA).2.2.1)
+    (fun A hA => (mem_filter.mp hA).2.1)
+    (fun A hA B hB hne =>
+      hconvex A (mem_filter.mp hA).1 B (mem_filter.mp hB).1
+        (mem_filter.mp hA).2.2.1 (mem_filter.mp hA).2.2.2
+        (mem_filter.mp hB).2.2.1 (mem_filter.mp hB).2.2.2 hne)
+  exact h.trans (by simpa only [Nat.card_Icc,Nat.add_sub_cancel] using
+    (card_le_card (sdiff_subset : (Icc 1 n \ Icc u u) ⊆ Icc 1 n)))
+
+/-- When pairwise intersections of rows exclusive to either anchor are intervals,
+the exclusive crooked counts are linear, independent of the omitter sizes. -/
+theorem two_point_convex_exclusive_no_counterexample_at_820 {n u v : ℕ}
+    {F : Finset (Finset ℕ)} (hn : 820 ≤ n) (hF : Admissible n F)
+    (hu : u ∈ Icc 1 n) (huv : u ≠ v)
+    (hcover : ∀ A ∈ F, u ∈ A ∨ v ∈ A)
+    (hconvex : ∀ a b : ℕ, (a = u ∧ b = v) ∨ (a = v ∧ b = u) →
+      ∀ A ∈ F, ∀ B ∈ F, a ∈ A → b ∉ A → a ∈ B → b ∉ B → A ≠ B →
+        ∀ x ∈ A ∩ B, ∀ y ∈ A ∩ B, Icc x y ⊆ A ∩ B) :
+    F.card ≤ n.choose 2+1 := by
+  classical
+  let K := crookedMembers F
+  let C := K.filter (fun A => u ∈ A ∧ v ∈ A)
+  let X := exclusiveAt F u v
+  let Y := exclusiveAt F v u
+  have hC := common_crooked_pair_budget hn hF hu huv
+    (S := C) (filter_subset _ _) (fun A hA => (mem_filter.mp hA).2)
+  have hX := convex_exclusive_crooked_count hF (hconvex u v (Or.inl ⟨rfl,rfl⟩))
+  have hY := convex_exclusive_crooked_count hF (hconvex v u (Or.inr ⟨rfl,rfl⟩))
+  have hsub : K ⊆ C ∪ X ∪ Y := by
+    intro A hA
+    obtain ⟨hAF,hNA⟩ := mem_filter.mp hA
+    by_cases hx : u ∈ A
+    · by_cases hy : v ∈ A
+      · exact mem_union_left _ (mem_union_left _ (mem_filter.mpr ⟨hA,hx,hy⟩))
+      · exact mem_union_left _ (mem_union_right _ (mem_filter.mpr ⟨hAF,hNA,hx,hy⟩))
+    · exact mem_union_right _ (mem_filter.mpr ⟨hAF,hNA,(hcover A hAF).resolve_left hx,hx⟩)
+  have hsum := (card_le_card hsub).trans ((card_union_le _ _).trans
+    (Nat.add_le_add_right (card_union_le _ _) _))
+  have hsumR : (K.card : ℝ) ≤ (C.card : ℝ)+X.card+Y.card := by exact_mod_cast hsum
+  have hXR : (X.card : ℝ) ≤ n := by exact_mod_cast hX
+  have hYR : (Y.card : ℝ) ≤ n := by exact_mod_cast hY
+  refine family_bound_of_crooked_budget_at_820 hn hF (W := {u,v}) (card_le_two.trans (by decide)) ?_ ?_
+  · intro A hA
+    rcases hcover A hA with h | h
+    · exact ⟨u,mem_inter.mpr ⟨h,by simp⟩⟩
+    · exact ⟨v,mem_inter.mpr ⟨h,by simp⟩⟩
+  · change (K.card : ℝ) ≤ _
+    linarith only [hsumR,hC,hXR,hYR]
+
+/-- One convex exclusive class and one small witness suffice. The other
+anchor's omitters have no size restriction. -/
+theorem two_point_one_convex_exclusive_no_counterexample_at_820 {n u v : ℕ}
+    {F : Finset (Finset ℕ)} {B : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F)
+    (hu : u ∈ Icc 1 n) (hcover : ∀ A ∈ F, u ∈ A ∨ v ∈ A)
+    (hB : B ∈ F) (hBu : u ∉ B) (hsmall : 20*B.card ≤ n)
+    (hconvex : ∀ A ∈ F, ∀ D ∈ F, v ∈ A → u ∉ A → v ∈ D → u ∉ D → A ≠ D →
+      ∀ x ∈ A ∩ D, ∀ y ∈ A ∩ D, Icc x y ⊆ A ∩ D) :
+    F.card ≤ n.choose 2+1 := by
+  classical
+  let K := crookedMembers F
+  let X := rootedMembers K u
+  let Y := exclusiveAt F v u
+  have hXF : X ⊆ F := (filter_subset _ _).trans (filter_subset _ _)
+  have hX := crooked_rows_hit_budget_48_at_820 hn hF hu (S := X) (B := B)
+    (fun _ h => h) hBu (fun A hA => admissible_members_meet hF (hXF hA) hB)
+  have hY := convex_exclusive_crooked_count hF hconvex
+  have hY' : (Y.card : ℝ) ≤ n := by exact_mod_cast hY
+  have hsub : K ⊆ X ∪ Y := by
+    intro A hA
+    obtain ⟨hAF,hNA⟩ := mem_filter.mp hA
+    by_cases hx : u ∈ A
+    · exact mem_union_left _ (mem_filter.mpr ⟨hA,hx⟩)
+    · exact mem_union_right _ (mem_filter.mpr ⟨hAF,hNA,(hcover A hAF).resolve_left hx,hx⟩)
+  have hc : (K.card : ℝ) ≤ (X.card : ℝ)+Y.card := by
+    exact_mod_cast (card_le_card hsub).trans (card_union_le _ _)
+  have hBR : 20*(B.card : ℝ) ≤ n := by exact_mod_cast hsmall
+  have hm := mul_le_mul_of_nonneg_right hBR (show (0 : ℝ) ≤ n by positivity)
+  refine family_bound_of_moderate_crooked_budget_at_820 hn hF (W := {u,v})
+    (card_le_two.trans (by decide)) ?_ ?_
+  · intro A hA
+    rcases hcover A hA with h | h
+    · exact ⟨u,mem_inter.mpr ⟨h,by simp⟩⟩
+    · exact ⟨v,mem_inter.mpr ⟨h,by simp⟩⟩
+  · change (K.card : ℝ) ≤ _
+    nlinarith only [hX,hY',hc,hm,sq_nonneg (n : ℝ)]
+
+theorem large_avoiders_no_counterexample_at_820 {n c : ℕ}
+    {F : Finset (Finset ℕ)} (hn : 820 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hsize : ∀ A ∈ F, c ∉ A → n ≤ A.card+(3*n+2)/10) :
+    F.card ≤ n.choose 2+1 := by
+  exact nearStar_bound hF hc (h := (3*n+2)/10) (by omega) (by omega) hsize
+
+/-- Long triple labels bound the rows avoiding both anchors. The two
+single-anchor classes have a separate interval-intersection hypothesis. -/
+theorem long_triple_labels_with_convex_exclusive_no_counterexample_at_820 {n u v : ℕ}
+    {F : Finset (Finset ℕ)} {L : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F)
+    (hu : u ∈ Icc 1 n) (huv : u ≠ v) (hL : (n+1)/2 < L.card)
+    (htriples : ∀ z ∈ L, ({u,v,z} : Finset ℕ) ∈ F)
+    (hconvex : ∀ a b : ℕ, (a = u ∧ b = v) ∨ (a = v ∧ b = u) →
+      ∀ A ∈ F, ∀ B ∈ F, a ∈ A → b ∉ A → a ∈ B → b ∉ B → A ≠ B →
+        ∀ x ∈ A ∩ B, ∀ y ∈ A ∩ B, Icc x y ⊆ A ∩ B) :
+    F.card ≤ n.choose 2+1 := by
+  classical
+  let K := crookedMembers F
+  let C := K.filter (fun A => u ∈ A ∧ v ∈ A)
+  let X := exclusiveAt F u v
+  let Y := exclusiveAt F v u
+  let Z := K.filter (fun A => u ∉ A ∧ v ∉ A)
+  have hZF : Z ⊆ F := (filter_subset _ _).trans (filter_subset _ _)
+  have hC := common_crooked_pair_budget hn hF hu huv
+    (S := C) (filter_subset _ _) (fun A hA => (mem_filter.mp hA).2)
+  have hX := convex_exclusive_crooked_count hF (hconvex u v (Or.inl ⟨rfl,rfl⟩))
+  have hY := convex_exclusive_crooked_count hF (hconvex v u (Or.inr ⟨rfl,rfl⟩))
+  have hZ : Z.card ≤ n := by
+    refine (long_label_crooked_bound (U := Icc 1 n) hF hZF hL ?_).trans ?_
+    · intro A hA
+      obtain ⟨hAK,huA,hvA⟩ := mem_filter.mp hA
+      refine ⟨?_,fun z hz => mem_Icc.mpr (hF.1.1.1 A (hZF hA) z hz),
+        (mem_filter.mp hAK).2⟩
+      intro z hz
+      obtain ⟨w,hw⟩ := admissible_members_meet hF (hZF hA) (htriples z hz)
+      obtain ⟨hwA,hwT⟩ := mem_inter.mp hw
+      simp only [mem_insert,mem_singleton] at hwT
+      rcases hwT with rfl | rfl | rfl
+      · exact (huA hwA).elim
+      · exact (hvA hwA).elim
+      · exact hwA
+    · simp only [Nat.card_Icc,Nat.add_sub_cancel]
+      omega
+  have hsub : K ⊆ C ∪ X ∪ Y ∪ Z := by
+    intro A hA
+    obtain ⟨hAF,hNA⟩ := mem_filter.mp hA
+    by_cases hx : u ∈ A <;> by_cases hy : v ∈ A
+    · exact mem_union_left _ (mem_union_left _ (mem_union_left _ (mem_filter.mpr ⟨hA,hx,hy⟩)))
+    · exact mem_union_left _ (mem_union_left _ (mem_union_right _ (mem_filter.mpr ⟨hAF,hNA,hx,hy⟩)))
+    · exact mem_union_left _ (mem_union_right _ (mem_filter.mpr ⟨hAF,hNA,hy,hx⟩))
+    · exact mem_union_right _ (mem_filter.mpr ⟨hA,hx,hy⟩)
+  have hsum := (card_le_card hsub).trans ((card_union_le _ _).trans
+    (Nat.add_le_add_right ((card_union_le _ _).trans
+      (Nat.add_le_add_right (card_union_le _ _) _)) _))
+  have hsumR : (K.card : ℝ) ≤ (C.card : ℝ)+X.card+Y.card+Z.card := by exact_mod_cast hsum
+  have hXR : (X.card : ℝ) ≤ n := by exact_mod_cast hX
+  have hYR : (Y.card : ℝ) ≤ n := by exact_mod_cast hY
+  have hZR : (Z.card : ℝ) ≤ n := by exact_mod_cast hZ
+  obtain ⟨z,hz⟩ := card_pos.mp (show 0 < L.card by omega)
+  refine family_bound_of_crooked_budget_at_820 hn hF (W := {u,v,z}) ?_
+    (fun A hA => admissible_members_meet hF hA (htriples z hz)) ?_
+  · exact (card_insert_le _ _).trans (Nat.add_le_add_right card_le_two 1)
+  · change (K.card : ℝ) ≤ _
+    linarith only [hsumR,hC,hXR,hYR,hZR]
+
+theorem long_triple_labels_with_no_single_anchor_rows_at_820 {n u v : ℕ}
+    {F : Finset (Finset ℕ)} {L : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F)
+    (hu : u ∈ Icc 1 n) (huv : u ≠ v) (hL : (n+1)/2 < L.card)
+    (htriples : ∀ z ∈ L, ({u,v,z} : Finset ℕ) ∈ F)
+    (hno : ∀ A ∈ F, u ∈ A ↔ v ∈ A) : F.card ≤ n.choose 2+1 := by
+  apply long_triple_labels_with_convex_exclusive_no_counterexample_at_820
+    hn hF hu huv hL htriples
+  intro a b hAB A hA B hB ha hb haB hbB hne x hx y hy
+  rcases hAB with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+  · exact (hb ((hno A hA).1 ha)).elim
+  · exact (hb ((hno A hA).2 ha)).elim
+
+#print axioms two_point_one_convex_exclusive_no_counterexample_at_820
+#print axioms two_point_convex_exclusive_no_counterexample_at_820
+#print axioms large_avoiders_no_counterexample_at_820
+#print axioms long_triple_labels_with_convex_exclusive_no_counterexample_at_820
+#print axioms long_triple_labels_with_no_single_anchor_rows_at_820
+
+/-- A contact pair forces the absent anchor in any AP containing it
+and the root. Such a pair has at most one owner among the exclusive rows. -/
+def APForcesAnchor (root absent x y : ℕ) : Prop :=
+  ∀ P : Finset ℕ, NonemptyAP P → root ∈ P → x ∈ P → y ∈ P → absent ∈ P
+
+theorem ap_forces_anchor_of_ordered_triple_hull {u v x y : ℕ}
+    (hv : v ∈ tripleHull x u y) : APForcesAnchor u v x y := by
+  intro P hP hu hx hy
+  exact tripleHull_subset_of_AP hP hx hu hy hv
+
+private theorem crooked_rows_with_forced_cross_contacts_at_820 {n u v : ℕ}
+    {F S : Finset (Finset ℕ)} {H : Finset ℕ} {Q : Finset (ℕ × ℕ)}
+    (hn : 820 ≤ n) (hF : Admissible n F) (hu : u ∈ Icc 1 n)
+    (hS : S ⊆ rootedMembers (crookedMembers F) u) (hHu : u ∉ H)
+    (hforce : ∀ q ∈ Q, APForcesAnchor u v q.1 q.2)
+    (hroute : ∀ A ∈ S, (A ∩ H).Nonempty ∨
+      (v ∉ A ∧ ∃ q ∈ Q, q.1 ∈ A ∧ q.2 ∈ A)) :
+    (S.card : ℝ) ≤ (H.card : ℝ)*n+(n : ℝ)^2/48+Q.card := by
+  classical
+  let X := S.filter (fun A => (A ∩ H).Nonempty)
+  let Y := S \ X
+  have hXS : X ⊆ S := filter_subset _ _
+  have hYS : Y ⊆ S := sdiff_subset
+  have hX := crooked_rows_hit_budget_48_at_820 hn hF hu (hXS.trans hS) hHu
+    (fun A hA => (mem_filter.mp hA).2)
+  have hd A (hA : A ∈ Y) : v ∉ A ∧ ∃ q ∈ Q, q.1 ∈ A ∧ q.2 ∈ A :=
+    (hroute A (hYS hA)).resolve_left (fun h => (mem_sdiff.mp hA).2 (mem_filter.mpr ⟨hYS hA,h⟩))
+  have hY : Y.card ≤ Q.card := by
+    have hex A : ∃ q : ℕ × ℕ, A ∈ Y → q ∈ Q ∧ q.1 ∈ A ∧ q.2 ∈ A := by
+      by_cases hA : A ∈ Y
+      · obtain ⟨q,hq⟩ := (hd A hA).2
+        exact ⟨q,fun _ => hq⟩
+      · exact ⟨(0,0),fun h => (hA h).elim⟩
+    choose q hq using hex
+    apply card_le_card_of_injOn q
+    · exact fun A hA => (hq A hA).1
+    · intro A hA D hD he
+      apply Classical.byContradiction
+      intro hne
+      obtain ⟨hAc,huA⟩ := mem_filter.mp (hS (hYS hA))
+      obtain ⟨hDc,huD⟩ := mem_filter.mp (hS (hYS hD))
+      have hAP := hF.1.1.2 A (mem_filter.mp hAc).1 D (mem_filter.mp hDc).1 hne
+      have hqD := (hq D hD).2
+      rw [← he] at hqD
+      have hmem := hforce (q A) (hq A hA).1 _ hAP
+        (mem_inter.mpr ⟨huA,huD⟩) (mem_inter.mpr ⟨(hq A hA).2.1,hqD.1⟩)
+        (mem_inter.mpr ⟨(hq A hA).2.2,hqD.2⟩)
+      exact (hd A hA).1 (mem_inter.mp hmem).1
+  have hY' : (Y.card : ℝ) ≤ Q.card := by exact_mod_cast hY
+  have hsplit : Y.card+X.card=S.card := card_sdiff_add_card_eq_card hXS
+  have hsplit' : (Y.card : ℝ)+X.card=S.card := by exact_mod_cast hsplit
+  linarith only [hX,hY',hsplit']
+
+/-- The intersection of the two opposite omitters is a direct contact.
+If a row misses it, it meets both differences. -/
+theorem opposite_omitter_wings_route {n v : ℕ} {F : Finset (Finset ℕ)}
+    {B D H A : Finset ℕ} {Q : Finset (ℕ × ℕ)} (hF : Admissible n F)
+    (hA : A ∈ F) (hB : B ∈ F) (hD : D ∈ F) (hv : v ∉ A)
+    (hI : (B ∩ D).erase v ⊆ H)
+    (hwings : ∀ x ∈ B \ D, ∀ y ∈ D \ B, x ∈ H ∨ y ∈ H ∨ (x,y) ∈ Q) :
+    (A ∩ H).Nonempty ∨ (v ∉ A ∧ ∃ q ∈ Q, q.1 ∈ A ∧ q.2 ∈ A) := by
+  by_cases h : (A ∩ H).Nonempty
+  · exact Or.inl h
+  obtain ⟨x,hx⟩ := admissible_members_meet hF hA hB
+  obtain ⟨y,hy⟩ := admissible_members_meet hF hA hD
+  obtain ⟨hxA,hxB⟩ := mem_inter.mp hx
+  obtain ⟨hyA,hyD⟩ := mem_inter.mp hy
+  have hxD : x ∉ D := fun hxD =>
+    h ⟨x,mem_inter.mpr ⟨hxA,hI (mem_erase.mpr ⟨fun he => hv (he ▸ hxA),mem_inter.mpr ⟨hxB,hxD⟩⟩)⟩⟩
+  have hyB : y ∉ B := fun hyB =>
+    h ⟨y,mem_inter.mpr ⟨hyA,hI (mem_erase.mpr ⟨fun he => hv (he ▸ hyA),mem_inter.mpr ⟨hyB,hyD⟩⟩)⟩⟩
+  have hQ := (hwings x (mem_sdiff.mpr ⟨hxB,hxD⟩) y (mem_sdiff.mpr ⟨hyD,hyB⟩)).resolve_left
+    (fun hxH => h ⟨x,mem_inter.mpr ⟨hxA,hxH⟩⟩)
+  exact Or.inr ⟨hv,(x,y),hQ.resolve_left (fun hyH => h ⟨y,mem_inter.mpr ⟨hyA,hyH⟩⟩),hxA,hyA⟩
+
+/-- Count crooked rows by their two exclusive contact budgets and the common anchor class. -/
+theorem two_point_crooked_cross_bound_at_820 {n u v : ℕ}
+    {F : Finset (Finset ℕ)} {H K : Finset ℕ} {Q R : Finset (ℕ × ℕ)}
+    (hn : 820 ≤ n) (hF : Admissible n F) (hu : u ∈ Icc 1 n) (hv : v ∈ Icc 1 n)
+    (hcover : ∀ A ∈ F, u ∈ A ∨ v ∈ A)
+    (hHu : u ∉ H) (hvH : v ∈ H) (hKv : v ∉ K)
+    (hQ : ∀ q ∈ Q, APForcesAnchor u v q.1 q.2) (hR : ∀ q ∈ R, APForcesAnchor v u q.1 q.2)
+    (hX : ∀ A ∈ F, u ∈ A → v ∉ A → (A ∩ H).Nonempty ∨
+      ∃ q ∈ Q, q.1 ∈ A ∧ q.2 ∈ A)
+    (hY : ∀ A ∈ F, v ∈ A → u ∉ A → (A ∩ K).Nonempty ∨
+      ∃ q ∈ R, q.1 ∈ A ∧ q.2 ∈ A)
+    : ((crookedMembers F).card : ℝ) ≤
+      ((H.card : ℝ)+K.card)*n+Q.card+R.card+(n : ℝ)^2/24 := by
+  classical
+  let C := crookedMembers F
+  let X := rootedMembers C u
+  let Y := C \ X
+  have hXF : X ⊆ F := (filter_subset _ _).trans (filter_subset _ _)
+  have hYF : Y ⊆ F := sdiff_subset.trans (filter_subset _ _)
+  have hx := crooked_rows_with_forced_cross_contacts_at_820 hn hF hu (S := X)
+    (fun _ h => h) hHu hQ (by
+      intro A hA
+      by_cases hvA : v ∈ A
+      · exact Or.inl ⟨v,mem_inter.mpr ⟨hvA,hvH⟩⟩
+      · rcases hX A (hXF hA) (mem_filter.mp hA).2 hvA with h | h
+        · exact Or.inl h
+        · exact Or.inr ⟨hvA,h⟩)
+  have hnot A (hA : A ∈ Y) : u ∉ A := fun h =>
+    (mem_sdiff.mp hA).2 (mem_filter.mpr ⟨(mem_sdiff.mp hA).1,h⟩)
+  have hvA A (hA : A ∈ Y) : v ∈ A := (hcover A (hYF hA)).resolve_left (hnot A hA)
+  have hy := crooked_rows_with_forced_cross_contacts_at_820 hn hF hv (S := Y)
+    (fun A hA => mem_filter.mpr ⟨(mem_sdiff.mp hA).1,hvA A hA⟩) hKv hR (by
+      intro A hA
+      rcases hY A (hYF hA) (hvA A hA) (hnot A hA) with h | h
+      · exact Or.inl h
+      · exact Or.inr ⟨hnot A hA,h⟩)
+  have hC : (Y.card : ℝ)+X.card=C.card := by
+    exact_mod_cast (show Y.card+X.card=C.card from card_sdiff_add_card_eq_card (filter_subset _ _))
+  change (C.card : ℝ) ≤ _
+  nlinarith only [hx,hy,hC]
+
+/-- A two-point exclusion using forced cross contacts instead of convexity or
+bounds on the sizes of the omitters. The contact condition is local to each anchor. -/
+theorem two_point_forced_cross_contacts_at_820 {n u v : ℕ}
+    {F : Finset (Finset ℕ)} {H K : Finset ℕ} {Q R : Finset (ℕ × ℕ)}
+    (hn : 820 ≤ n) (hF : Admissible n F) (hu : u ∈ Icc 1 n) (hv : v ∈ Icc 1 n)
+    (hcover : ∀ A ∈ F, u ∈ A ∨ v ∈ A)
+    (hHu : u ∉ H) (hvH : v ∈ H) (hKv : v ∉ K)
+    (hQ : ∀ q ∈ Q, APForcesAnchor u v q.1 q.2) (hR : ∀ q ∈ R, APForcesAnchor v u q.1 q.2)
+    (hX : ∀ A ∈ F, u ∈ A → v ∉ A → (A ∩ H).Nonempty ∨
+      ∃ q ∈ Q, q.1 ∈ A ∧ q.2 ∈ A)
+    (hY : ∀ A ∈ F, v ∈ A → u ∉ A → (A ∩ K).Nonempty ∨
+      ∃ q ∈ R, q.1 ∈ A ∧ q.2 ∈ A)
+    (hbudget : 30*((H.card-1+K.card)*n+Q.card+R.card) ≤ n^2) :
+    F.card ≤ n.choose 2+1 := by
+  have hcrooked := two_point_crooked_cross_bound_at_820 hn hF hu hv hcover
+    hHu hvH hKv hQ hR hX hY
+  have hH : 1 ≤ H.card := card_pos.mpr ⟨v,hvH⟩
+  have hcalc : (H.card-1+K.card)*n+Q.card+R.card+n=(H.card+K.card)*n+Q.card+R.card := by
+    have he : H.card+K.card=H.card-1+K.card+1 := by omega
+    rw [he]
+    simp only [Nat.add_mul,Nat.one_mul]
+    omega
+  have hb' : 30*((H.card+K.card)*n+Q.card+R.card) ≤ n^2+30*n := by
+    rw [← hcalc,Nat.mul_add]
+    exact Nat.add_le_add_right hbudget _
+  have hbR : 30*(((H.card : ℝ)+K.card)*n+Q.card+R.card) ≤ (n : ℝ)^2+30*n := by
+    exact_mod_cast hb'
+  refine family_bound_of_moderate_crooked_budget_at_820 hn hF (W := {u,v})
+    (card_le_two.trans (by decide)) ?_ ?_
+  · intro A hA
+    rcases hcover A hA with h | h
+    · exact ⟨u,mem_inter.mpr ⟨h,by simp⟩⟩
+    · exact ⟨v,mem_inter.mpr ⟨h,by simp⟩⟩
+  · nlinarith only [hcrooked,hbR,sq_nonneg (n : ℝ)]
+
+#print axioms opposite_omitter_wings_route
+#print axioms two_point_forced_cross_contacts_at_820
+
+private theorem crooked_avoiders_of_checked_pairs {n : ℕ} {F S Q : Finset (Finset ℕ)}
+    (hF : Admissible n F) (hS : S ⊆ crookedMembers F)
+    (hpairs : ∀ T ∈ Q, T.card = 2 ∧
+      ∀ x ∈ T, ∀ y ∈ T, x < y → FixedPairGap (y-x))
+    (hcover : ∀ A ∈ S, ∃ T ∈ Q, T ⊆ A) :
+    S.card ≤ Q.card*n := by
+  classical
+  let R := fun T => S.filter (fun A => T ⊆ A)
+  have hR (T : Finset ℕ) (hT : T ∈ Q) : (R T).card ≤ n := by
+    obtain ⟨hc,hgap⟩ := hpairs T hT
+    obtain ⟨a,b,hab,rfl⟩ := card_eq_two.mp hc
+    have hlocal {x y : ℕ} (hxy : x < y) (hverified : FixedPairGap (y-x)) :
+        (R {x,y}).card ≤ n := by
+      by_cases hn : (R {x,y}).Nonempty
+      · obtain ⟨A,hA⟩ := hn
+        have hRF : R {x,y} ⊆ F := (filter_subset _ _).trans (hS.trans (filter_subset _ _))
+        have hxA := (mem_filter.mp hA).2 (mem_insert_self _ _)
+        have hyA := (mem_filter.mp hA).2 (by simp : y ∈ ({x,y} : Finset ℕ))
+        have hground A (hA : A ∈ R {x,y}) : A ⊆ Icc 1 n :=
+          fun z hz => mem_Icc.mpr (hF.1.1.1 A (hRF hA) z hz)
+        have h := fixed_pair_verified_gap_board_bound hF hRF hxy hverified
+          (hground A hA hxA) (hground A hA hyA) hground
+          (fun D hD => ⟨(mem_filter.mp hD).2 (by simp : x ∈ ({x,y} : Finset ℕ)),
+            (mem_filter.mp hD).2 (by simp : y ∈ ({x,y} : Finset ℕ))⟩)
+          (fun D hD => (mem_filter.mp (hS (mem_filter.mp hD).1)).2)
+        rw [Nat.card_Icc,Nat.add_sub_cancel] at h
+        omega
+      · simp [not_nonempty_iff_eq_empty.mp hn]
+    rcases lt_or_gt_of_ne hab with hh | hh
+    · exact hlocal hh (hgap a (by simp) b (by simp) hh)
+    · rw [pair_comm]
+      exact hlocal hh (hgap b (by simp) a (by simp) hh)
+  have hsub : S ⊆ Q.biUnion R := by
+    intro A hA
+    obtain ⟨T,hT,hs⟩ := hcover A hA
+    exact mem_biUnion.mpr ⟨T,hT,mem_filter.mpr ⟨hA,hs⟩⟩
+  exact (card_le_card hsub).trans (card_biUnion_le_card_mul _ _ _ hR)
+
+private theorem rooted_short_core_pair_budget_at_820 {n c : ℕ}
+    {F : Finset (Finset ℕ)} {W B : Finset ℕ} {Q : Finset (Finset ℕ)}
+    (hn : 820 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hWF : W ∈ F) (hW : W.card ≤ 3)
+    (hBF : B ∈ F) (hcB : c ∉ B) (hB : 20*B.card ≤ n)
+    (hQ : Q.card ≤ 4)
+    (hpairs : ∀ T ∈ Q, T.card = 2 ∧
+      ∀ x ∈ T, ∀ y ∈ T, x < y → FixedPairGap (y-x))
+    (hcover : ∀ A ∈ F, c ∉ A → ∃ T ∈ Q, T ⊆ A) :
+    F.card ≤ n.choose 2+1 := by
+  classical
+  let K := crookedMembers F
+  let X := rootedMembers K c
+  let Y := K \ X
+  have hKS : K ⊆ F := filter_subset _ _
+  have hXS : X ⊆ F := (filter_subset _ _).trans hKS
+  have hYS : Y ⊆ K := sdiff_subset
+  have hx := crooked_rows_hit_budget_48_at_820 hn hF hc (S := X)
+    (fun _ h => h) hcB (fun A hA => admissible_members_meet hF (hXS hA) hBF)
+  have hy := (crooked_avoiders_of_checked_pairs hF hYS hpairs
+    (fun A hA => hcover A (hKS (hYS hA))
+      (fun h => (mem_sdiff.mp hA).2 (mem_filter.mpr ⟨hYS hA,h⟩)))).trans
+      (Nat.mul_le_mul_right n hQ)
+  have hy' : (Y.card : ℝ) ≤ 4*n := by exact_mod_cast hy
+  have hsplit : (Y.card : ℝ)+X.card=K.card := by
+    exact_mod_cast (show Y.card+X.card=K.card from card_sdiff_add_card_eq_card (filter_subset _ _))
+  have hBR : 20*(B.card : ℝ) ≤ n := by exact_mod_cast hB
+  have hmul := mul_le_mul_of_nonneg_right hBR (show (0 : ℝ) ≤ n by positivity)
+  have hnR : (820 : ℝ) ≤ n := by exact_mod_cast hn
+  have hquad := mul_nonneg (show 0 ≤ (n : ℝ) by positivity)
+    (show 0 ≤ (n : ℝ)-820 by linarith)
+  apply family_bound_of_moderate_crooked_budget_at_820 hn hF hW
+    (fun A hA => admissible_members_meet hF hA hWF)
+  change (K.card : ℝ) ≤ _
+  nlinarith only [hx,hy',hsplit,hmul,hquad,hnR]
+
+private theorem leaf_pair_of_triple {A : Finset ℕ} {c : ℕ}
+    (hA : A.card = 3) (hc : c ∈ A) : (A.erase c).card = 2 := by
+  rw [card_erase_of_mem hc,hA]
+
+/-- With two disjoint triple links, each omitter of the common point covers
+one of the four cross pairs. -/
+theorem short_core_disjoint_triple_links_at_820 {n c : ℕ}
+    {F : Finset (Finset ℕ)} {W D B : Finset ℕ}
+    (hn : 820 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hWF : W ∈ F) (hW : W.card = 3) (hcW : c ∈ W)
+    (hDF : D ∈ F) (hD : D.card = 3) (hcD : c ∈ D)
+    (hdis : Disjoint (W.erase c) (D.erase c))
+    (hBF : B ∈ F) (hcB : c ∉ B) (hB : 20*B.card ≤ n)
+    (hgap : ∀ x ∈ W.erase c, ∀ y ∈ D.erase c,
+      FixedPairGap (max x y-min x y)) :
+    F.card ≤ n.choose 2+1 := by
+  let Q := ((W.erase c) ×ˢ (D.erase c)).image (fun p => ({p.1,p.2} : Finset ℕ))
+  have hQ : Q.card ≤ 4 := by
+    refine card_image_le.trans_eq ?_
+    rw [card_product,leaf_pair_of_triple hW hcW,leaf_pair_of_triple hD hcD]
+  refine rooted_short_core_pair_budget_at_820 hn hF hc hWF hW.le hBF hcB hB hQ ?_ ?_
+  · intro T hT
+    obtain ⟨⟨x,y⟩,hq,rfl⟩ := mem_image.mp hT
+    obtain ⟨hx,hy⟩ := mem_product.mp hq
+    have hne : x ≠ y := fun he => disjoint_left.mp hdis hx (he.symm ▸ hy)
+    have hg := hgap x hx y hy
+    refine ⟨card_pair hne,?_⟩
+    intro a ha b hb hab
+    simp only [mem_insert,mem_singleton] at ha hb
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
+    · exact (lt_irrefl _ hab).elim
+    · simpa only [max_eq_right hab.le,min_eq_left hab.le] using hg
+    · simpa only [max_eq_left hab.le,min_eq_right hab.le] using hg
+    · exact (lt_irrefl _ hab).elim
+  · intro A hA hcA
+    obtain ⟨x,hx⟩ := admissible_members_meet hF hA hWF
+    obtain ⟨y,hy⟩ := admissible_members_meet hF hA hDF
+    obtain ⟨hxA,hxW⟩ := mem_inter.mp hx
+    obtain ⟨hyA,hyD⟩ := mem_inter.mp hy
+    refine ⟨{x,y},mem_image.mpr ⟨(x,y),mem_product.mpr
+      ⟨mem_erase.mpr ⟨fun he => hcA (he ▸ hxA),hxW⟩,
+        mem_erase.mpr ⟨fun he => hcA (he ▸ hyA),hyD⟩⟩,rfl⟩,?_⟩
+    intro z hz
+    rcases mem_insert.mp hz with rfl | hz
+    · exact hxA
+    · exact (mem_singleton.mp hz).symm ▸ hyA
+
+/-- With triangle links, an omitter of the common point covers an edge of
+the triangle. -/
+theorem short_core_triangle_links_at_820 {n c x y z : ℕ}
+    {F : Finset (Finset ℕ)} {B : Finset ℕ}
+    (hn : 820 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (hxyF : ({c,x,y} : Finset ℕ) ∈ F) (hxzF : ({c,x,z} : Finset ℕ) ∈ F)
+    (hyzF : ({c,y,z} : Finset ℕ) ∈ F)
+    (hBF : B ∈ F) (hcB : c ∉ B) (hB : 20*B.card ≤ n)
+    (hxyG : FixedPairGap (max x y-min x y)) (hxzG : FixedPairGap (max x z-min x z))
+    (hyzG : FixedPairGap (max y z-min y z)) :
+    F.card ≤ n.choose 2+1 := by
+  let Q : Finset (Finset ℕ) := {{x,y},{x,z},{y,z}}
+  have hw : ({c,x,y} : Finset ℕ).card ≤ 3 := by
+    exact (card_insert_le _ _).trans (Nat.add_le_add_right card_le_two 1)
+  have hQ : Q.card ≤ 4 := by
+    have h := (card_insert_le ({x,y} : Finset ℕ) ({{x,z},{y,z}} : Finset (Finset ℕ))).trans
+      (Nat.add_le_add_right card_le_two 1)
+    exact h.trans (by decide)
+  refine rooted_short_core_pair_budget_at_820 hn hF hc hxyF hw hBF hcB hB hQ ?_ ?_
+  · have key {a b : ℕ} (hab : a ≠ b) (hg : FixedPairGap (max a b-min a b)) :
+        ({a,b} : Finset ℕ).card = 2 ∧
+        ∀ i ∈ ({a,b} : Finset ℕ), ∀ j ∈ ({a,b} : Finset ℕ), i < j → FixedPairGap (j-i) := by
+      refine ⟨card_pair hab,?_⟩
+      intro i hi j hj hij
+      simp only [mem_insert,mem_singleton] at hi hj
+      rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
+      · exact (lt_irrefl _ hij).elim
+      · simpa only [min_eq_left hij.le,max_eq_right hij.le] using hg
+      · simpa only [min_eq_right hij.le,max_eq_left hij.le] using hg
+      · exact (lt_irrefl _ hij).elim
+    intro T hT
+    simp only [Q,mem_insert,mem_singleton] at hT
+    rcases hT with rfl | rfl | rfl
+    · exact key hxy hxyG
+    · exact key hxz hxzG
+    · exact key hyz hyzG
+  · intro A hA hcA
+    have hit {a b : ℕ} (h : ({c,a,b} : Finset ℕ) ∈ F) : a ∈ A ∨ b ∈ A := by
+      obtain ⟨w,hw⟩ := admissible_members_meet hF hA h
+      obtain ⟨hwA,hwP⟩ := mem_inter.mp hw
+      simp only [mem_insert,mem_singleton] at hwP
+      rcases hwP with rfl | rfl | rfl
+      · exact (hcA hwA).elim
+      · exact Or.inl hwA
+      · exact Or.inr hwA
+    have pair {a b : ℕ} (ha : a ∈ A) (hb : b ∈ A) : ({a,b} : Finset ℕ) ⊆ A := by
+      intro p hp
+      simp only [mem_insert,mem_singleton] at hp
+      rcases hp with rfl | rfl
+      · exact ha
+      · exact hb
+    by_cases hx : x ∈ A
+    · rcases hit hyzF with hy | hz
+      · exact ⟨{x,y},by simp [Q],pair hx hy⟩
+      · exact ⟨{x,z},by simp [Q],pair hx hz⟩
+    · exact ⟨{y,z},by simp [Q],pair ((hit hxyF).resolve_left hx) ((hit hxzF).resolve_left hx)⟩
+
+/-- If the triples have exactly one common point, their links either
+have two disjoint edges or contain a triangle. -/
+theorem singleton_triple_core_with_checked_leaf_gaps_at_820 {n c : ℕ}
+    {F : Finset (Finset ℕ)} {W B : Finset ℕ}
+    (hn : 820 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hWF : W ∈ F) (hW : W.card = 3)
+    (hcommon : ∀ A ∈ F, A.card = 3 → c ∈ A)
+    (hunique : ∀ x ∈ Icc 1 n, x ≠ c → ∃ A ∈ F, A.card = 3 ∧ x ∉ A)
+    (hBF : B ∈ F) (hcB : c ∉ B) (hB : 20*B.card ≤ n)
+    (hgap : ∀ x y : ℕ, x ≠ y → (∃ A ∈ F, A.card = 3 ∧ x ∈ A.erase c) →
+      (∃ A ∈ F, A.card = 3 ∧ y ∈ A.erase c) → FixedPairGap (max x y-min x y)) :
+    F.card ≤ n.choose 2+1 := by
+  classical
+  by_cases hd : ∃ A ∈ F, ∃ D ∈ F, A.card = 3 ∧ D.card = 3 ∧ Disjoint (A.erase c) (D.erase c)
+  · obtain ⟨A,hA,D,hD,hsizeA,hsizeD,hdis⟩ := hd
+    apply short_core_disjoint_triple_links_at_820 hn hF hc hA hsizeA (hcommon A hA hsizeA)
+      hD hsizeD (hcommon D hD hsizeD) hdis hBF hcB hB
+    intro x hx y hy
+    exact hgap x y (fun he => disjoint_left.mp hdis hx (he.symm ▸ hy))
+      ⟨A,hA,hsizeA,hx⟩ ⟨D,hD,hsizeD,hy⟩
+  have meet A (hA : A ∈ F) (hsizeA : A.card = 3)
+      D (hD : D ∈ F) (hsizeD : D.card = 3) :
+      ∃ x, x ∈ A.erase c ∧ x ∈ D.erase c :=
+    Finset.not_disjoint_iff.mp (fun h => hd ⟨A,hA,D,hD,hsizeA,hsizeD,h⟩)
+  have hcW := hcommon W hWF hW
+  obtain ⟨x,y,hxy,hWlink⟩ := card_eq_two.mp (leaf_pair_of_triple hW hcW)
+  have hWx : x ∈ W.erase c := by simp [hWlink]
+  have hWy : y ∈ W.erase c := by simp [hWlink]
+  have hWx' := mem_erase.mp hWx
+  have hWy' := mem_erase.mp hWy
+  obtain ⟨A,hAF,hA,hxA⟩ := hunique x (mem_Icc.mpr (hF.1.1.1 W hWF x hWx'.2)) hWx'.1
+  obtain ⟨D,hDF,hD,hyD⟩ := hunique y (mem_Icc.mpr (hF.1.1.1 W hWF y hWy'.2)) hWy'.1
+  have hyA : y ∈ A.erase c := by
+    obtain ⟨w,hwW,hwA⟩ := meet W hWF hW A hAF hA
+    rw [hWlink] at hwW
+    rcases mem_insert.mp hwW with rfl | hw
+    · exact (hxA (mem_erase.mp hwA).2).elim
+    · exact (mem_singleton.mp hw).symm ▸ hwA
+  have hxD : x ∈ D.erase c := by
+    obtain ⟨w,hwW,hwD⟩ := meet W hWF hW D hDF hD
+    rw [hWlink] at hwW
+    rcases mem_insert.mp hwW with rfl | hw
+    · exact hwD
+    · have he := mem_singleton.mp hw
+      exact (hyD (he ▸ (mem_erase.mp hwD).2)).elim
+  obtain ⟨z,hz⟩ := card_eq_one.mp (show ((A.erase c).erase y).card = 1 by
+    rw [card_erase_of_mem hyA,leaf_pair_of_triple hA (hcommon A hAF hA)])
+  have hAlink : A.erase c = {y,z} := by
+    rw [← insert_erase hyA,hz]
+  have hzA : z ∈ A.erase c := by simp [hAlink]
+  have hxz : x ≠ z := fun he => hxA (he.symm ▸ (mem_erase.mp hzA).2)
+  have hyz : y ≠ z := by
+    have hzz : z ∈ (A.erase c).erase y := by simp [hz]
+    exact (mem_erase.mp hzz).1.symm
+  have hzD : z ∈ D.erase c := by
+    obtain ⟨w,hwA,hwD⟩ := meet A hAF hA D hDF hD
+    rw [hAlink] at hwA
+    rcases mem_insert.mp hwA with rfl | hw
+    · exact (hyD (mem_erase.mp hwD).2).elim
+    · exact (mem_singleton.mp hw).symm ▸ hwD
+  have hDlink : D.erase c = {x,z} := by
+    have hs : ({x,z} : Finset ℕ) ⊆ D.erase c := by
+      intro v hv
+      rcases mem_insert.mp hv with rfl | hv
+      · exact hxD
+      · exact (mem_singleton.mp hv).symm ▸ hzD
+    exact (eq_of_subset_of_card_le hs (by
+      rw [card_pair hxz,leaf_pair_of_triple hD (hcommon D hDF hD)])).symm
+  have hxyF : ({c,x,y} : Finset ℕ) ∈ F := by
+    rwa [← hWlink,insert_erase hcW]
+  have hxzF : ({c,x,z} : Finset ℕ) ∈ F := by
+    rwa [← hDlink,insert_erase (hcommon D hDF hD)]
+  have hyzF : ({c,y,z} : Finset ℕ) ∈ F := by
+    rwa [← hAlink,insert_erase (hcommon A hAF hA)]
+  exact short_core_triangle_links_at_820 hn hF hc hxy hxz hyz hxyF hxzF hyzF hBF hcB hB
+    (hgap x y hxy ⟨W,hWF,hW,hWx⟩ ⟨W,hWF,hW,hWy⟩)
+    (hgap x z hxz ⟨W,hWF,hW,hWx⟩ ⟨A,hAF,hA,hzA⟩)
+    (hgap y z hyz ⟨W,hWF,hW,hWy⟩ ⟨A,hAF,hA,hzA⟩)
+
+/-- For a singleton short core, splitting central omitters by their first
+possible roots avoids any fixed-pair gap assumptions. -/
+theorem singleton_short_core_crooked_count {n c : ℕ} {E : ℝ}
+    {F : Finset (Finset ℕ)} {W B : Finset ℕ}
+    (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hWF : W ∈ F)
+    (hshort : ∀ x ∈ W.erase c, ∃ D ∈ F, D.card ≤ 3 ∧ c ∈ D ∧ x ∉ D)
+    (hBF : B ∈ F) (hcB : c ∉ B)
+    (hE : ∀ x ∈ Icc 1 n, ((exceptionSlots n x n).card : ℝ) ≤ E) :
+    ((crookedMembers F).card : ℝ) ≤ (B.card : ℝ)*n+((W.erase c).card : ℝ)*(2*n+E)+E := by
+  classical
+  let K := crookedMembers F
+  let X := rootedMembers K c
+  let Y := K \ X
+  let L := W.erase c
+  let Yx := fun x => rootedMembers Y x
+  have hKF : K ⊆ F := filter_subset _ _
+  have hXF : X ⊆ F := (filter_subset _ _).trans hKF
+  have hYK : Y ⊆ K := sdiff_subset
+  have hYc A (hA : A ∈ Y) : c ∉ A := fun h =>
+    (mem_sdiff.mp hA).2 (mem_filter.mpr ⟨hYK hA,h⟩)
+  have hxN := crooked_rows_hit_budget_with_slots hF hc (S := X)
+    (fun _ h => h) hcB (fun A hA => admissible_members_meet hF (hXF hA) hBF)
+  have hxR : (X.card : ℝ) ≤ (B.card : ℝ)*n+(exceptionSlots n c n).card := by exact_mod_cast hxN
+  have hx := hxR.trans (add_le_add_left (hE c hc) _)
+  have hcover : Y ⊆ L.biUnion Yx := by
+    intro A hA
+    obtain ⟨x,hx⟩ := admissible_members_meet hF (hKF (hYK hA)) hWF
+    obtain ⟨hxA,hxW⟩ := mem_inter.mp hx
+    exact mem_biUnion.mpr
+      ⟨x,mem_erase.mpr ⟨fun he => hYc A hA (he ▸ hxA),hxW⟩,mem_filter.mpr ⟨hA,hxA⟩⟩
+  have hlocal x (hxL : x ∈ L) : ((Yx x).card : ℝ) ≤ 2*n+E := by
+    obtain ⟨D,hDF,hD,hcD,hxD⟩ := hshort x hxL
+    have hxg : x ∈ Icc 1 n := mem_Icc.mpr (hF.1.1.1 W hWF x (mem_erase.mp hxL).2)
+    have h := crooked_rows_hit_budget_with_slots hF hxg (S := Yx x) (B := D.erase c)
+      (fun A hA => mem_filter.mpr ⟨hYK (mem_filter.mp hA).1,(mem_filter.mp hA).2⟩)
+      (fun h => hxD (mem_erase.mp h).2) (by
+        intro A hA
+        have hAY := (mem_filter.mp hA).1
+        obtain ⟨z,hz⟩ := admissible_members_meet hF (hKF (hYK hAY)) hDF
+        obtain ⟨hzA,hzD⟩ := mem_inter.mp hz
+        exact ⟨z,mem_inter.mpr ⟨hzA,mem_erase.mpr ⟨fun he => hYc A hAY (he ▸ hzA),hzD⟩⟩⟩)
+    have hcard : ((D.erase c).card : ℝ) ≤ 2 := by
+      exact_mod_cast (show (D.erase c).card ≤ 2 by rw [card_erase_of_mem hcD]; omega)
+    have hr : ((Yx x).card : ℝ) ≤ ((D.erase c).card : ℝ)*n+(exceptionSlots n x n).card := by
+      exact_mod_cast h
+    exact hr.trans (add_le_add (mul_le_mul_of_nonneg_right hcard (by positivity)) (hE x hxg))
+  have hy : (Y.card : ℝ) ≤ (L.card : ℝ)*(2*n+E) := by
+    have hcount : Y.card ≤ ∑ x ∈ L, (Yx x).card :=
+      (card_le_card hcover).trans card_biUnion_le
+    have hcountR : (Y.card : ℝ) ≤ ∑ x ∈ L, ((Yx x).card : ℝ) := by exact_mod_cast hcount
+    have hs := hcountR.trans (sum_le_sum hlocal)
+    simpa only [sum_const,nsmul_eq_mul] using hs
+  have hsplit : (Y.card : ℝ)+X.card=K.card := by
+    exact_mod_cast (show Y.card+X.card=K.card from card_sdiff_add_card_eq_card (filter_subset _ _))
+  change (K.card : ℝ) ≤ _
+  linarith only [hx,hy,hsplit]
+
+private theorem singleton_short_core_crooked_envelope {n c : ℕ} {E : ℝ}
+    {F : Finset (Finset ℕ)} {W B : Finset ℕ}
+    (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hWF : W ∈ F) (hW : W.card ≤ 3) (hcW : c ∈ W)
+    (hshort : ∀ x ∈ W.erase c, ∃ D ∈ F, D.card ≤ 3 ∧ c ∈ D ∧ x ∉ D)
+    (hBF : B ∈ F) (hcB : c ∉ B)
+    (hE : ∀ x ∈ Icc 1 n, ((exceptionSlots n x n).card : ℝ) ≤ E) :
+    ((crookedMembers F).card : ℝ) ≤ (B.card : ℝ)*n+4*n+3*E := by
+  have h := singleton_short_core_crooked_count hF hc hWF hshort hBF hcB hE
+  have hE0 : 0 ≤ E := (show (0 : ℝ) ≤ (exceptionSlots n c n).card by positivity).trans (hE c hc)
+  have hl : ((W.erase c).card : ℝ) ≤ 2 := by
+    exact_mod_cast (show (W.erase c).card ≤ 2 by rw [card_erase_of_mem hcW]; omega)
+  have hm := mul_le_mul_of_nonneg_right hl (show (0 : ℝ) ≤ 2*n+E by positivity)
+  linarith only [h,hm]
+
+theorem singleton_short_core_small_central_omitter_at_820 {n c : ℕ}
+    {F : Finset (Finset ℕ)} {W B : Finset ℕ}
+    (hn : 820 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hWF : W ∈ F) (hW : W.card ≤ 3) (hcW : c ∈ W)
+    (hshort : ∀ x ∈ W.erase c, ∃ D ∈ F, D.card ≤ 3 ∧ c ∈ D ∧ x ∉ D)
+    (hBF : B ∈ F) (hcB : c ∉ B) (hB : 115*B.card ≤ n) :
+    F.card ≤ n.choose 2+1 := by
+  have hK := singleton_short_core_crooked_envelope hF hc hWF hW hcW hshort hBF hcB
+    (fun _ h => exception_slots_at_820 hn h)
+  have hBR : 115*(B.card : ℝ) ≤ n := by exact_mod_cast hB
+  have hmul := mul_le_mul_of_nonneg_right hBR (show (0 : ℝ) ≤ n by positivity)
+  have hnR : (820 : ℝ) ≤ n := by exact_mod_cast hn
+  have hquad := mul_nonneg (show 0 ≤ (n : ℝ) by positivity)
+    (show 0 ≤ (n : ℝ)-820 by linarith)
+  apply family_bound_of_moderate_crooked_budget_at_820 hn hF hW
+    (fun A hA => admissible_members_meet hF hA hWF)
+  nlinarith only [hK,hmul,hquad,hnR]
+
+/-- In the tail the singleton short-core exclusion uses the square-root
+omitter threshold with arbitrary leaf gaps. -/
+theorem singleton_short_core_sqrt_omitter_at_1350 {n c : ℕ}
+    {F : Finset (Finset ℕ)} {W B : Finset ℕ}
+    (hn : 1350 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
+    (hWF : W ∈ F) (hW : W.card ≤ 3) (hcW : c ∈ W)
+    (hshort : ∀ x ∈ W.erase c, ∃ D ∈ F, D.card ≤ 3 ∧ c ∈ D ∧ x ∉ D)
+    (hBF : B ∈ F) (hcB : c ∉ B) (hB : 400*B.card^2 ≤ 729*n) :
+    F.card ≤ n.choose 2+1 := by
+  have hK := singleton_short_core_crooked_envelope hF hc hWF hW hcW hshort hBF hcB
+    (fun _ h => exception_slots_at_1350 hn h)
+  have hBR : 400*(B.card : ℝ)^2 ≤ 729*(n : ℝ) := by exact_mod_cast hB
+  have hnR : (1350 : ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : 0 ≤ (n : ℝ) := by positivity
+  have hquad := mul_nonneg hn0 (show 0 ≤ (n : ℝ)-1350 by linarith)
+  have hs : (27*(B.card : ℝ))^2 ≤ (n : ℝ)^2 := by
+    nlinarith only [hBR,hquad,hn0]
+  have hsize : 27*(B.card : ℝ) ≤ n := (sq_le_sq₀ (by positivity) hn0).mp hs
+  have hm := mul_le_mul_of_nonneg_right hsize hn0
+  apply family_bound_of_crooked_envelope (m := 1350) (a := 4) (b := 1/27+3/73)
+    (by decide) hn hF (by norm_num) (by norm_num) hW (fun A hA => admissible_members_meet hF hA hWF)
+  nlinarith only [hK,hm]
+
+#print axioms singleton_short_core_sqrt_omitter_at_1350
+
+/-- Two triples sharing a pair supply two labels in every row missing both
+anchors. The label gap can be checked separately from the contact gaps. -/
+theorem common_pair_short_core_with_two_labels_at_820 {n u v x y : ℕ}
+    {F : Finset (Finset ℕ)} {B D : Finset ℕ}
+    (hn : 820 ≤ n) (hF : Admissible n F)
+    (hu : u ∈ Icc 1 n) (hv : v ∈ Icc 1 n) (hxy : x < y)
+    (hTx : ({u,v,x} : Finset ℕ) ∈ F) (hTy : ({u,v,y} : Finset ℕ) ∈ F)
+    (hB : B ∈ F) (hBu : u ∉ B) (hD : D ∈ F) (hDv : v ∉ D)
+    (hbudget : (FixedPairGap (y-x) ∧ 30*(B.card+D.card) ≤ n) ∨
+      80*(B.card+D.card) ≤ n) :
+    F.card ≤ n.choose 2+1 := by
+  classical
+  let K := crookedMembers F
+  let X := rootedMembers K u
+  let J := K \ X
+  let Y := rootedMembers J v
+  let Z := J \ Y
+  have hKF : K ⊆ F := filter_subset _ _
+  have hJK : J ⊆ K := sdiff_subset
+  have hZJ : Z ⊆ J := sdiff_subset
+  have hZY (A : Finset ℕ) (hA : A ∈ Z) : v ∉ A := fun h =>
+    (mem_sdiff.mp hA).2 (mem_filter.mpr ⟨hZJ hA,h⟩)
+  have hJu (A : Finset ℕ) (hA : A ∈ J) : u ∉ A := fun h =>
+    (mem_sdiff.mp hA).2 (mem_filter.mpr ⟨hJK hA,h⟩)
+  have hX := crooked_rows_hit_budget_48_at_820 hn hF hu (S := X) (B := B)
+    (fun _ h => h) hBu
+    (fun A hA => admissible_members_meet hF (hKF (mem_filter.mp hA).1) hB)
+  have hY := crooked_rows_hit_budget_48_at_820 hn hF hv (S := Y) (B := D)
+    (fun A hA => mem_filter.mpr ⟨hJK (mem_filter.mp hA).1,(mem_filter.mp hA).2⟩) hDv
+    (fun A hA => admissible_members_meet hF (hKF (hJK (mem_filter.mp hA).1)) hD)
+  have hZK : Z ⊆ K := hZJ.trans hJK
+  have hZF : Z ⊆ F := hZK.trans hKF
+  have hlabels A (hA : A ∈ Z) : x ∈ A ∧ y ∈ A := by
+    have hit z (hT : ({u,v,z} : Finset ℕ) ∈ F) : z ∈ A := by
+      obtain ⟨w,hw⟩ := admissible_members_meet hF (hZF hA) hT
+      obtain ⟨hwA,hwT⟩ := mem_inter.mp hw
+      simp only [mem_insert,mem_singleton] at hwT
+      rcases hwT with rfl | rfl | rfl
+      · exact (hJu A (hZJ hA) hwA).elim
+      · exact (hZY A hA hwA).elim
+      · exact hwA
+    exact ⟨hit x hTx,hit y hTy⟩
+  have hxg : x ∈ Icc 1 n := mem_Icc.mpr (hF.1.1.1 _ hTx x (by simp))
+  have hyg : y ∈ Icc 1 n := mem_Icc.mpr (hF.1.1.1 _ hTy y (by simp))
+  have hsplit : (K.card : ℝ) = (X.card : ℝ)+Y.card+Z.card := by
+    have hJ : J.card+X.card=K.card := card_sdiff_add_card_eq_card (filter_subset _ _)
+    have hZ : Z.card+Y.card=J.card := card_sdiff_add_card_eq_card (filter_subset _ _)
+    exact_mod_cast (show K.card=X.card+Y.card+Z.card by omega)
+  refine family_bound_of_moderate_crooked_budget_at_820 hn hF (W := {u,v,x})
+    ((card_insert_le _ _).trans (Nat.add_le_add_right card_le_two 1))
+    (fun A hA => admissible_members_meet hF hA hTx) ?_
+  change (K.card : ℝ) ≤ _
+  rcases hbudget with ⟨hgap,hs⟩ | hs
+  · have h := fixed_pair_verified_gap_board_bound hF hZF hxy hgap hxg hyg
+      (fun A hA z hz => mem_Icc.mpr (hF.1.1.1 A (hZF hA) z hz)) hlabels
+      (fun A hA => (mem_filter.mp (hZK hA)).2)
+    have hZ : (Z.card : ℝ) ≤ n := by
+      rw [Nat.card_Icc,Nat.add_sub_cancel] at h
+      exact_mod_cast h.trans (Nat.sub_le _ _)
+    have hsR : 30*((B.card : ℝ)+D.card) ≤ n := by exact_mod_cast hs
+    have hs' := mul_le_mul_of_nonneg_right hsR (show (0 : ℝ) ≤ n by positivity)
+    nlinarith only [hX,hY,hZ,hsplit,hs',sq_nonneg (n : ℝ)]
+  · have hZ := crooked_rows_hit_budget_48_at_820 hn hF hxg (S := Z) (B := {y})
+      (fun A hA => mem_filter.mpr ⟨hZK hA,(hlabels A hA).1⟩)
+      (by simpa only [mem_singleton] using hxy.ne)
+      (fun A hA => ⟨y,mem_inter.mpr ⟨(hlabels A hA).2,mem_singleton_self _⟩⟩)
+    have hsR : 80*((B.card : ℝ)+D.card) ≤ n := by exact_mod_cast hs
+    have hs' := mul_le_mul_of_nonneg_right hsR (show (0 : ℝ) ≤ n by positivity)
+    simp only [card_singleton,Nat.cast_one,one_mul] at hZ
+    nlinarith only [hX,hY,hZ,hsplit,hs',sq_nonneg (n : ℝ)]
+
+#print axioms common_pair_short_core_with_two_labels_at_820
+#print axioms singleton_short_core_small_central_omitter_at_820
+#print axioms singleton_triple_core_with_checked_leaf_gaps_at_820
+#print axioms short_core_disjoint_triple_links_at_820
+#print axioms short_core_triangle_links_at_820
 
 theorem no_sided_run_reserve_capacity_of_twelve_dvd {m : ℕ} (hm : 12 ∣ m)
     (free : Bool → Finset ℕ)
