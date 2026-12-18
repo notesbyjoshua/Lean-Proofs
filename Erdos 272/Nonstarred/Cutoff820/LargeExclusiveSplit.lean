@@ -346,7 +346,7 @@ private theorem log_410_le_six_point_one : Real.log (410 : ℝ) ≤ 61/10 := by
   rw [← Real.exp_log (by norm_num : (0 : ℝ) < 410),Real.exp_le_exp] at he
   exact he
 
-private theorem log_half_at_820 {n : ℕ} (hn : 820 ≤ n) :
+theorem log_half_at_820 {n : ℕ} (hn : 820 ≤ n) :
     Real.log ((n : ℝ)/2) ≤ 51/10+(n : ℝ)/820 := by
   have hnR : (820 : ℝ) ≤ n := by exact_mod_cast hn
   rw [show (n : ℝ)/2=410*((n : ℝ)/820) by ring,
@@ -460,7 +460,7 @@ private theorem exception_slots_at_820 {n c : ℕ} (hn : 820 ≤ n) (hc : c ∈ 
   rw [div_eq_mul_inv ((n : ℝ)^2), mul_comm ((n : ℝ)^2)]
   exact mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg (n : ℝ))
 
-private theorem exception_slots_at_1350 {n c : ℕ} (hn : 1350 ≤ n) (hc : c ∈ Icc 1 n) :
+theorem exception_slots_at_1350 {n c : ℕ} (hn : 1350 ≤ n) (hc : c ∈ Icc 1 n) :
     ((exceptionSlots n c n).card : ℝ) ≤ (n : ℝ)^2/73 := by
   have hb : (1350 : ℝ) ≤ n := by exact_mod_cast hn
   have hlog : Real.log (1350 : ℝ) ≤ 29/4 := by
@@ -474,7 +474,7 @@ private theorem exception_slots_at_1350 {n c : ℕ} (hn : 1350 ≤ n) (hc : c �
   rw [div_eq_mul_inv ((n : ℝ)^2), mul_comm ((n : ℝ)^2)]
   exact mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg (n : ℝ))
 
-private theorem crooked_rows_hit_budget_with_slots {n c : ℕ} {F S : Finset (Finset ℕ)}
+theorem crooked_rows_hit_budget_with_slots {n c : ℕ} {F S : Finset (Finset ℕ)}
     {B : Finset ℕ} (hF : Admissible n F) (hc : c ∈ Icc 1 n)
     (hS : S ⊆ rootedMembers (crookedMembers F) c) (hBc : c ∉ B)
     (hB : ∀ A ∈ S, (A ∩ B).Nonempty) :
@@ -545,7 +545,7 @@ private theorem crooked_rows_hit_budget_with_slots {n c : ℕ} {F S : Finset (Fi
   have htotal : E.card+G.card = S.card := card_sdiff_add_card_eq_card hGS
   omega
 
-private theorem crooked_rows_hit_budget_48_at_820 {n c : ℕ} {F S : Finset (Finset ℕ)}
+theorem crooked_rows_hit_budget_48_at_820 {n c : ℕ} {F S : Finset (Finset ℕ)}
     {B : Finset ℕ} (hn : 820 ≤ n) (hF : Admissible n F) (hc : c ∈ Icc 1 n)
     (hS : S ⊆ rootedMembers (crookedMembers F) c) (hBc : c ∉ B)
     (hB : ∀ A ∈ S, (A ∩ B).Nonempty) :
@@ -562,7 +562,7 @@ private theorem crooked_rows_hit_budget_at_820 {n c : ℕ} {F S : Finset (Finset
   have h := crooked_rows_hit_budget_48_at_820 hn hF hc hS hBc hB
   nlinarith only [h,sq_nonneg (n : ℝ)]
 
-private theorem admissible_members_meet {n : ℕ} {F : Finset (Finset ℕ)}
+theorem admissible_members_meet {n : ℕ} {F : Finset (Finset ℕ)}
     {A B : Finset ℕ} (hF : Admissible n F) (hA : A ∈ F) (hB : B ∈ F) :
     (A ∩ B).Nonempty := by
   by_cases he : A = B

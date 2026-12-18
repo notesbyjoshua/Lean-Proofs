@@ -66,9 +66,9 @@ theorem uncovered_residues_of_short_span {d l u : ℕ} {F T : Finset (Finset ℕ
   have he := Nat.mod_add_div y d
   by_cases hxy : x/d ≤ y/d
   · by_cases hq : x/d = y/d
-    · have heq := congrArg (d * ·) hq
-      have h : x = y := by omega
-      exact h ▸ hy
+    · rw [hq,hxr] at hd
+      rw [hyr] at he
+      exact (hd.symm.trans he).symm ▸ hy
     · have hmul := Nat.mul_le_mul_left d (show x/d+1 ≤ y/d by omega)
       rw [Nat.mul_add,Nat.mul_one] at hmul
       omega

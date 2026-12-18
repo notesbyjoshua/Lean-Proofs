@@ -6,6 +6,19 @@ Lean proves $t_{\mathrm{ns}}(n)=\binom n2+1$ for every $n\ge1{,}220{,}000$. The 
 
 ## Proposed cutoff 820
 
+Any counterexample at \(n\ge820\) has **nonempty \(H_6\)**. Every transversal with a chosen omitter for each site has combined omitter size at least 37. If \(s\) is the first empty core, then \(6<s\), \(s+\lfloor(3n+2)/10\rfloor<n\), and every member \(A\) satisfies \(|A|s>36\). [Earlier threshold theorem](Cutoff820/DivisorBudget/Core.lean)
+
+Let \(r\) be the first core level with at most one site. The [weighted count](Cutoff820/CoreThreshold/Weighted.lean) gives the following kernel-checked necessary conditions for a counterexample.
+
+* If \(r\le3\), then \(19s>n\), strengthened to \(16s>n\) for \(n\ge1350\).
+* If \(|H_3|=2\), then \(48s>n\). If also \(r\le6\), then \(41s>2n\).
+* At \(n=820\) these bounds force \(s\ge44\) for a singleton \(H_3\), and \(s\ge18\) for a two-site \(H_3\), strengthened to \(s\ge41\) in the latter case when \(r\le6\).
+
+The general inequality applies at every level \(2\le k<s\) with a member of size at most \(k\), including simultaneous loss of all remaining sites. [Derivation and open examples](ResearchLog.md#shared-sites-and-the-first-empty-level)
+
+For arbitrary anchor gap \(m\) on retained board \(U\), the crooked count is at most \(|U|-2+2D(m)\), where \(D(m)\) counts chains \(d\mid g\mid m\) and \(D(m)^2\le140m\). [Chain proof](Cutoff820/DivisorBudget/FixedPair.lean) · [Singleton theorem](Cutoff820/DivisorBudget/Singleton.lean) · [Derivation](ResearchLog.md#divisor-chains-and-arbitrary-gaps-at-820)
+
+
 The repaired finite arithmetic covers every order from 820 through 999 under the proposed bounds. The repair uses the larger first-contact size cap and splits failed board groups. Lean checks the threshold and embedding lemmas, selected fixed-pair cases, the combination of joint charges, and the scalar tail comparison. The cutoff remains conditional on the arbitrary-board pair bound, first-contact weights, concentrated and transversal exclusions, and other upstream estimates. [Audit ledger](Cutoff820Audit/AUDIT_820.md) · [Reproduction](Cutoff820Audit/REPRODUCE.md)
 
 Lean proves the exact fixed-pair bound $|U|-2$ on arbitrary retained boards when the gap is a prime power, including gaps of one. Rows may extend beyond the anchors. For general gaps the current fixed-pair estimate still includes non-hitting exceptional slots. Ordered capped-deletion weights now charge an exceptional pair at rate $j-1$ if it already hits the contact witness and at rate $j$ otherwise. The concentration work checks the quadratic loss outside two enclosure wings, and the common class in the two-point bound has no exception allowance when the transversal gap is a prime power. The full exclusions and the sharper arithmetic exception estimate used by the 820 certificate remain open. [Fixed-pair proof](Cutoff820/FixedGap.lean) · [Contact packing](Cutoff820/ContactPacking.lean) · [Exclusion budgets](Cutoff820/ExclusionBudgets.lean)
@@ -20,7 +33,7 @@ The two-point exclusion also holds without omitter-size conditions when each exc
 
 Lean also excludes two-point transversals with noninterval intersections when direct contacts and forced AP cross contacts satisfy the budget in the proof. For a singleton short core, the triangle and matching link cases close with checked leaf gaps and a central omitter of size at most $n/20$, and a separate gap-free count applies at size at most $n/115$. Two labelled triples through a common pair give another branch controlled by the sum of two omitter sizes. The structural hypotheses needed to apply these bounds in all cases are still open. [Cross-contact and short-core exclusions](Cutoff820/LargeExclusiveSplit.lean)
 
-For cross contacts in arbitrary order, the span failure and divisibility failure rectangles give a direct hitting budget for two-point transversals. A four-row admissible example shows that this budget can exceed the allowed total even when both pairs of omitters have singleton intersection. For the singleton short-core branch, a central omitter of size at most $(27/20)\sqrt n$ now suffices for $n\ge1350$ with arbitrary leaf gaps. The full 820 theorem remains open. [Cross-contact bound](Cutoff820/CrossContactGeometry/Unoriented.lean) · [Research log](ResearchLog.md#span-and-residue-failures-of-cross-contacts)
+For cross contacts in arbitrary order, the span failure and divisibility failure rectangles give a direct hitting budget for two-point transversals. A four-row admissible example shows that this budget can exceed the allowed total even when both pairs of omitters have singleton intersection. The full 820 theorem remains open. [Cross-contact bound](Cutoff820/CrossContactGeometry/Unoriented.lean) · [Research log](ResearchLog.md#span-and-residue-failures-of-cross-contacts)
 
 A member enclosed in either outer third costs the genuine interval stock at least $\lfloor n^2/40\rfloor$ for $n\ge820$. The exact rooted exception bound uses the sum of the two integer side lengths, avoiding the earlier logarithmic relaxation in the finite short-core window. [Lean interval stock](Cutoff820/CrossContactGeometry/IntervalStock.lean) · [Research log](ResearchLog.md#genuine-stock-losses-and-the-finite-singleton-window)
 

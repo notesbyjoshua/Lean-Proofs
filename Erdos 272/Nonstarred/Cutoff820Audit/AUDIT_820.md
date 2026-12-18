@@ -72,3 +72,16 @@ The span test and offset gcd classify the cross contacts that do not force the a
 ## Endpoint stock and finite short-core window
 
 Lean bounds genuine interval stock using a family member enclosed in either outer third. It proves a saving of $\lfloor n^2/40\rfloor$ for $n\ge820$, while the genuine counts at other steps retain their balanced bounds. Lean also checks the exact two-sided exception floor estimate, the finite prime-pair reduction, and the resulting conditional family-count inequality. A symmetric middle-third hole yields the same stock loss when a member has points on both sides of the board. The arithmetic for the candidate short-core window was replayed separately. The certificate still needs the completed Lean links to the family cardinality theorem. [Interval stock](../Cutoff820/CrossContactGeometry/IntervalStock.lean) · [Research log](../ResearchLog.md#genuine-stock-losses-and-the-finite-singleton-window)
+
+
+## Divisor-chain exclusion at 820
+
+The exact arbitrary-board fixed-pair claim remains open at general gaps. A uniform replacement with an additive \(2D(m)\) term is now kernel checked, with \(D(m)^2\le140m\). It suffices to pay for the four leaf pairs in the singleton short-core argument. The central omitter may have size up to \(n/20\) for every \(n\ge820\), including the whole earlier square-root window. The proof uses neither the finite endpoint table nor an enclosure. The modulo-three window proof and the short-span criterion also passed separate Lean checks. [Divisor estimate](../Cutoff820/DivisorBudget/TripleDivisor.lean) · [Pair estimate](../Cutoff820/DivisorBudget/FixedPair.lean) · [Singleton exclusion](../Cutoff820/DivisorBudget/Singleton.lean) · [Modulo-three exclusion](../Cutoff820/ShortCore820/ResidueWindow.lean)
+
+Lean also checks the transversal bound for combined omitter size at most 36. Thus \(H_6\ne\varnothing\) for any counterexample, and every member has size strictly greater than \(36/s\) for the first empty level \(s\). With \(r\le3\), the remaining range is \(n/20<s<n-\lfloor(3n+2)/10\rfloor\). The general proof still needs an exclusion of these remaining configurations and the cases with \(r>3\). [Thresholds](../Cutoff820/DivisorBudget/Core.lean)
+
+## Counting contacts outside shared sites
+
+The [weighted count](../Cutoff820/CoreThreshold/Weighted.lean) uses the actual intersection at level \(k\), with no restriction on the number of surviving sites. The two classes are disjoint because one meets the core and the other misses it. Within a class the union bounds permit repeated charges. A member missing the entire core has both contacts outside the core. When \(r=s\), no site is assumed to belong to the last witnesses.
+
+For \(H_3=\{c\}\) the new sufficient bound is \(19b\le n\), or \(16b\le n\) from 1350 onward. With \(H_4=\{c\}\) and a member of size at most three, the square-root bound suffices even when several sites survive at level three. A middle-third hole in any member increases this last cap to \(14b\le n\). The loss is charged only once to the genuine stock. For a two-site \(H_3\) with singleton \(H_6\), \(41b\le 2n\) suffices without the hole. [Calculation and remaining cases](../ResearchLog.md#shared-sites-and-the-first-empty-level)

@@ -35,7 +35,7 @@ From the Lake root, use a fresh `AUDIT_BUILD`. The replay script follows every l
 
 ~~~sh
 export AUDIT_BUILD="$(mktemp -d)"
-export AUDIT_ROOTS='Nonstarred.Cutoff820.Replacement Nonstarred.Cutoff820.Arithmetic Nonstarred.Cutoff820.FixedGap Nonstarred.Cutoff820.Coverage Nonstarred.Cutoff820.JointCharges Nonstarred.Cutoff820.StockComparisons Nonstarred.Cutoff820.LargeExclusiveSplit Nonstarred.Cutoff820.TwelveGap Nonstarred.Cutoff820.DivisorContact Nonstarred.Cutoff820.CrossContactGeometry.Unoriented Nonstarred.Cutoff820.CrossContactGeometry.IntervalStock Nonstarred.Cutoff820.ShortCore820.ExactException Nonstarred.Cutoff820.ShortCore820.FiniteCount Nonstarred.OneSidedAssemblyLean.CenterAnchor'
+export AUDIT_ROOTS='Nonstarred.Cutoff820.Replacement Nonstarred.Cutoff820.Arithmetic Nonstarred.Cutoff820.FixedGap Nonstarred.Cutoff820.Coverage Nonstarred.Cutoff820.JointCharges Nonstarred.Cutoff820.StockComparisons Nonstarred.Cutoff820.LargeExclusiveSplit Nonstarred.Cutoff820.TwelveGap Nonstarred.Cutoff820.DivisorContact Nonstarred.Cutoff820.CrossContactGeometry.Unoriented Nonstarred.Cutoff820.CrossContactGeometry.IntervalStock Nonstarred.Cutoff820.ShortCore820.ExactException Nonstarred.Cutoff820.ShortCore820.FiniteCount Nonstarred.Cutoff820.ShortCore820.ResidueWindow Nonstarred.Cutoff820.DivisorBudget.Core Nonstarred.Cutoff820.CoreThreshold.Weighted Nonstarred.OneSidedAssemblyLean.CenterAnchor'
 lake env python3 Nonstarred/Cutoff820Audit/replay_lean.py
 lake env python3 Nonstarred/Cutoff820Audit/check_endpoint.py
 ~~~

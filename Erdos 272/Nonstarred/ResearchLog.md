@@ -511,3 +511,59 @@ This is affine in \(c\) on \([l,r]\). Its endpoint values are \(l(n+1-l)\) and \
 **Open refinement.** The prime branch of right_anchor_exception_or_hit supplies \(gpq\mid |b-c|\) for the actual contact \(b\). The global exception-slot bound retains the weaker side-length condition. Keeping the contact gives at most \(\sum_{p<q,\ pq\mid |b-c|}\tau(|b-c|/(pq))\) prime slots for that contact, with the side determined by its position relative to the root. An independent arithmetic check gives maximum 73 for gaps up to 1348, attained at 1260. This can cut the prime exceptions for the two short leaf omitters. The divisible-offset part still needs a sharper bound to close the earliest no-hole window.
 
 **Kernel checked.** The arithmetic certificate verifies a proposed square root, each floor quotient in a short table, and the corresponding stock and exception totals. Above the square-root index, equal quotients occupy consecutive denominator intervals. The checker uses this partition to recover the exact sums. The witness macro performs only untrusted data generation. Lean establishes correctness by multiplication inequalities and literal checks. The arithmetic groups are built separately to control memory. [Certificate soundness](Cutoff820/ShortCore820/ArithmeticCertificateCore.lean)
+
+
+## Divisor chains and arbitrary gaps at 820
+
+**Kernel checked.** Let \(m=v-u>0\) and \(D(m)=\sum_{g\mid m}\tau(g)\). On any retained board \(U\) containing the anchors, the number of crooked rows through both is at most
+\[
+|U|-2+2D(m).
+\]
+Remove the rows with no defective triple through the pair and whose full runs are closed under gcd. Every other row either has a pair defect or has two full runs witnessing failure of gcd closure. The earlier incomparable-run theorem counts these remaining rows in \(|U|-2\) slots. Each removed row has an exterior witness at \(z\), of step \(d\), with \(d\mid g\mid m\) for \(g=\gcd(m,|z-u|)\). Equal side, step and gcd force equal owners by the exterior privacy lemma. This gives two copies of the chain set and permits all incomparable steps. [Fixed-pair proof](Cutoff820/DivisorBudget/FixedPair.lean)
+
+**Kernel checked.** \(D\) is multiplicative by the divisor sum formula. For \(p^k\) it equals \((k+1)(k+2)/2\). The ratio \(D(p^k)^2/p^k\) is nonincreasing from \(k=4\) onward since \((k+3)^2\le2(k+1)^2\). The five initial indices give respective upper bounds \(15,4,9/5,9/7\) at \(2,3,5,7\) and \(1\) for every larger prime. The product is at most 140. Consequently \(D(m)^2\le140m\). [Prime-power calculation](Cutoff820/DivisorBudget/TripleDivisor.lean)
+
+**Kernel checked.** For each residue class modulo a step, suppose some family member misses that class. Then no genuine progression in the family uses the step. This saves the entire contribution of each such step. The modulo-three loss pays for the rooted-pair count for \(820\le n<1350\) with the square-root central omitter bound. The short-span criterion follows by uniqueness of a representative of a residue in an interval of span less than the step. [Residue stock](Cutoff820/CrossContactGeometry/ResidueStock.lean) · [Window](Cutoff820/ShortCore820/ResidueWindow.lean)
+
+**Disproved structural implication.** In the four-member example on sites 408 through 412 above, replace each site \(x\) by \(3(x-408)+400\). Every member then meets residue 1, all distinct intersections still have size two, the short core is a singleton, and the four-site omitter satisfies the square-root bound at 820. Admissibility and the size cap alone do not force the modulo-three hypothesis.
+
+**Open.** The exact \(|U|-2\) bound for all gaps, the large-omitter and concentrated regimes, and the unrestricted two-point exclusion remain unresolved. The earlier numerical endpoint tables are outside the verified replay. The direct divisor argument needs no verification of those tables.
+
+### Kernel-checked family counts from the chain bound
+
+For \(m\le n\) and \(n\ge820\), the inequality \(144\cdot140n\le25n^2\) gives \(12D(m)\le5n\). Thus each fixed pair supports at most \(11n/6\) crooked rows. This estimate holds at every gap and uses the original board coordinates.
+
+For a singleton \(H_3=\{c\}\), choose a member \(W\) of size at most three through \(c\) and any omitter \(B\) of \(c\). Crooked rows through \(c\) cost at most \(|B|n+n^2/48\) by the rooted exception bound. Every crooked omitter of \(c\) meets a leaf \(x\) of \(W\), then a different leaf of a short member through \(c\) omitting \(x\). At most four ordered choices suffice. Every pair member contains \(c\), and its other site must belong to \(B\). With \(G\) the genuine stock for rows of size at least three,
+\[
+|F|\le G(n)+|B|+|B|n+n^2/48+44n/6.
+\]
+At \(|B|\le n/20\), the standard logarithmic upper bound for \(G\) and \(\log(n/2)\le51/10+n/820\) leave margin \(3485/6\) at 820. After dividing the margin by \(n\), the lower bound increases with \(n\). The hypothesis \(400|B|^2\le729n\) implies \(20|B|\le n\) in this range.
+
+For any transversal \(W\) and omitters \(B_x\) of its sites, each row meets some \(x\in W\) and some \(y\in B_x\). For a fixed choice, apart from genuine rows already counted in \(G\), there are at most \(11n/6\) crooked rows and at most one pair member. The total budget \(\sum_{x\in W}|B_x|\le36\) gives \(|F|\le G(n)+66n+36\). With the same log estimate the margin at 820 is \(215/2\), and it increases thereafter. If \(H_s\) is empty every point has an omitter of size at most \(s\). In a counterexample each member \(A\), itself a transversal, therefore satisfies \(|A|s>36\). In particular \(H_6\) is nonempty.
+
+**Kernel checked.** Let \(r,s\) be the first levels with core size at most one and zero respectively. For a counterexample choose \(c\in H_{s-1}\). The shortest omitter of \(c\) has size \(s\). The near-star theorem implies \(s+\lfloor(3n+2)/10\rfloor<n\), while nonempty \(H_6\) forces \(s>6\). For \(r\le3\), antitonicity gives \(H_3=\{c\}\) and \(20s>n\). The final Lean run for all four modules printed only propext, Classical.choice and Quot.sound. [Singleton bound](Cutoff820/DivisorBudget/Singleton.lean) · [Threshold reduction](Cutoff820/DivisorBudget/Core.lean)
+
+**Open.** These necessary conditions leave the middle range of shortest omitter sizes and cores with several sites at level three. Even the numerical conditions allow \(n=820,r=3,s=42\) with minimum member size three. This is a feasible parameter tuple, with no claim of a realizing family. A full exclusion needs further structure.
+
+### Shared sites and the first empty level
+
+**Kernel checked.** Write \(H_k\) for the intersection of rows of size at most \(k\), and \(h=|H_k|\). Choose a row \(W\) of size \(w\le k\), a site \(c\in H_k\), and a row \(B\) of size \(b\) missing \(c\). Assume \(k\ge2\). For each other shared site \(x\) choose a row \(D_x\) missing it.
+
+Split crooked rows missing \(c\) according to whether they meet \(H_k\). Those meeting it use a site \(x\) and another point from \(D_x\setminus\{c\}\). Those missing it must meet \(W\setminus H_k\). For each such first contact \(x\), some row of size at most \(k\) misses \(x\) and contains all of \(H_k\). The second contact therefore has at most \(k-h\) choices. In both classes the two contacts are distinct because the second witness omits the first point. Thus the fixed-pair multiplier is
+\[
+q=\sum_{x\in H_k\setminus\{c\}} |D_x\setminus\{c\}|+(w-h)(k-h).
+\]
+At the first level \(r\) with at most one shared site, take \(D_x\) of size at most \(r\). Choosing \(c\in H_{s-1}\) at the first empty level \(s\) makes the summands at most \(r-1\) if \(r<s\), and at most \(r\) if \(r=s\). This last distinction matters when several sites disappear together.
+
+The scalar test uses \(b\le n/10\) and a genuine stock saving \(L\), possibly zero. The through-center crooked count is at most \(bn+E\), where the exception bound \(E\) uses the prime sieve through 1349 and \(n^2/73\) thereafter. Pair rows cost at most \(b\). Substituting the logarithmic genuine stock bound, the sufficient test is
+\[
+1000(6b+11q)n\le a(n)n+6000L,\quad
+a(n)=\begin{cases}510n-111600&n<1350,\\442n-34200&n\ge1350.\end{cases}
+\]
+At 820 the allowance is 306600. A singleton at level three costs at most four pairs, so \(b=43\) passes. Two sites at level three cost at most six pairs if only one remains at level six, so \(b=40\) passes.
+
+**Kernel checked.** [Weighted.lean](Cutoff820/CoreThreshold/Weighted.lean) proves the budget and its contrapositive simultaneously for every \(2\le k<s\) and \(W\) of size at most \(k\). A two-site \(H_3\) guarantees such a \(W\) at level three because otherwise the entire board survives. This gives \(a(n)<1000(6s+11r)\) for \(r<s\), and \(a(n)<1000(6s+11(r+1))\) for \(r=s\). Hence \(48s>n\) always in this case, and \(41s>2n\) for \(r\le6\). For a singleton \(H_3\), \(19s>n\) and from 1350 onward \(16s>n\). The earlier example \(s=42,r=3,n=820\) is therefore ruled out. With a singleton \(H_4\) and a member of size at most three, any member avoiding the middle third yields the stronger exclusion \(14b\le n\).
+
+Lean 4.19.0 checked the two updated dependencies and the combined module with warnings treated as errors using existing local imports. The eleven axiom reports for the new module contain only propext, Classical.choice and Quot.sound. This was a targeted check, without a clean rebuild of the entire project.
+
+**Open.** The numerical test alone permits \(n=820,r=3,s=44,w=3\) for \(H_3\) a singleton, and \(n=820,r=6,s=41,w=3\) for two sites at level three surviving through level five. These are parameter examples for the zero-saving test. Existence of families with these parameters is unknown.
