@@ -58,6 +58,50 @@ In the intermediate comparison, odd pitch-two omitters force rooted pitches to b
 
 After normalization the coefficient of $1/N$ in the second comparison, apart from the already monotone E and V terms, is $3-L/N+K_1+3\theta/4>0$. In the first comparison combine the negative target term with the positive rounding terms before increasing $1/N$. The balanced-arm projection bounds each feasible rectangle even in a partially infeasible box by first enlarging its second arm. The sum of all negative slopes in X has magnitude at most 129/200. These facts validate a continuous box check at reference scale 819. In the last range the coefficient on m is negative throughout. The lower bound on $m/N^2$ increases with N while the positive error decreases. This covers all larger N. The exceptional stock calculation at 841 includes the possible one-sided root and saves 609 against the required 44.
 
+## Fixed-progression proof in Lean
+
+[Jain.lean](Jain.lean) proves the retained-board and union versions. A site unsupported by any progression inside its row through the fixed progression is private by the intersection hypothesis. Strong induction removes that row and site together. For supported rows [Selection](Selection.lean) chooses either incomparable runs or an exterior obstruction. [Payments](Payments.lean) separates their charges. [Layers](Layers.lean) and [Packing](Packing.lean) bound the charge supply using actual sites of the board. The small layers of sizes 3 and 6 use the switched label to avoid overcharging. This proof does not assume consecutive retained sites.
+
+## Counting results and last range in Lean
+
+[Contacts](Contacts.lean) proves the retained-board contact estimate, including the empty-list case, and the two-site partition. It uses the actual AP coordinates throughout. [Shared](Shared.lean) supplies an AP containing the shared sites in a family with at least two rows. The singleton exception in the common-site count is necessary.
+
+[HighEdge](HighEdge.lean) removes low-degree vertices, accounts for lost edges and applies [Cauchy–Schwarz](Average.lean) on the remaining graph. [TripleGraph](TripleGraph.lean) turns actual rooted triples into forced neighbours of missing vertices. Combining with [Degrees](Degrees.lean) gives N(p+y) ≤ N(N+1)+4m under the dense short-row condition. [Wings](Wings.lean) proves 4Q ≤ 2m+N from the internal and crossing pair hypotheses. [FinalRange](FinalRange.lean) checks the last sign comparison for all N ≥ 819 using integer arithmetic. The [combined theorem](LastBranch.lean) proves the missing-edge lower bound from the omitter and applies the comparison. [Geometry](Geometry.lean) proves the wing hypotheses and removes them from the combined theorem. The weighted price inequality remains an input.
+
+## Intrinsic prices
+
+[Intrinsic](Intrinsic.lean) and [SieveCover](SieveCover.lean) establish the first two row prices in prices.py. [FamilyPrices](FamilyPrices.lean) bounds their total by the non-AP triple supply less the actual number of distinct non-AP triples covered by genuine members. [PricePartitions](PricePartitions.lean) takes a uniform lower price over row sizes and longest progression lengths, capped by the full triple supply. [Branches](Branches.lean) derives both partitions from the first two short-core thresholds. [Rank](Rank.lean) proves both rank estimates via maximal components. [LowCount](LowCount.lean) supplies the rounded fee, the combined four-price bound and a direct count for small deletion deficit. [RankReduction](RankReduction.lean) applies the new tests to both partitions. The direct count uses shared blocks of u+2 terms. It has no dependence on the number of ordinary intervals and does not yet provide the sharper numerical estimates from §22.5.
+
 ## Evidence and outstanding formal work
 
-See [replay instructions](REPLAY.md). The machine computations concern inequalities, not an enumeration of families. There is no assumption of a solved unrestricted problem. The formal gap includes the sharp fixed-progression charge, the clipped grid and intrinsic prices, the full clique and pitch estimates on families, and certified arithmetic for the entire branch tree. These are requirements for a Lean proof, distinct from accepting the cited mathematical lemmas in the computer-assisted argument.
+See [replay instructions](REPLAY.md). The machine computations concern inequalities, not an enumeration of families. There is no assumption of a solved unrestricted problem. The formal gap includes the clipped grid and the explicit occupied-triple estimate, the full clique and pitch estimates on families, and certified arithmetic for the entire branch tree. These are requirements for a Lean proof, distinct from accepting the cited mathematical lemmas in the computer-assisted argument.
+
+## Dense branch update
+
+[DenseBranch](DenseBranch.lean) proves the exclusion with more than n−1 short rows for 25s ≤ 2n at every n ≥ 820 and for 200s ≤ 17n from n ≥ 1350. This uses [DenseStock](DenseStock.lean), the first-contact count and the sharp three-pair cover estimate. The smaller orders still require the end of the manuscript's small-ratio comparison when 2n/25 < s ≤ 17(n−1)/200.
+
+## Pitch and deficiency estimates
+
+[PitchPacking](PitchPacking.lean) separates charged exterior pairs by the gcd of their distances to the center. A non-AP triple covered by a genuine member cannot itself be a family member. [PitchSum](PitchSum.lean) proves the prefix summation step and verifies the nine scalar tail comparisons. The hypotheses still include the bound on eligible primitive pairs and the rounded finite prefix certificate.
+
+[SingleCore](SingleCore.lean) uses a nearest exterior site x at distance d. Any progression containing x and the center inside the row must have step d. Every site outside the component at this step therefore produces a deficiency with x. For a crooked row with exactly one deficiency there is precisely one such exterior exception.
+
+[Doubled spacing and single-deficiency count](DoubleStep.lean) gives a direct alternative to the shape enumeration in the single-deficiency estimate. The nearest site and the direction of the lone exception determine the row by privacy. The arm count supplies the stated refund. The enclosure compensation and pitch calculation are updated below.
+
+## Repeated cuts, enclosures and the primitive-pair sieve
+
+[CutFamily](CutFamily.lean) proves the grid bound for prescribed sets of split coordinates on both axes. Taking subsets of arbitrary combined cardinality supplies every prefix required by the inverse bound. The identification of the required splits in a particular family remains a separate step.
+
+[Enclosure](Enclosure.lean) and [Compensate](Compensate.lean) prove the two-deficiency compensation and its summed budget for any subset Q of enclosures. If an enclosing interval is present, its progression trace with the deficient row gives two adjacent deficient pairs outside Q. If the interval is absent, privacy makes the assignment unique. The budget includes twice the number of absent enclosures and the single-deficiency refund.
+
+[Primitive](Primitive.lean) counts pairs surviving arbitrary finite lists of divisibility tests by inclusion-exclusion with least common multiples. [PrimeTail](PrimeTail.lean) charges surviving noncoprime pairs to their gcd. It checks all integers through 250 free of the six small prime divisors, rounding each reciprocal square up in units of 1/10000000. The finite sum costs at most 0.016. For k ≥ 125 the next odd reciprocal square is at most 1/(4k) − 1/(4(k+1)). This gives a uniform bound of 0.018, including composite divisors.
+
+[Crossing](Crossing.lean) gives the upper bound 16r(b−r)/25 + 7b/5 on coprime crossings. [Rectangle](Rectangle.lean) gives the lower bound 3ab/5 − 3(a+b)/4 on a coprime rectangle. [PrimitiveBound](PrimitiveBound.lean) combines three rectangles, allows both diagonal losses, removes up to three AP triples and subtracts every crossing. With h = a+b the resulting reserve is at least
+
+    0.30h² − 0.64r(b−r) − 3h − 4.
+
+[PitchGrid](PitchGrid.lean) and [Completion](Completion.lean) prove the sharper count with the adjacent boundary pair retained. Each missing mixed pair is its own absent slot. [GridSupply](GridSupply.lean) embeds the left, right and mixed pairs disjointly into the signed catalogue. [SievePitch](SievePitch.lean) combines this count with the analytic comparison for h ≥ 1600. [SafePacking](SafePacking.lean) proves the injection outside positive enclosures through a common pivot. In the boundary case, an ordinary omitter strictly between consecutive sites cannot meet the progression that realizes the pair.
+
+[FamilyPitch](FamilyPitch.lean) proves the passage from the finite prefix hypotheses to the family inequality. For each nonempty pitch it derives 3 ≤ a+b ≤ (n−1)/d and the pivot restriction on the right arm. Pitch n has zero excess. The sum therefore uses n−1 even though the existing global catalogue includes pitch n.
+
+The finite prefix comparison in pitch.cpp and its weighted sum still require Lean certificates. The two arithmetic replays above do not provide those certificates.

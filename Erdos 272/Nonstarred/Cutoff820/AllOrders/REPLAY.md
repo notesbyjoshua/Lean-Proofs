@@ -40,7 +40,11 @@ The Lean checks use 4.19.0 with existing project dependencies. Targeted commands
 out="$PWD/.lake/gap-audit"
 export LEAN_PATH="$out:$PWD/.lake/build/lib/lean"
 for d in .lake/packages/*/.lake/build/lib/lean; do export LEAN_PATH="$LEAN_PATH:$PWD/$d"; done
-for pair in LargeOmitter/{Cover,Bridge,Bounds,Dense,Residues,Missing,Collapse,Intervals} AllOrders/{Cuts,Clipped}; do
+for m in Nonstarred/TransversalReduction Nonstarred/EndpointAnchors/EndpointBounds; do
+  mkdir -p "$out/$(dirname "$m")"
+  lean -s 65536 -j 1 -DElab.async=false -DwarningAsError=true -o "$out/$m.olean" "$m.lean" || exit 1
+done
+for pair in LargeOmitter/{Cover,Bridge,Bounds,Dense,Residues,Missing,Collapse,Intervals} AllOrders/{Cuts,Clipped,Layers,Tracks,Selection,Packing,Payments,Jain,Contacts,Shared,Average,HighEdge,Degrees,TripleGraph,Wings,FinalRange,LastBranch,Geometry,Intrinsic,TripleStock,FamilyPrices,SieveLines,SieveCover,PricePartitions,Branches,DenseStock,DenseBranch,LowClique,RunIndex,RunCover,Rank,BlockCount,LowCount,Deficiencies,RankReduction,PitchSum,PitchPacking,SingleCore,DoubleStep,FewScalar,CutFamily,Enclosure,Compensate,Primitive,PrimeTail,Crossing,Rectangle,PrimitiveBound,PitchGrid,Completion,GridSupply,SievePitch,SafePacking,FamilyPitch}; do
   m=Nonstarred/Cutoff820/$pair
   mkdir -p "$out/$(dirname "$m")"
   lean -s 65536 -j 1 -DElab.async=false -DwarningAsError=true -o "$out/$m.olean" "$m.lean" || exit 1
