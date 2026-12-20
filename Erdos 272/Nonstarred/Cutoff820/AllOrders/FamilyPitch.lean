@@ -113,14 +113,14 @@ theorem per_pitch (hF : Admissible n F) (hv : Pivot F (c+Z)) (hd : 0 < d)
     exact Nat.zero_le _
 
 
-theorem family_excess {scale K : ℕ} {q : ℕ → ℕ}
+theorem slot_excess {scale K : ℕ} {q : ℕ → ℕ}
     (hn : 1 ≤ n) (hF : Admissible n F) (hv : Pivot F (c+Z))
     (hz : 0 ≤ z) (hz' : z*↑(n-1 : ℕ) ≤ Z) (hl : l ≤ 100)
     (ht : tailOK z ((l : ℝ)/100)) (hp : Prefix z l p) (hm : Monotone p)
     (hzero : p 0 = 0) (hround : ∀ h ∈ Icc 1 1599, scale*(p h-p (h-1)) ≤ h*q h)
     (hK : ∑ h ∈ Icc 1 1599, q h ≤ K) :
     scale*(100*(rootedAPs F c).card) ≤
-      scale*(l*(coveredPairs n c F \ positiveQ n c F).card) + (n-1)*K := by
+      scale*(l*(∑ d ∈ apSteps n, (usable (cutIndex Z d) (apSlots n c F d)).card)) + (n-1)*K := by
   let D := fun d => (usable (cutIndex Z d) (apSlots n c F d)).card
   let E := fun d => 100*(apCells n c F d).card - l*D d
   have bound (d) (hd : 1 ≤ d) : E d ≤ p (min 1599 ((n-1)/d)) := by
@@ -142,14 +142,25 @@ theorem family_excess {scale K : ℕ} {q : ℕ → ℕ}
   have htot := sum_le_sum (s := apSteps n) (fun d _ =>
     show 100*(apCells n c F d).card ≤ l*D d + E d by unfold E; omega)
   rw [sum_add_distrib,← mul_sum,← mul_sum,hsum] at htot
-  have hd : (∑ d ∈ apSteps n, D d) ≤ (coveredPairs n c F \ positiveQ n c F).card :=
-    safe_packing hF (positive_spec hv)
   have h := (Nat.mul_le_mul_left 100 (global_ap_demand (c := c) hF)).trans
-    (htot.trans (Nat.add_le_add_right (Nat.mul_le_mul_left l hd) _))
+    htot
   have hs := Nat.mul_le_mul_left scale h
   rw [Nat.mul_add] at hs
   exact hs.trans (Nat.add_le_add_left he _)
 
+theorem family_excess {scale K : ℕ} {q : ℕ → ℕ}
+    (hn : 1 ≤ n) (hF : Admissible n F) (hv : Pivot F (c+Z))
+    (hz : 0 ≤ z) (hz' : z*↑(n-1 : ℕ) ≤ Z) (hl : l ≤ 100)
+    (ht : tailOK z ((l : ℝ)/100)) (hp : Prefix z l p) (hm : Monotone p)
+    (hzero : p 0 = 0) (hround : ∀ h ∈ Icc 1 1599, scale*(p h-p (h-1)) ≤ h*q h)
+    (hK : ∑ h ∈ Icc 1 1599, q h ≤ K) :
+    scale*(100*(rootedAPs F c).card) ≤
+      scale*(l*(coveredPairs n c F \ positiveQ n c F).card) + (n-1)*K := by
+  have h := slot_excess hn hF hv hz hz' hl ht hp hm hzero hround hK
+  exact h.trans (Nat.add_le_add_right
+    (Nat.mul_le_mul_left scale (Nat.mul_le_mul_left l (safe_packing hF (positive_spec hv)))) _)
+
+#print axioms slot_excess
 #print axioms family_excess
 
 #print axioms per_pitch

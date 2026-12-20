@@ -141,3 +141,60 @@ Let M be the missing pairs outside the positive enclosure set Q. Let E be the ev
 Here C counts the selected rooted crooked rows of size at least four. The proof uses the two disjointness bounds separately for Q and Q ∪ E. Primitive.odd_packing shows that the usable primitive slots still fit in X′. Otherwise their gcd would force even pitch, making their progression disjoint from W.
 
 [EvenStock](EvenStock.lean) proves 16 |E| + B² + 16N ≥ 2N² when n ≥ 820 and c is on the board. It counts the even sites on each side and bounds the removed even-even enclosures by a product of two disjoint positive wing sizes.
+
+## Two bounds on the loss from positive enclosures
+
+Write B = n−c, L = c−1, N = n−1 and S = N−s. In this section m′ counts missing pairs outside positiveQ. [EnclosureArea](EnclosureArea.lean) shortens each enclosing pair (x,y) to (x,y−s). This is still a pair since the enclosed interval has at least s points. Recover the original pair by increasing its maximum by s. On the compressed board from c+1 to n−s the pairs entirely in either of the disjoint end intervals [c+1,c+Z−s] and [c+Z+1,n−s] are unused. This gives
+
+    2 |Q| + (Z−s)₊² + (B−Z−s)₊² ≤ (B−s)₊².
+
+[PositiveWings](PositiveWings.lean) counts missing pairs from the omitter itself, giving S² ≤ 2m + N. If Q is nonempty, all L negative sites are in the left wing. Let a and b count the positive left and right sites in the wings. Among pairs in their union with the negative sites, a triple edge must use a positive left site and a right site. Indeed take the least right endpoint of the pair. Its witnessing interval omitter forces the other endpoint to be positive, smaller and outside the right wing. Enclosures in Q are also in this same product. This gives
+
+    max(S²,(L+a+b)²) ≤ 2m′ + N + 2ab.
+
+Comparing a+b with (S−L)₊ and using 4ab ≤ (a+b)² gives 2S² ≤ 4m′ + 2N + (S−L)₊². When Q is empty the bound follows directly from the omitter. Both estimates use the same Q as the usable slot count.
+
+## Dense family estimate
+
+[FamilyPitch](FamilyPitch.lean) proves slot_excess before replacing usable slots by covered pairs. [HighOmitter](HighOmitter.lean) supplies slots86 with no certificate premise. This allows the same numerical comparison to be used for the ordinary and odd-omitter packings.
+
+In [DensePrice](DensePrice.lean), Z₀ is the actual number of noninterval arithmetic progression omitters, counted by spacedOff. E may be empty. Taking E to be the missing even-even pairs outside Q requires an odd omitter. With t the discount in hundredths and K the pitch allowance in hundredths, dense_second gives
+
+    100|F| + 100L + t m′ + (100−2t)|E|
+        ≤ 100D + 100 Z₀ + 100(3n−5) + KN + t floor(3N/4).
+
+The only pitch input is the bound by (100−t) times the usable slot count plus KN. Theorem dense86 supplies it at t = 14, K = 120. The other columns remain to be certified. The missing-edge and enclosure estimates alone do not control Z₀ for general s.
+
+## Step-two exclusion down to 3/8
+
+[DenseGeometry](DenseGeometry.lean) combines the two corrections in outside_lower and proves geometric86 with the optional even-even saving. A separate route from dense86 and positive_wings excludes 3N/8 ≤ s ≤ 502N/1000 even without the extra parity saving.
+
+For any noninterval progression omitting c, let a be its start and k its length. Since k ≥ s, a step of at least three would exceed the board. Hence the step is two. Encode each row by the pair
+
+    i = floor((a−1)/2),    j = i + (k−s) + 1.
+
+Both indices are strictly below floor((N+6−2s)₊/2). Equal codes have the same k. The two rows meet, so the starts have the same parity and their equal half-indices determine the same a. This proves 8 Z₀ ≤ (N+6−2s)₊². The argument works for the empty stock as well.
+
+The wing estimate implies (N−s)² ≤ 4m′ + 2N. Multiplying dense86 by four and discarding the left-arm saving, a family reaching D would require
+
+    14(N−s)² ≤ 400 Z₀ + 1750 N.
+
+For N ≥ 819 the reverse strict inequality follows by expanding the squares. The change in 14(N−s)² − 50(N+6−2s)² − 1750N from s = 3N/8 equals
+
+    (8s−3N)(818N−1488s+9600)/64 ≥ 0.
+
+The starting value is 75N²/32 − 1900N − 1800 > 0. Replacing the positive part by the full square on the cost side is safe. Theorem step_two_exclusion reflects the entire family if necessary. Theorem dense_three_eighths uses this with dense_window and keeps all the original threshold and price fields.
+
+## Next pitch obligation
+
+The next proposed file is Pitch83.lean in this directory, in the namespace Erdos272.Nonstarred.Cutoff820.AllOrders.Primitive.
+
+```lean
+theorem slots83 {n c Z : ℕ} {F : Finset (Finset ℕ)}
+    (hn : 1 ≤ n) (hF : Admissible n F) (hv : Pivot F (c+Z))
+    (hz : 2*(n-1) ≤ 100*Z) :
+    100*(rootedAPs F c).card ≤
+      83*(∑ d ∈ apSteps n, (usable (cutIndex Z d) (apSlots n c F d)).card) + 100*(n-1)
+```
+
+Prove Prefix (2/100 : ℝ) 83 p with a monotone envelope starting at zero and total scaled increment charge at most 100000000. Then apply slot_excess with tail_columns and feed the result to dense_second with t = 17. This target remains open. It is one of eight outstanding columns.

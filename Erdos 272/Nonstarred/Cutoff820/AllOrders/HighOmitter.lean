@@ -153,13 +153,13 @@ theorem prefix86 : Prefix 0 86 price := by
   · exact prefix_small a b w hs hh hw
   · exact (long86 a b w (by omega) hw).trans (Nat.le_add_right _ _)
 
-theorem family86 {n c Z : ℕ} {F : Finset (Finset ℕ)}
+theorem slots86 {n c Z : ℕ} {F : Finset (Finset ℕ)}
     (hn : 1 ≤ n) (hF : Admissible n F) (hv : Pivot F (c+Z)) :
     100*(rootedAPs F c).card ≤
-      86*(coveredPairs n c F \ positiveQ n c F).card + 120*(n-1) := by
+      86*(∑ d ∈ apSteps n, (usable (cutIndex Z d) (apSlots n c F d)).card) + 120*(n-1) := by
   have hm : Monotone price := monotone_nat_of_le_succ (fun i => (step86 i).1)
   have hq : ∑ h ∈ Icc 1 1599, charge86 h ≤ 120000000 := by rw [total86]; decide
-  have h := family_excess (z := 0) (l := 86) (scale := 1000000) hn hF hv le_rfl (by simp) (by decide)
+  have h := slot_excess (z := 0) (l := 86) (scale := 1000000) hn hF hv le_rfl (by simp) (by decide)
     tail_columns.1 prefix86 hm (by decide) (fun i hi => by
       have hpos := (mem_Icc.mp hi).1
       obtain _|i := i
@@ -167,6 +167,14 @@ theorem family86 {n c Z : ℕ} {F : Finset (Finset ℕ)}
       · simpa only [charge86,Nat.add_sub_cancel] using (step86 i).2.2) hq
   omega
 
+theorem family86 {n c Z : ℕ} {F : Finset (Finset ℕ)}
+    (hn : 1 ≤ n) (hF : Admissible n F) (hv : Pivot F (c+Z)) :
+    100*(rootedAPs F c).card ≤
+      86*(coveredPairs n c F \ positiveQ n c F).card + 120*(n-1) := by
+  exact (slots86 hn hF hv).trans (Nat.add_le_add_right
+    (Nat.mul_le_mul_left 86 (safe_packing hF (positive_spec hv))) _)
+
+#print axioms slots86
 #print axioms family86
 end Erdos272.Nonstarred.Cutoff820.AllOrders.Primitive.First
 

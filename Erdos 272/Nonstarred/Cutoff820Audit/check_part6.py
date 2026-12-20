@@ -8,15 +8,17 @@ NAMES = (
     "Primitive.interval_budget", "high_omitter", "DenseChecks.all_test",
     "DenseChecks.saved", "stock841", "remaining_low", "dense_window",
     "odd_incident", "odd_payment", "even_missing", "odd_budget",
-    "Primitive.odd_packing", "even_stock",
+    "Primitive.odd_packing", "even_stock", "Primitive.slot_excess",
+    "Primitive.First.slots86", "omitted_square", "positive_wings",
+    "enclosure_area", "short_off", "dense_cover", "slot_budget",
+    "dense_second", "dense86", "outside_lower", "geometric86",
+    "spaced_stock", "step_two_exclusion", "dense_three_eighths",
 )
 
 
 def main():
     check_axioms(
-        "import Nonstarred.Cutoff820.AllOrders.DenseResidual\n"
-        "import Nonstarred.Cutoff820.AllOrders.OddBudget\n"
-        "import Nonstarred.Cutoff820.AllOrders.EvenStock\n",
+        "import Nonstarred.Cutoff820.AllOrders.DenseGeometry\n",
         tuple(ROOT + name for name in NAMES),
     )
 

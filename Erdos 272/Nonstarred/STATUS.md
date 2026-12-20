@@ -2,11 +2,15 @@
 
 ## Part 6 branch results
 
-For n ≥ 820 with more than n−1 short rows, Lean excludes both s ≤ 17(n−1)/200 and s > 502(n−1)/1000 for the size-s omitter supplied by the strict thresholds. [HighOmitter](Cutoff820/AllOrders/HighOmitter.lean) proves the upper exclusion after certifying the first pitch column. [DenseResidual](Cutoff820/AllOrders/DenseResidual.lean) proves the lower exclusion, including the 841 exception. [RankReduction](Cutoff820/AllOrders/RankReduction.lean) preserves the original common-pair thresholds. No short-row-count condition on a hypothetical counterexample has been assumed globally.
+[DenseGeometry](Cutoff820/AllOrders/DenseGeometry.lean) proves **dense_three_eighths**. If an admissible family at n ≥ 820 violates the upper bound and has more than N = n−1 short rows, its strict thresholds and center can be chosen with
 
-[OddContact](Cutoff820/AllOrders/OddContact.lean) and [OddBudget](Cutoff820/AllOrders/OddBudget.lean) prove the parity refinement for an omitter whose distances from the center are all odd. [EvenStock](Cutoff820/AllOrders/EvenStock.lean) proves the lower bound on even-even pairs outside the positive enclosure set.
+    17 N < 200 s     and     8 s < 3 N.
 
-The formal cutoff remains 1,220,000. The intermediate dense range, the few-short-row case, the small-omitter estimates and complete window assembly remain open.
+The same witnesses retain both price tests and the earlier common-pair thresholds. There is no additional hypothesis on s². [DenseResidual](Cutoff820/AllOrders/DenseResidual.lean) closes the lower end including n = 841. [HighOmitter](Cutoff820/AllOrders/HighOmitter.lean) excludes s > 0.502 N. The new step-two count and wing estimate exclude the entire closed interval from 3N/8 to 0.502 N.
+
+[DensePrice](Cutoff820/AllOrders/DensePrice.lean) and DenseGeometry also establish the second estimate with the first verified pitch price, retaining the actual noninterval progression count. [OddContact](Cutoff820/AllOrders/OddContact.lean), [OddBudget](Cutoff820/AllOrders/OddBudget.lean) and [EvenStock](Cutoff820/AllOrders/EvenStock.lean) justify the parity improvement. [EnclosureArea](Cutoff820/AllOrders/EnclosureArea.lean) and [PositiveWings](Cutoff820/AllOrders/PositiveWings.lean) prove both geometric bounds for the positive enclosure set.
+
+**Open.** The formal cutoff remains 1,220,000. The remaining dense range needs the other pitch prices, genuine progression stock estimates, first comparison and certified uniform boxes. The few-short-row and small-omitter arguments, including the scaled range, are unfinished. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
 
 ## All-orders computer-assisted argument
 

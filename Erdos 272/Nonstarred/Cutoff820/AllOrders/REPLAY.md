@@ -70,7 +70,7 @@ The all-orders workflow now checks the arithmetic transcript separately from the
 For the residual dense range and parity estimates, follow the four modules above with the following commands. The milestone dependency audit imports the combined module into a fresh Lean process. Use a clean staged closure for the final endpoint audit.
 
 ~~~bash
-for name in DenseChecks DenseResidual OddContact OddBudget EvenStock; do
+for name in DenseChecks DenseResidual OddContact OddBudget EvenStock PositiveWings EnclosureArea DensePrice DenseGeometry; do
   lean -s 65536 -j 1 -DElab.async=false -DwarningAsError=true \
     -o "$out/$ao/$name.olean" "$ao/$name.lean" || exit 1
 done
@@ -78,3 +78,5 @@ AUDIT_BUILD="$out" python3 -B Nonstarred/Cutoff820Audit/check_part6.py
 ~~~
 
 The clean replay uses two dependency workers, each with one Lean elaboration thread, a 64 MiB stack and asynchronous elaboration disabled. To isolate the scalar checks from the first failed push, use an empty AUDIT_BUILD and set AUDIT_ROOTS to the two modules Nonstarred.Cutoff820.CoreThreshold.SideScalar and Nonstarred.Cutoff820.CoreThreshold.WideScalar. Both import StrictScalar. The limited replay does not check the endpoint.
+
+The final module in the loop imports all the earlier milestones. The check_part6.py query now requests 34 axiom reports, including geometric86, spaced_stock, step_two_exclusion and dense_three_eighths. These checks establish intermediate theorems only. Acceptance still requires check_endpoint.py with Main present.
