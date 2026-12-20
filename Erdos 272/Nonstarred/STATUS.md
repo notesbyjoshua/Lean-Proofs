@@ -10,6 +10,20 @@
 
 **Only small omitters remain.** The theorem **small_only** forces 400s² < 729n, 7 ≤ r ≤ s, no pair, at most one triple, both core thresholds, the omitting row and both original price tests in a single witness. The two tests alone do not certify the arithmetic programs. The only remaining orders for this task are 820 through 14,399.
 
+**The active calculation uses 982 integer price intervals.** [FiberData](Cutoff820/AllOrders/FiberData.lean) checks the two trees in the Lean kernel. The 514 nodes have verified subdivisions, masks, ordinary stock and first-contact tests. [FiberCorrection](Cutoff820/AllOrders/FiberCorrection.lean) proves the full-prime-power correction on arbitrary retained boards. [FiberFamily](Cutoff820/AllOrders/FiberFamily.lean) proves the actual family bounds for the two exceptions, stock differences, sharper line rounding, contact growth and the column inputs. [FiberBudget](Cutoff820/AllOrders/FiberBudget.lean) proves soundness of the order-by-order checker given valid tables.
+
+[FiberAssembly](Cutoff820/AllOrders/FiberAssembly.lean) proves **certificate_obstruction**. Any violation for n ≥ 820 would force a failed certificate in the checked tree for its actual order and thresholds. [FiberFar](Cutoff820/AllOrders/FiberFar.lean) proves the fixed-start and ambiguity counts. [FiberDichotomy](Cutoff820/AllOrders/FiberDichotomy.lean) derives the sharper far triangle and rectangle, or the ordinary cut bound, for actual cliques in either orientation.
+
+[FiberCut](Cutoff820/AllOrders/FiberCut.lean) transfers the cut bound across a board range. [FiberPacking](Cutoff820/AllOrders/FiberPacking.lean) proves **selected_bound** for actual low-deficit rows given numerical pitch witnesses and a missing-stock bound. All 3,527 caps agree with an independent external recomputation.
+
+[FiberHeaders](Cutoff820/AllOrders/FiberHeaders.lean) proves **direct_headers** for all 225 direct nodes. The reduction in [FiberGap](Cutoff820/AllOrders/FiberGap.lean) proves the exact gap maxima using only 420, 720 and 840 for these thresholds.
+
+**Both sets of headers are proved.** [WideHeaders](Cutoff820/AllOrders/WideHeaders.lean) verifies 211 distinct plans covering all 289 wide nodes. Together with the direct headers this accounts for all 514 nodes. The wide argument uses [monotonicity of the stock saving](Cutoff820/AllOrders/WideSavings.lean) and exact integer comparisons.
+
+**Conditional reduction.** [RowAssembly](Cutoff820/AllOrders/RowAssembly.lean) proves **wideHeaders** and **exact_of_remaining**. The latter proves the exact value for every n ≥ 820 given **DirectRest** and **WideRest**. The proof handles all 14 intervals using just the first column in stage zero. [RowOne](Cutoff820/AllOrders/RowOne.lean) also proves positivity of the fees used at every level for sizes 7 through 162.
+
+**Still open.** Prove **DirectRest** and **WideRest**, covering 478 direct and 490 wide intervals. These require higher contact weights, selected pitch bounds and the integer comparisons across each entire order range. The older 983-record format remains a regression. [Audit details](Cutoff820/AllOrders/AUDIT.md) and [reproduction instructions](Cutoff820/AllOrders/Normalized/README.md) distinguish the two formats.
+
 [SmallWindow](Cutoff820/AllOrders/SmallWindow.lean) proves **small_obstruction**. [FirstWeight](Cutoff820/AllOrders/FirstWeight.lean) gives the full first-contact bound W₁ and a lower bound on the crooked count. Every row A of a violation must satisfy 81n < 1000(s + (|A|−1)(r−1)). Triple rows are excluded from n = 2500 on. From n = 14400 on, n < 16(r−1)², excluding the scaled indices below 30.
 
 [ClippedPairs](Cutoff820/AllOrders/ClippedPairs.lean) bounds the **sum of full deletion costs** by the retained board size minus two whenever the finest steps between the anchors form a divisibility chain. This includes all prime-power gaps. A failure with any clipping level and correction reduces to a subfamily in which each row has too few private sites and its finest run is absent in some other row.

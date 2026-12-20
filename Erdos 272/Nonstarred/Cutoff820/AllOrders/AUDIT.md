@@ -573,3 +573,106 @@ theorem gap_price_eval (n t v : ℕ) (f : ℕ → ℕ) :
 The strict inequality matters at the antipodal gap. Compute each correction at a given gap by adding the divisor contributions. Select the threshold as the t-th largest entry, counting the duplicated gaps. An upper certificate only needs the sum of excesses at the proposed threshold. Prove the endpoint bounds for both contact lists at the same minimum row, using the span correction up to 999 and the unrestricted correction thereafter.
 
 The remaining computational task is to implement efficient kernel reductions of the stock, correction and pitch calculations, certify each column update used at a left endpoint, then check complete coverage of the orders, threshold indices, minimum-size alternatives and ordinary counts. A useful reduction is to cache by the actual arguments of each pitch sum. The order coverage proof must compare a lower bound for the target at the small end with the family estimates on the enlarged board. The external replay is a source of candidate witnesses only. The endpoint remains open.
+
+## Integer price intervals and the 982-record update
+
+The new finite work uses `Erdos272.Nonstarred.Cutoff820.AllOrders.Normalized` and its subnamespace `Fiber`. Keep the old exact cutoff 14400. The real-family reduction is for arbitrary admissible F, with the same r,s,c,K through both price stages. The base of these local changes is 991eb318fb1800dc6a2464197325d479c324766f.
+
+### Proved in Lean
+
+* [NormalizedTree](NormalizedTree.lean) proves the affine endpoint rule after clearing the actual board square. Each checked interval covers its right endpoint. A continuation may assume a strict lower bound except when its starting price is zero. At zero the initial prefix need not cover anything. The final positive stock cap rules out the residual case at a leaf.
+* [NormalizedData](NormalizedData.lean), [NormalizedChecks](NormalizedChecks.lean), [NormalizedStock](NormalizedStock.lean) and [NormalizedSupply](NormalizedSupply.lean) preserve the initial 983-record calculation as a regression. The kernel checks its domain, splits, terminal comparisons, first weight, stock cap and intrinsic supply bounds. The supply comparison uses exact integer endpoints and a polynomial bound on the remaining orders. It does not assume monotonicity of the rounded supply.
+* [NormalizedContacts](NormalizedContacts.lean) proves `gap_price_eval`, including the strict half-span test, padding and the lower-endpoint inequality. The exact unscaled increment is (n−l)(B+(A−1)²). [NormalizedFamily](NormalizedFamily.lean) proves the common-pair loss by injecting short intervals into length and offset, the actual missing-stock inequality, the occupied-triple supply bound, and the transfer to the larger board. [NormalizedColumns](NormalizedColumns.lean) proves the original normalized two-stage recurrence.
+* [FiberTree](FiberTree.lean) and [FiberData](FiberData.lean) check both replacement trees. There are 225 direct nodes and 289 wide nodes. Every interval has an admissible stage, advancing price, valid column and mask. The first-stage mask for a second-stage record cannot select a level past the last legal first-stage column. Only the actual order determines the integer price interval. The top-level result `Fiber.window` requires `Verified`.
+* [FiberColumns](FiberColumns.lean) proves the exact conversion to integer bounds, backward propagation of selected bounds by inclusion, the strict affine test, floor updates and the two-stage reset. `Fiber.back_bound` requires monotonicity of the actual owner counts, established by `Normalized.low_mono`. The selected upper bounds may be nonmonotone. The fallback for an unselected suffix is the initial crooked bound. A negative signed numerator in the upper update can safely be clamped at zero since the actual count is nonnegative.
+* [FiberStock](FiberStock.lean) reindexes the length sum by distance from the upper end. It proves monotonicity of the stock difference even for a moving cutoff max(m,n−w). Only one comparison at the predecessor of the proposed union size is needed. [FiberFamily](FiberFamily.lean) applies this result to the actual union of long ordinary rows. Its `line_bound` uses both exterior pieces and their two rounding errors, giving the sharper floor (E+2d−2)/d for E positive. The two exception budgets, `family_valid` and `Witness.contact` hold for actual families.
+* [FiberCorrection](FiberCorrection.lean) proves `fiber_pairs` for every column. The argument keeps only layers realized by an individual row. Each such layer subject to the full-prime-power deduction removes a distinct internal ticket. A collision with a charged hole would force the missing run by the AP intersection of the hole owner and the realizing row. Using arbitrary runs in the reserved union here would lose the second row. Summing the removed costs together with the actual bills permits the extra j to be subtracted together with the totient before taking the positive part. This handles negative individual values of ρ−e without truncating the intermediate difference. The three finite spans are 839, 998 and 1498. Above 1499 the span contribution is bounded by 2j per remaining prime.
+* [FiberSteps](FiberSteps.lean) groups consecutive steps with equal quotient and evaluates the truncated length sum for each anchor separation. [FiberBudget](FiberBudget.lean) checks all orders of an interval given an explicit table. Its `passes_sound` theorem requires validity of the chosen weight and low-count bounds. It allows a different winning column on each board.
+
+### Limits of these checks
+
+The normalized and integer checkers have different semantics. No successful normalized endpoint comparison is used as proof of an integer comparison. The external code is used to find witnesses only. In particular no hash, console transcript or external program result appears as an assumption of the mathematical endpoint. The current proof does not yet instantiate every comparison in Lean.
+
+### Fixed starts and the far bound
+
+[FiberFar](FiberFar.lean) proves `fixed_start`, `ambiguity_sum`, `far_sum` and `far_inversion`. Write the ordinary union in zero-based coordinates of length N. For start i let V i contain the occupied ends, T the selected internal right labels and R x the right endpoint of the corresponding core. If the least end is e, a second end x in T must satisfy i ≤ R x < i+w. Every other second end is disjoint from the unselected prefix through e. The number of pairs charged to such ambiguities is at most w times the size of T. An early prefix of at least w+1 unselected sites and a late prefix of at least i+F then give
+
+    ∑ i < N, |V i| ≤ w*(n−ρ−w) + tri(n+1−M−w)
+
+with natural subtraction. Here F is the number of far owners and M is the total clique size. The last triangle includes zero when the upper index would be negative. The strict predecessor test gives M≤n−w−j.
+
+[FiberGrid](FiberGrid.lean) and [FiberOwners](FiberOwners.lean) now supply these hypotheses. One can take a larger set T and avoid counting the far owners explicitly. Write b for the least start after orienting the board. Take N=n+1−b and include in T all right cuts on the remaining board, even those beyond the last occupied end. The first w+1 sites and all sites through the pivot are excluded. For a late interval J consider each core end q. If q<b+w then J misses the core and must contain one of its labels. Otherwise choose the least label in the oriented coordinates. Either it lies below b or the interval starting at b excludes it, forcing it strictly beyond the pivot and b+w. It is then a right cut with witness q. Injectivity follows from the common block.
+
+Consequently M ≤ b−1+|T|+|J ∖ T| in board coordinates. Use the nonnegative remainder M−(b−1)−|T| for F in the counting lemma. It gives the required prefix because all sites preceding J are unselected. This argument allows the assignment to depend on J. It needs no consistency between injections at different starts.
+
+[FiberDichotomy](FiberDichotomy.lean) proves **clique_alternatives** for actual block cliques. A left far owner forces the shared block to start before b, which gives every owner the end test. A right far owner gives the same argument with the coordinates reversed. The proof uses the actual interval endpoints in the original family for both orientations. When neither type occurs it applies the existing cut theorem to the entire clique. The far branch gives both 4|S| ≤ (n+1−ρ)² and |S| ≤ w(n−ρ−w)+tri(n+1−M−w) for the chosen ordinary intervals S.
+
+### Transferring the cuts across a board range
+
+[FiberLift](FiberLift.lean) proves the midpoint stock comparison and the two endpoint transfers. For a length cutoff h with 2h ≤ x+1, four times the stock plus 2h(h−1) is within one unit below (x+1)². Write p for the guaranteed count at the lower endpoint x and q for the actual count at n. The common missing-stock bound gives
+
+    4p + (n+1)² ≤ 4q + (x+1)² + 1.
+
+The rectangle transfers because ρ≥1, so 2ρ(n−x) absorbs the parity error when n>x. For the active ordinary cut put z=floor(sqrt(4(p−w(x+1−w))−1)). The stock bound implies z<x+1−2w. The square of z+n−x therefore lies strictly below 4(q−w(n+1−w)). This compares the square roots without assuming monotonicity of rounded stock ratios. The equal-endpoint case follows by integrality.
+
+[FiberCut](FiberCut.lean) combines the dichotomy with the transfer. Both **upper_cut** and **lower_cut** bound the full clique. The lower comparison uses N only in the far branch. The strict predecessor test there is w(N−ρ−w)+tri(j)<p. When the guard excludes the far branch no triangle test is required. If the lower-end cut is inactive, retain the previous owner bound.
+
+### Packing with both endpoints
+
+[FiberPacking](FiberPacking.lean) proves **selected_bound**. Each nonempty pitch group contains an actual k-term core, hence x=max(l,1+(k−1)d)≤n. For the exterior witness one can use either the enlarged board N or the actual board n and the moving stock difference lifted from x. The proof keeps that choice of board for all labels used on the line and then packs on N. The cut proof independently uses the actual board or the enlarged one. Only the resulting bound on the same clique is combined with the exterior bound.
+
+The proof takes a numerical missing-stock bound Δ at n, a pitch certificate for each d and an upper bound on the sum of the pitches. The forced lower count uses the loss at N, while Δ uses the loss at n. These can differ in the rooted and wide cases. The early direct stage uses the common-pair bound in both places. All 3,527 selected levels of the archive passed the external recomputation of these bounds. The numerical witnesses have not yet been verified by Lean.
+
+### Assembly and exact outstanding type
+
+[FiberAssembly](FiberAssembly.lean) proves `Witness.allowance_bound`, `Witness.header`, `Witness.weight`, `Witness.stage`, `Witness.pending` and `certificate_obstruction`. For each order and family the proof retains the center and the smallest row. It converts selected low-count caps and the corrected gap-price comparison into integer column inputs and invokes `passes_sound`. The target is P+C+G ≤ choose(n,2), since at most one short row costs at most the final +1. The proof uses positivity of C to remove the truncated natural subtraction in the final budget.
+
+### Direct headers
+
+[FiberRanks](FiberRanks.lean) checks all possible gaps g from 1 through 998. For each, at least one of the following two representatives has at least as many divisors as g in every prefix 1 through i, simultaneously for 0≤i≤32.
+
+* For g<840 use 720 or 420.
+* For g≥840 use 720 or 840.
+
+The representatives may depend on the gap. [FiberGap](FiberGap.lean) lifts prefix domination to the actual weighted sum by summation by parts. The weights are nonincreasing even after the deduction at separation one. Since 420 divides 840, the two tests combine. For a≤34 and 720≤z≤998, **max_gap_eq** proves
+
+    maxGap a z = max (gapSum a 720 (a−2)) (gapSum a h (a−2))
+
+where h is 420 if z<840 and 840 otherwise. In a board of size n the gap cutoff z equals n−1. Using the unrestricted ceiling throughout would spoil five header comparisons in the arithmetic regression.
+
+[FiberRate](FiberRate.lean) proves the alternative stock evaluation by full summation over pitches and its equality to the grouped quotient code. [FiberDirect](FiberDirect.lean) verifies the strongest proposed header at each direct order and lower threshold in small kernel reductions. [FiberHeaders](FiberHeaders.lean) proves **direct_headers**. Every direct node is covered, including those with no price intervals. The generator is untrusted and may safely propose a header that is stronger than necessary. The separate inclusion test checks all actual labels against these verified bounds.
+### Remaining numerical statements
+
+[FiberCertificates](FiberCertificates.lean) uses three propositions in the namespace Erdos272.Nonstarred.Cutoff820.AllOrders.Normalized.Fiber.
+
+~~~lean
+def DirectRows := ∀ g ∈ direct, g.tree.all NumericRows
+def WideRows := ∀ g ∈ wide, g.tree.all NumericRows
+def WideHeaders := ∀ g ∈ wide, g.tree.all (fun b => headerRange b = true)
+~~~
+
+**WideHeaders is proved.** The 289 wide nodes use 211 distinct tuples of lower order, upper order, minimum row length and requested budget. [WideFormula](WideFormula.lean) computes the threshold-four stock by splitting the step sum and counting the tail by quotient. [WideBase](WideBase.lean) checks the shared values for orders 1000 through 14399. [WideSavings](WideSavings.lean) proves that the saving from omitting lengths below a is nondecreasing in the order. It suffices to check the threshold-specific saving at the first order of each run. [WideData](WideData.lean) checks 1,565 runs, of which 1,460 use a positive saving. [WideHeaders](WideHeaders.lean) checks that every actual node has a plan with exactly its required parameters. The check covers empty interval lists as well as internal nodes.
+
+**DirectRows** and **WideRows** cover 485 and 497 intervals respectively. Each interval must admit a table with the indicated first weight, numerical stage witnesses and scalar comparison on the full range. The fee function can be defined to be Fees.column. Each selected level needs the pitch witnesses, the maximum missing-stock comparison and the sum test of NumericLow. Unselected positions are justified by inclusion. The direct first stage may use the cheaper common-pair loss, the other stages can use the difference of stocks. Use the actual order for the missing-stock calculation and the upper board for the embedded forced count.
+
+For the higher contact columns it suffices to give thresholds at just two arguments of gapPrice, B and A−1. Those are the only arguments used by padded. The two arguments can coincide. For each fixed correction board, column and threshold, reuse the sum of excesses via gap_price_eval. The strict test at half the board must be retained.
+
+**Conditional Lean theorem.** [RowAssembly](RowAssembly.lean) supplies wideHeaders to exact_of_numbers. Its theorem exact_of_remaining takes only DirectRest and WideRest besides the order bound. Each remaining row has the same requirements as before, except for a guard excluding intervals with stage zero and last column one. [RowOne](RowOne.lean) verifies those intervals separately, seven direct and seven wide. Their 1,035 and 3,068 scalar comparisons include every order of each interval. The missing checks concern 968 intervals and 275,452 order visits.
+
+[RowScalar](RowScalar.lean) proves monotonicity in the available budget. Changing this budget leaves the state of the recurrence unchanged. The checker first tries the rounded lower bound from the header and falls back to the exact budget. In an external regression, using only the rounded lower bound failed on 1,453 direct and 3,056 wide visits with the proposed tables. These failures concern the shortcut alone.
+
+### Contact support on the finite range
+
+[RowCorrection](RowCorrection.lean) proves that each correction for a gap m in 1 through 14399 and a column j ≤ 7 is supported on the same 48 possible divisors. Write c for the number of distinct prime factors of a divisor b. The product bound in ScaledDivisors gives at most five distinct prime factors of m. The prime factors of m below the least prime factor of b are disjoint from the factors of b. Thus their count plus twice the number of factors of b left after erasing the smallest prime of m is at most 5+c. For even b the first count is zero and the second contribution is exactly 2(c−1).
+
+For b > 420 the bound b ≤ (c+1)φ(b) forces φ(b) > 70. For 2 ≤ b ≤ 420 the kernel checks every remaining exclusion using the proved totient recursion. The same test applies to the clipped and unclipped formulas because clipping and the full-factor deduction can only decrease each summand.
+
+The theorem weight_ok then reduces a higher weight to two excess sums. They correspond to B and A−1, with respective multiplicities 1 and A−1. The proof requires consistent thresholds if these two arguments agree. The second copy of a gap is counted only when twice that gap is strictly smaller than the upper board size.
+
+[RowEval](RowEval.lean) proves that the list-based calculation of the excess equals the sum in the contact proof. The implementation takes distinct prime divisors below the least prime factor of b and the prime divisors of b other than the least factor of m. Both lists have proved membership and uniqueness. The kernel checks the short list of divisor indices for duplicates. A bound at a concrete threshold still requires evaluating or otherwise bounding the excess.
+
+### Numerical pitch certificates
+
+[RowCharge](RowCharge.lean) bounds the positive quadratic root by comparing the discriminant with a square. The strict inequality rejects any proposal whose distance from the midpoint saturates at zero. The restricted count can also be bounded by either of the two linear expressions. A split certificate bounds the contribution on the other lines separately.
+
+[RowPitch](RowPitch.lean) proves that the recursive clique width is the original supremum. The exterior test uses the predecessor of the proposed minimum union size. The cut test checks the near square, then either excludes the far case by a strict inequality or provides the triangle at the smallest required index. Each pitch packet uses 16 bits each for the exterior and clique bounds, then 32 bits each for the other-line contribution and the total charge. The kernel checks the decoded values. The proof of low_sound takes the bound on missing stock over the whole range and the exact sum test over all pitches, and establishes NumericLow.

@@ -211,3 +211,90 @@ Base commit f77795e05b47e8a3451ccea7f801702a71b22c5e, with local changes on code
 ~~~
 
 This is an incremental local audit. Main.lean remains absent, so the full endpoint test cannot pass. No clean endpoint run or 820 result is claimed.
+
+## December 20, integer interval replay
+
+Base 991eb318fb1800dc6a2464197325d479c324766f, with local changes on codex/part6-high-omitter. The archived all820 sources still agree with d66ef6a. The initial 983 trees regenerated identically in a temporary directory after the generator variable `ratio` was renamed to avoid a conflict with std::ratio on macOS. All 983 endpoint comparisons, 669 headers and the old supply checks were also checked by the kernel. This is a regression for the superseded tree format.
+
+The active archive is [Normalized/Fiber](Normalized/Fiber). Reproduction instructions and the limits of each check are in [Normalized/README.md](Normalized/README.md). The original C++ replay ran under undefined-behavior sanitization. It produced
+
+~~~text
+485 price intervals, 27942 scalar orders, 225 nodes, 113 leaves, 485 board subranges, 1775 L calls
+497 price intervals, 251613 scalar orders, 289 nodes, 148 leaves, 497 board subranges, 1752 L calls
+~~~
+
+The independent scalar replay reads individual low bounds and raw contact numerators from a temporary instrumented copy. It shares the original geometric calculations and uses the proved spare unit for short rows. The branch counts from this replay are
+
+~~~text
+982 {'empty': 0, 'prefix': 13242, 'constant': 209231, 'affine': 57082}
+~~~
+
+For the requested path checks there were 20 price intervals each at (820,21,21) and (821,21,22), ten at (1000,23,23), eight at (820,10,10) and seventeen at (820,17,17). These counts include ancestor intervals. The kernel checks the structural conditions over all paths. These external counts do not measure kernel runtime.
+
+The scalar replay also checks the 514 headers over 212,514 board visits, including the nodes without intervals. The statement about stock in the structural checks is only about ordinary stock. A later staged proof in FiberHeaders checks all genuine-stock headers for the direct tree. The wide comparisons remain open in Lean.
+
+The new modules were checked incrementally with Lean 4.19.0 against .lake/gap-audit and the pinned dependencies. All eighteen compiled with no diagnostics using the following options.
+
+~~~text
+-s 65536 -j 1 -DElab.async=false -DwarningAsError=true
+~~~
+
+The independent [kernel smoke test](Normalized/ScalarProbe.lean) used `decide +kernel` on one extracted record for each requested path. The first two samples use the same record at different board sizes. All five queries reported only propext. Neither the sample inputs nor the remaining orders are certified by this test.
+
+The incremental staged audit of the eighteen modules and their earlier milestones passed on the same base. The 485 distinct queries include 119 additions. Six reported no dependencies. The other 479 used only subsets of propext, Classical.choice and Quot.sound. Examples from the output follow.
+
+~~~text
+'Erdos272.Nonstarred.Cutoff820.AllOrders.fiber_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.AllOrders.Normalized.Fiber.certificate_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.AllOrders.Normalized.Fiber.far_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.exact_cutoff_14400' depends on axioms: [propext, Classical.choice, Quot.sound]
+~~~
+
+This run used the existing local staged closure. A fresh closure build and the unconditional endpoint check are separate. The latter still requires a proof of exact_cutoff_820 in Main.lean.
+
+### Cut, packing and direct stock checks
+
+The cut and packing modules used the same strict options. The independently calculated pitch totals came from running the two checks against the same untrusted table extract, in AllOrders.
+
+~~~bash
+python3 -B Normalized/tables.py > "$AUDIT_BUILD/fiber-tables.jsonl"
+python3 -B Normalized/check_tables.py < "$AUDIT_BUILD/fiber-tables.jsonl"
+python3 -B Normalized/check_pitches.py < "$AUDIT_BUILD/fiber-tables.jsonl"
+python3 -B Normalized/direct_rates.py | diff -u FiberDirect.lean -
+~~~
+
+~~~text
+Distinct (n,a) tests 3600 85431
+Failed with one direct gap ceiling [(821, 21), (829, 19), (829, 20), (829, 21), (829, 22)]
+{'records': 982, 'selected': 3527, 'pitches': 298548}
+~~~
+
+The second line reports a deliberate test of a weaker proposed bound. The split at board size 840 passed. The active computation uses no such weakening. Direct headers are now proved by the kernel with the exact gap maxima. The check of each threshold includes zero entries for unused orders. Individual interval comparisons still require certificates.
+
+A preliminary timing probe attempted the unsplit gap recursion and grouped stock calculation in one process. I stopped the probe under memory pressure. The replacement checks use bounded runs, the three representative gaps and a separate inclusion proof. The probe is outside the proof closure.
+
+### Final local staged audit
+
+All thirty new proof modules compiled with warnings treated as errors. The 485-query run above plus the 46 additional outputs from the cut, packing, gap, header and assembly modules give 531 distinct declarations. I checked the exact set of names against the expanded check_part6.py list and checked every reported dependency against the existing allowlist. This was an incremental staged run. The current workflow also includes the expanded list for a clean build. Neither a fresh full closure nor acceptance of an unconditional 820 endpoint is claimed.
+
+~~~text
+'Erdos272.Nonstarred.Cutoff820.AllOrders.Normalized.Fiber.lower_cut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.AllOrders.Normalized.Fiber.selected_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.AllOrders.Normalized.Fiber.max_gap_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.AllOrders.Normalized.Fiber.direct_headers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.AllOrders.Normalized.Fiber.exact_of_numbers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+~~~
