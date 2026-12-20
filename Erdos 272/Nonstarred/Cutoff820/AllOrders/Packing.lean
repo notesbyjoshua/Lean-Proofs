@@ -51,16 +51,15 @@ noncomputable def inside (U : Finset ℕ) (u v m : ℕ) : Finset Key :=
 
 def outside (U : Finset ℕ) (u v : ℕ) := U \ Icc u v
 
-theorem inside_budget (h : Base P u v m) :
-    (inside U u v m).card ≤ ((U ∩ Icc u v) \ P).card := by
-  have h1 : (inside U u v m).card ≤ ((layers U u v m).sigma (primitiveRunSites u m)).card := by
-    rw [inside,card_sigma,card_sigma]
-    apply sum_le_sum
-    intro i hi
-    obtain ⟨hd,hb,_⟩ := (mem_layers h).mp hi
-    rw [primitiveRunSites_card (Nat.pos_of_dvd_of_pos hd h.pos)]
-    exact labels_cap hb
-  apply h1.trans
+/-- Full capacity of the internal layers before choosing any labels. -/
+theorem layer_capacity (h : Base P u v m) :
+    ∑ d ∈ layers U u v m, (m/d).totient ≤ ((U ∩ Icc u v) \ P).card := by
+  have he : ((layers U u v m).sigma (primitiveRunSites u m)).card =
+      ∑ d ∈ layers U u v m, (m/d).totient := by
+    rw [card_sigma]
+    refine sum_congr rfl (fun d hd => ?_)
+    exact primitiveRunSites_card (Nat.pos_of_dvd_of_pos ((mem_layers h).mp hd).1 h.pos)
+  rw [← he]
   apply card_le_card_of_injOn (fun p : Σ _ : ℕ, ℕ => p.2)
   · rintro ⟨i,z⟩ hp
     obtain ⟨hi,hz⟩ := mem_sigma.mp hp
@@ -88,6 +87,13 @@ theorem inside_budget (h : Base P u v m) :
     have hg' := (primitiveRunSites_spec (Nat.pos_of_dvd_of_pos hd' h.pos) hd' hb' hw).2.2.2
     have hij : i = j := hg.symm.trans hg'
     rw [hij]
+
+theorem inside_budget (h : Base P u v m) :
+    (inside U u v m).card ≤ ((U ∩ Icc u v) \ P).card := by
+  rw [inside,card_sigma]
+  exact (sum_le_sum (fun _ hi => labels_cap ((mem_layers h).mp hi).2.1)).trans (layer_capacity h)
+
+#print axioms layer_capacity
 
 noncomputable def supply (U : Finset ℕ) (u v m : ℕ) :=
   (outside U u v).disjSum (inside U u v m)

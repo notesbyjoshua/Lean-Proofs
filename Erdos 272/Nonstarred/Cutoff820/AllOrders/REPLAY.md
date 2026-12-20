@@ -70,7 +70,7 @@ The all-orders workflow now checks the arithmetic transcript separately from the
 For the residual dense range and parity estimates, follow the four modules above with the following commands. The milestone dependency audit imports the combined module into a fresh Lean process. Use a clean staged closure for the final endpoint audit.
 
 ~~~bash
-for name in DenseChecks DenseResidual OddContact OddBudget EvenStock PositiveWings EnclosureArea DensePrice DenseGeometry DriftData Drift MiddleData ColumnTail ColumnData ColumnScan Pitch83 OmitterStock StockArea PivotStock AlignedStock StockLengths AreaScale ScaleCosts ScaleBoxes RootedStock StockSeries MiddlePrice MiddleStock FirstEstimate MiddleWindow CastCosts ReferenceStock ReferenceWindow BoxTerms BoxCover Grid GridData GridArea GridSum GridBounds ReferenceCertificates AnchorSlots SmallChecks SmallStock SmallBudget SmallBranches TripleDeficit TriplePayment OrdinaryTriples Occupation FewBudget FewCeiling RemainingCases LossChecks LossBound LossPrice Charge FarDivisor FarLines FarPrice LabelOverlap ExceptionalCount FewRange FewHigh Residual MixedSlots MixedWeight OffIntervals JointIntervals ArmScalar ArmSite ArmSlots ArmStep ArmSeries NonunitArm FewGrid FewData FewStock FewCost FewCover FewScale FewFinish FewNat LargeCase SupportOrder ContactSeries FirstWeight SmallWindow WeightedContacts ClippedPairs; do
+for name in DenseChecks DenseResidual OddContact OddBudget EvenStock PositiveWings EnclosureArea DensePrice DenseGeometry DriftData Drift MiddleData ColumnTail ColumnData ColumnScan Pitch83 OmitterStock StockArea PivotStock AlignedStock StockLengths AreaScale ScaleCosts ScaleBoxes RootedStock StockSeries MiddlePrice MiddleStock FirstEstimate MiddleWindow CastCosts ReferenceStock ReferenceWindow BoxTerms BoxCover Grid GridData GridArea GridSum GridBounds ReferenceCertificates AnchorSlots SmallChecks SmallStock SmallBudget SmallBranches TripleDeficit TriplePayment OrdinaryTriples Occupation FewBudget FewCeiling RemainingCases LossChecks LossBound LossPrice Charge FarDivisor FarLines FarPrice LabelOverlap ExceptionalCount FewRange FewHigh Residual MixedSlots MixedWeight OffIntervals JointIntervals ArmScalar ArmSite ArmSlots ArmStep ArmSeries NonunitArm FewGrid FewData FewStock FewCost FewCover FewScale FewFinish FewNat LargeCase SupportOrder ContactSeries FirstWeight SmallWindow WeightedContacts ClippedPairs BridgeKeys BridgePairs BridgeSpan BridgeTests BridgeStock; do
   lean -s 65536 -j 1 -DElab.async=false -DwarningAsError=true \
     -o "$out/$ao/$name.olean" "$ao/$name.lean" || exit 1
 done
@@ -79,7 +79,7 @@ AUDIT_BUILD="$out" python3 -B Nonstarred/Cutoff820Audit/check_part6.py
 
 The clean replay uses two dependency workers, each with one Lean elaboration thread, a 64 MiB stack and asynchronous elaboration disabled. To isolate the scalar checks from the first failed push, use an empty AUDIT_BUILD and set AUDIT_ROOTS to the two modules Nonstarred.Cutoff820.CoreThreshold.SideScalar and Nonstarred.Cutoff820.CoreThreshold.WideScalar. Both import StrictScalar. The limited replay does not check the endpoint.
 
-The check_part6.py query now requests 205 axiom reports, including all nine pitch columns, first_estimate, second_estimate, dense_middle_obstruction and the scaling inequalities. These checks establish intermediate theorems only. Acceptance still requires check_endpoint.py with Main present.
+The check_part6.py query now requests 238 axiom reports, including all nine pitch columns, first_estimate, second_estimate, dense_middle_obstruction and the scaling inequalities. These checks establish intermediate theorems only. Acceptance still requires check_endpoint.py with Main present.
 
 To regenerate the two additional finite verifiers before the loop, run the following from the project directory.
 
@@ -115,7 +115,7 @@ The declarations pass_true and pass_false (namespace Reference.Grid) are checked
 
 ### Complementary branch checks
 
-The loop also stages the elementary small-omitter counts, the occupancy estimates and the two sieves. The finite proofs in SmallChecks, LossChecks and GridData use kernel reduction. No additional numerical input file is required for the two sieves. The joint axiom query imports SmallWindow, WeightedContacts and ClippedPairs and checks the declarations transitively against the same allowlist as the endpoint.
+The loop also stages the elementary small-omitter counts, the occupancy estimates and the two sieves. The finite proofs in SmallChecks, LossChecks and GridData use kernel reduction. No additional numerical input file is required for the two sieves. The joint axiom query includes BridgeTests and BridgeStock and checks the declarations transitively against the same allowlist as the endpoint.
 
 For the dense milestone at commit 5e870f12b0aacf1856f65c0f07770ac12e42bccd, [run 50597901613](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50597901613) passed the two arithmetic jobs, clean build and milestone audit. The unconditional endpoint step and overall gate failed. The Main module is absent.
 
@@ -134,4 +134,23 @@ The local regeneration returned `direct and joint leaves [256, 950]` with identi
 
 ### Small-omitter verification
 
-The six additional roots from SupportOrder to ClippedPairs passed the local Lean checks with warnings treated as errors. The local milestone queries are split into the first 186 and the last 19 names. The workflow checks all 205 in one import. The latter group includes small_obstruction, gap_price, clipped_total, chain_deficit, prime_power_deficit and clipped_obstruction. The explicit PairPrice hypothesis of clipped_total remains a mathematical obligation even when its axiom check passes. Main.lean is absent and the endpoint requirement remains in force.
+The six additional roots from SupportOrder to ClippedPairs passed the local Lean checks with warnings treated as errors. The local milestone queries are split into the first 186 and the last 19 names. The corresponding workflow checked all 205 in one import. The latter group includes small_obstruction, gap_price, clipped_total, chain_deficit, prime_power_deficit and clipped_obstruction. The explicit PairPrice hypothesis of clipped_total remains a mathematical obligation even when its axiom check passes. Main.lean is absent and the endpoint requirement remains in force.
+
+### Fixed-pair and minimum-row replay
+
+[Run 50605875744](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50605875744) at 07d66fb07750d569428718f16638617f3292092a passed both arithmetic jobs and the kernel steps before the endpoint. The endpoint and gate failed. This predates bridge_pairs.
+
+The extended arithmetic job retains the archived direct and bridge programs and also runs the following command from this directory. On macOS with the system Clang driver use the SDK include path shown above.
+
+~~~bash
+unset PYTHONOPTIMIZE
+python3 -B minimum_replay.py
+~~~
+
+The script builds a temporary variant of the direct comparison, reusing the stock, low-count and price functions and the seven-column price generator. It checks both minimum-row alternatives for each order separately. It requires consecutive coverage and an exact total. Local result with undefined-behavior sanitization enabled:
+
+~~~text
+Minimum-row comparison passed for 180 orders, 501529 intervals
+~~~
+
+The new comparison uses the positive parts after the span refinement. It does not enumerate divisor ideals. This computation supplies evidence for the numerical strategy only. No Lean proof takes its output as a hypothesis.

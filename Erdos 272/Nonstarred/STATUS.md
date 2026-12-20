@@ -10,7 +10,13 @@
 
 [ClippedPairs](Cutoff820/AllOrders/ClippedPairs.lean) bounds the **sum of full deletion costs** by the retained board size minus two whenever the finest steps between the anchors form a divisibility chain. This includes all prime-power gaps. A failure with any clipping level and correction reduces to a subfamily in which each row has too few private sites and its finest run is absent in some other row.
 
-**Still open.** [WeightedContacts](Cutoff820/AllOrders/WeightedContacts.lean) proves the passage from a pair bound to the weighted family count. The pair bound for incomparable steps, the sharper direct corrections, low-deficit counts and numerical coverage are outstanding. See [AUDIT](Cutoff820/AllOrders/AUDIT.md#weighted-first-contacts-and-the-next-open-implication) for the next Lean type.
+**The fixed-pair correction is proved.** [BridgePairs](Cutoff820/AllOrders/BridgePairs.lean) proves **bridge_pairs** and **bridge_all** on arbitrary retained boards, including incomparable steps, with no order or column restriction on the latter theorem. [BridgeSpan](Cutoff820/AllOrders/BridgeSpan.lean) proves the stronger span correction. [BridgeTests](Cutoff820/AllOrders/BridgeTests.lean) proves **small_columns**. Both partitions use the actual minimum row size. The two inequalities allow any price column, with explicit premises for the price and low-deficit estimates.
+
+[BridgeStock](Cutoff820/AllOrders/BridgeStock.lean) proves the per-length count at a shared pivot, the short-row stock depending on the anchor gap, and the two nonunit stock bounds in finite-sum form.
+
+**Arithmetic checked separately.** [minimum_replay.py](Cutoff820/AllOrders/minimum_replay.py) covers 820–999 in 501,529 intervals with the span correction and no divisor-ideal search. For 1,000–14,399 the original bridge comparison can use the proved unrestricted pair estimate. The arithmetic does not yet have a Lean coverage proof.
+
+**Still open.** The remaining work includes sharp low-deficit counts, certification of the numerical price bounds and finite and scaled coverage. [AUDIT](Cutoff820/AllOrders/AUDIT.md#next-lean-target) records the next target. The unconditional Lean cutoff remains 1,220,000.
 
 ## Part 6 branch results
 

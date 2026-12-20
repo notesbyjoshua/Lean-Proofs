@@ -399,14 +399,49 @@ The theorem **clipped_obstruction** also handles an arbitrary correction H. A fa
 
 Each contact is charged on the retained board using its original gap. Earlier contacts reduce the leading count by one site per deletion. The theorem **corrected_total** carries a fixed-pair bound through both contact partitions. **clipped_total** is conditional on the single-pair estimate with the positive-part correction of bridge.cpp. A choice of v equal to the t-th largest correction is possible in numerical comparisons, but validity of the bound does not require sorting.
 
-The first missing type is proposed for BridgePairs.lean in namespace Erdos272.Nonstarred.Cutoff820.AllOrders, importing WeightedContacts and ClippedPairs.
+### Fixed-pair correction for arbitrary gaps
+
+[BridgePairs](BridgePairs.lean) proves **bridge_pairs** in the previously proposed type. The stronger **bridge_all** permits every n and j. The main estimate Bridge.progression also works for an entire fixed progression P of step m. It uses the retained site count |U ∖ P|. For a pair u<v the gap is m=v−u. The correction of O’Keefe (4.7) is evaluated at this original gap.
+
+Here is the argument checked in Lean. It differs from the terminal-family proof on pp. 8–11 of [O’Keefe v1](https://zenodo.org/records/25211062/files/Erdos272-v1.pdf). We use the original rows throughout. A complete step d divides m and fills the d-grid between u and v. Reserve the internal sites of all complete runs in all rows. The anchors are reserved. The primitive sites for step d number at least φ(m/d) for m/d>1. Distinct steps have disjoint primitive sites by taking a gcd with m. [Packing](Packing.lean) exposes this as layer_capacity.
+
+* If no complete step divides all other complete steps of a row, start from the two-prime obstruction. Choose a maximal missing multiple g of its missing step among divisors of m. Its two prime extensions are still present and divide m. Every proper multiple of g dividing m is present. For p the least prime factor of m/g, write m/g = pᵃ b with p not dividing b. Then b>1, p is below the least prime factor of b, and the row uses the internal label (g pᵃ,p). For two rows with the same label the missing steps are comparable. Their common AP would force the larger missing step by the two extensions, a contradiction.
+* Otherwise let d be the step dividing all complete steps. A site z outside the maximal run of step d is eligible for an exterior charge if a step k extends the fixed grid to z inside the row with dπ not dividing k, where π is the least prime factor of m. Take the least such k, and write k=e p where d divides e and p is prime. Then p≠π. The label is (e,p,side). A second row with this label would contain the nearer of the two sites by the farther extension. The intersection would provide an extension to the nearer site of step dividing e, violating minimality. This proves side_unique.
+* Suppose two remaining off-run sites coincide, for principal steps d and e. Each intersection step through the shared site divides lcm(d,e) because both rows contain the full run at that spacing. The two failures of eligibility force dπ and eπ to divide the lcm. This is impossible. At m=1 the shared extension step must itself equal the principal step. No remaining site meets the reserved set, since a shared internal site forces the appropriate principal run. These facts prove clear_unique and extra_free.
+
+[BridgeKeys](BridgeKeys.lean) charges at most j per label and pays all other deletions from disjoint sites. For each order b=m/d>1 the internal labels use at most ρ primes below its least prime factor, and the exterior labels at most two copies of each of η primes dividing b other than π. After subtracting the primitive capacity, the excess per layer is at most (j(ρ+2η)−φ(b))₊. Including unused layers is safe by nonnegativity. No terminal-family or witness-order hypothesis remains.
+
+### Span and minimum-row refinement
+
+[BridgeSpan](BridgeSpan.lean) proves **span_pairs**. For an upper bound N on n−1, replace the exterior cost 2j of prime p at order b by
+
+    min(2j, ⌊(N−m)(b/p)/m⌋).
+
+There are at most ⌊(u−1)/(dp)⌋ sites on the left and ⌊(n−v)/(dp)⌋ on the right when b=m/d. Each side belongs to at most one row. A row is paid in full if any one of its labels has allowance j. Otherwise charge its eligible sites to the actual positions available at those labels and its remaining sites individually. This distinction is necessary when the allowance is smaller than the clipping level.
+
+[BridgeTests](BridgeTests.lean) derives **small_columns** from a violation of the target. The same thresholds, center, omitter and minimum row K are used for both partitions. It uses W₁ from Jain, the span correction with N=998 for n≤999, and the unrestricted correction for larger n. The threshold for each top-list sum is free. The numerical inequalities hold for monotone prices below fullTable through the specified column and upper bounds on the actual lowCount values. The previous bound on the total number of crooked rows caps each lowCount. There is no 2j≤b guard on these inequalities.
+
+There are |K|−1 lists after the initial contact. If |K|<r, use at most r−2 and at most n−2 exceptions in the first partition. If |K|=r, there are no such exceptions and no genuine rows below r. In the latter case the direct comparison uses P≤S(n,r) and only the nonunit stock at r. The modified comparison in minimum_replay.py succeeded with both alternatives on all 180 boards. Its numerical success is separate from the outstanding formal geometric and coverage obligations.
+
+### Genuine progression counts
+
+[BridgeStock](BridgeStock.lean) proves **exact_step_stock**. For fixed step d and a common pivot, write L and R for the capacities in steps on either side. At length a the index of the pivot lies between max(0,a−1−R) and min(a−1,L). It determines the progression. Since L+R≤⌊(n−1)/d⌋, there are at most min(a,M+1−a) choices, where M=⌊(n−1)/d⌋+1. Summing gives lengthStock. The cases d=1 and d≥2 give ordinary_stock and nonunit_step_stock.
+
+For a row of length l below r through two anchors, their index difference t divides the gap g. At most l−t placements are possible. The theorem **gap_stock** uses the three indices t, l and the index of the first anchor, so its bound is the sum over eligible t of the sum of (l−t)₊ for 3≤l<r. In particular the length-two term is excluded at t=1. The theorem **nonunit_direct** adds this to the nonunit stock at r. **bridge_nonunit** proves the minimum of the two stock bounds for rows of size at least four used by the bridge program. The Lean bounds use finite sums. Conversion to the closed triangular formulas used in C++ is still needed if those formulas are used by the certificate checker.
+
+### Next Lean target
+
+The next geometric implication is the scaled low-deficit estimate. Proposed for ScaledLow.lean in namespace Erdos272.Nonstarred.Cutoff820.AllOrders with Finset open, importing BridgeTests.
 
 ~~~lean
-theorem bridge_pairs {n j : ℕ} {F : Finset (Finset ℕ)}
-    (hn : 820 ≤ n) (hF : Admissible n F) (hl : 2 ≤ j) (hu : j ≤ 5) :
-    PairPrice F (fun A => min j (deficit A)) (bridgeCorrection j)
+theorem scaled_low {n r b : ℕ} {F : Finset (Finset ℕ)}
+    (hn : 14400 ≤ n) (hF : Admissible n F)
+    (hb : 30 ≤ b) (hu : b < 162)
+    (hr : b^2*n ≤ 14400*r^2) (hs : 400*r^2 < 729*n) :
+    let E := (crookedMembers F).filter fun A => A.card < r
+    let h : ℝ := (b:ℝ)-5
+    (lowCount F E 4 : ℝ) ≤ (n:ℝ)^2 *
+      (1/h + 1/(2*h-4) + 20*(11+5/h)/14400 + 4/(h*(h-4)))
 ~~~
 
-For each divisor b≥2 of the original gap g, let ρ count prime divisors of g below the least prime divisor of b. Let η count prime divisors of b other than the least prime divisor of g. The correction is the sum of (j(ρ+2η)−φ(b))₊. It remains to pay for the rows in clipped_obstruction with incomparable finest steps, using the internal sites and the two exterior directions. A gap with several prime factors alone does not imply incomparability.
-
-For orders 820–999 the direct program also needs the sharper divisor-ideal calculation through column seven or a substitute. Further open work includes the low-deficit clique and far-core estimates, the price tables and their suffix minima, the consecutive interval certificates, and the large-order four-label and scaled estimates. No unrestricted upper bound at 820 follows from these intermediate results.
+The missing implication is from the AP cores and their at most four outside labels to a packing over all pitches. The finite comparison separately needs the sharp clique, cut and far-core estimates. It also needs the numerical price lower bounds and the interval and rectangle coverage proofs. The replay does not imply any of these statements in Lean.

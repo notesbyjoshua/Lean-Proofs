@@ -874,3 +874,15 @@ Two rows using the same x and direction for z cannot be distinct. The shorter do
 **Conditional.** [WeightedContacts](Cutoff820/AllOrders/WeightedContacts.lean) propagates a fixed-pair estimate to both contact lists. It uses two copies only for 2g<n, and a free threshold to bound the sum of the largest corrections. The specialization clipped_total still requires a proof of the bridgeCorrection pair inequality.
 
 **Open.** The precise next target bridge_pairs is recorded in [AUDIT](Cutoff820/AllOrders/AUDIT.md#weighted-first-contacts-and-the-next-open-implication). The small direct range needs additional corrections and the remaining ranges need geometric and numerical coverage. No new counterexample or disproof was obtained.
+
+### December 20 continuation on the weighted fixed-pair bound
+
+**Proved in Lean.** [BridgePairs](Cutoff820/AllOrders/BridgePairs.lean) proves bridge_pairs and the all-order, all-column theorem bridge_all. The proof treats arbitrary incomparable steps. It keeps the original rows, reserves their complete internal grids, and assigns distinct labels to missing grids and to eligible exterior extensions. Two residual exterior charges at one site would force the lcm of the two principal steps to be divisible by itself times a prime. The proof handles the unit gap separately within that implication. The source comparison and full argument are in [AUDIT](Cutoff820/AllOrders/AUDIT.md#fixed-pair-correction-for-arbitrary-gaps).
+
+**Proved in Lean.** [BridgeSpan](Cutoff820/AllOrders/BridgeSpan.lean) proves span_pairs with the original span and retained-site count. [BridgeTests](Cutoff820/AllOrders/BridgeTests.lean) proves small_columns from a violation at n≥820. It carries both price updates, including the previous count cap and the actual minimum row. The equality case |K|=r has no first-partition exceptions.
+
+**Arithmetic evidence.** Substituting only the unrestricted correction into the direct program left 50 of 180 single orders unresolved. Using the span correction with N=998 left 820–823 unresolved. Using that span and the minimum-row split passed all 180 single orders in 501,529 intervals. These failed relaxations do not produce counterexamples. The archived programs are unchanged.
+
+**Conditional and open.** The two updates accept any certified lower prices and low-deficit upper bounds. Sharp finite clique and cut estimates, the four-label bound in the scaled range, numerical price certification and the coverage proofs remain. The next target is [scaled_low](Cutoff820/AllOrders/AUDIT.md#next-lean-target). The full endpoint remains open.
+
+**Additional Lean results.** [BridgeStock](Cutoff820/AllOrders/BridgeStock.lean) proves exact_step_stock, ordinary_stock, nonunit_step_stock, gap_stock, nonunit_direct and bridge_nonunit. The per-length argument counts possible indices of a common pivot. The short-row argument counts possible positions of the anchors at each divisor of their gap. The sums remain explicit in Lean.

@@ -56,14 +56,21 @@ NAMES = (
     "weight_coarse", "crooked_floor", "size_product", "scaled_size", "small_obstruction",
     "gap_price", "corrected_contact", "corrected_price", "corrected_total", "clipped_total",
     "finest_shared", "chain_deficit", "prime_power_deficit", "clipped_obstruction",
+    "layer_capacity", "Bridge.ticket_budget", "Bridge.combine",
+    "Bridge.hole_exists", "Bridge.hole_unique", "Bridge.side_at", "Bridge.side_exists",
+    "Bridge.side_unique", "Bridge.clear_unique", "Bridge.extra_cost", "Bridge.extra_free",
+    "Bridge.claim_unique", "Bridge.progression", "bridge_ordered", "bridge_all", "bridge_pairs",
+    "Bridge.span_budget", "Bridge.side_slot", "Bridge.loose_count", "Bridge.span_row",
+    "Bridge.span_progression", "span_ordered", "span_pairs", "column_pairs",
+    "weight_bound", "column_bound", "small_columns", "exact_step_stock",
+    "nonunit_step_stock", "gap_stock", "nonunit_direct", "ordinary_stock", "bridge_nonunit",
 )
 
 
 def main():
     check_axioms(
-        "import Nonstarred.Cutoff820.AllOrders.SmallWindow\n"
-        "import Nonstarred.Cutoff820.AllOrders.WeightedContacts\n"
-        "import Nonstarred.Cutoff820.AllOrders.ClippedPairs\n",
+        "import Nonstarred.Cutoff820.AllOrders.BridgeTests\n"
+        "import Nonstarred.Cutoff820.AllOrders.BridgeStock\n",
         tuple(ROOT + name for name in NAMES),
     )
 
