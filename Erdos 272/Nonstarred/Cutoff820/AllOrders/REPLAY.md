@@ -50,3 +50,29 @@ for pair in LargeOmitter/{Cover,Bridge,Bounds,Dense,Residues,Missing,Collapse,In
   lean -s 65536 -j 1 -DElab.async=false -DwarningAsError=true -o "$out/$m.olean" "$m.lean" || exit 1
 done
 ~~~
+
+## Part 6 milestone replay
+
+Use the same LEAN_PATH and build directory as above. The generated data can be independently reconstructed from the template using Python 3. Changes in data are checked against the recurrence by Lean. Each block covers 15 consecutive left-arm lengths.
+
+~~~bash
+ao=Nonstarred/Cutoff820/AllOrders
+python3 "$ao/make_pitch.py"
+git diff --exit-code -- "$ao/PitchData.lean"
+for name in SlotCounts PitchData FirstColumn HighOmitter; do
+  lean -s 65536 -j 1 -DElab.async=false -DwarningAsError=true \
+    -o "$out/$ao/$name.olean" "$ao/$name.lean" || exit 1
+done
+~~~
+
+The all-orders workflow now checks the arithmetic transcript separately from the older audit. The endpoint test itself is unchanged. The additional regression script checks eight more specializations once the endpoint is available.
+
+For the residual dense range, follow the four modules above with the following commands. The milestone dependency audit imports the combined module into a fresh Lean process. Use a clean staged closure for the final endpoint audit.
+
+~~~bash
+for name in DenseChecks DenseResidual; do
+  lean -s 65536 -j 1 -DElab.async=false -DwarningAsError=true \
+    -o "$out/$ao/$name.olean" "$ao/$name.lean" || exit 1
+done
+AUDIT_BUILD="$out" python3 -B Nonstarred/Cutoff820Audit/check_part6.py
+~~~

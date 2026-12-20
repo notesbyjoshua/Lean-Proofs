@@ -1,5 +1,11 @@
 # Erdős 272 research status
 
+## Part 6 branch results
+
+For n ≥ 820 with more than n−1 short rows, Lean excludes both s ≤ 17(n−1)/200 and s > 502(n−1)/1000 for the size-s omitter supplied by the strict thresholds. [HighOmitter](Cutoff820/AllOrders/HighOmitter.lean) proves the upper exclusion after certifying the first pitch column. [DenseResidual](Cutoff820/AllOrders/DenseResidual.lean) proves the lower exclusion, including the 841 exception. [RankReduction](Cutoff820/AllOrders/RankReduction.lean) preserves the original common-pair thresholds. No short-row-count condition on a hypothetical counterexample has been assumed globally.
+
+The formal cutoff remains 1,220,000. The intermediate dense range, the few-short-row case, the small-omitter estimates and complete window assembly remain open.
+
 ## All-orders computer-assisted argument
 
 The [new manuscript](Cutoff820/AllOrders/all820/README.md) gives a computer-assisted argument for the nonstarred equality at every n ≥ 820. The [source and proof audit](Cutoff820/AllOrders/AUDIT.md) found no remaining mathematical gap using the cited lemmas. Two toolchains reproduced the supplied arithmetic byte for byte. This is a mathematical assessment, with the full Lean verification still open. [Replay and scope](Cutoff820/AllOrders/REPLAY.md)
@@ -18,7 +24,7 @@ Lean proves [Jain’s fixed-progression bound](Cutoff820/AllOrders/Jain.lean) fo
 
 [PrimitiveBound](Cutoff820/AllOrders/PrimitiveBound.lean) now proves the primitive-pair sieve uniformly in both arm lengths and the crossing index. [Completion](Cutoff820/AllOrders/Completion.lean) bounds the cost of omitted slots. [SievePitch](Cutoff820/AllOrders/SievePitch.lean) combines it with the large-height estimate in [PitchSum](Cutoff820/AllOrders/PitchSum.lean). [GridSupply](Cutoff820/AllOrders/GridSupply.lean) and [SafePacking](Cutoff820/AllOrders/SafePacking.lean) count usable pairs outside positive enclosures.
 
-[FamilyPitch](Cutoff820/AllOrders/FamilyPitch.lean) verifies the summed pitch inequality from admissibility, a common pivot on or right of the root, an applicable column and finite numerical certificate hypotheses. It derives the arm bounds, controls the actual rooted AP family and uses the factor n−1. The finite pitch comparisons and weighted prefix certificates, the remaining clique and occupied-triple estimates, clipped pair corrections, parity savings, interval accounting and complete branch assembly remain open in Lean. The full 820 cutoff remains unverified in Lean.
+[FamilyPitch](Cutoff820/AllOrders/FamilyPitch.lean) verifies the summed pitch inequality from admissibility, a common pivot on or right of the root, an applicable column and finite numerical certificate hypotheses. It derives the arm bounds, controls the actual rooted AP family and uses the factor n−1. The other eight pitch comparisons and weighted prefix certificates, the remaining clique and occupied-triple estimates, clipped pair corrections, parity savings and complete branch assembly remain open in Lean. The full 820 cutoff remains unverified in Lean.
 
 ## Kernel-checked cutoff
 

@@ -18,10 +18,11 @@ noncomputable def rootedLargeCrooked (F : Finset (Finset ℕ)) (c : ℕ) :=
 
 /-- Necessary conditions on a violation, with no numerical certificates or
 structural assumptions supplied as premises. -/
-theorem rank_reduction {n : ℕ} {F : Finset (Finset ℕ)} (hn : 820 ≤ n) (hF : Admissible n F)
+theorem rank_witnesses {n : ℕ} {F : Finset (Finset ℕ)} (hn : 820 ≤ n) (hF : Admissible n F)
     (hbig : n.choose 2+1 < F.card) :
     ∃ r s c, 2 ≤ r ∧ r ≤ s ∧ 6 < s ∧ s + (3*n+2)/10 < n ∧
-      (shortCore n F r).card ≤ 1 ∧ shortCore n F s = ∅ ∧ c ∈ shortCore n F (s-1) ∧
+      (shortCore n F r).card ≤ 1 ∧ (∀ j < r, 1 < (shortCore n F j).card) ∧
+      shortCore n F s = ∅ ∧ c ∈ shortCore n F (s-1) ∧
       (∃ B ∈ F, c ∉ B ∧ B.card = s) ∧
       PriceTests n r (n-2) F ∧ PriceTests n s (contactBudget n s) F ∧
       (let V := noncentralGround n c
@@ -47,7 +48,7 @@ theorem rank_reduction {n : ℕ} {F : Finset (Finset ℕ)} (hn : 820 ≤ n) (hF 
   have hmin (A) (ha : A ∈ F) (hnot : c ∉ A) : s ≤ A.card := by
     by_contra! h
     exact hnot ((mem_shortCore.mp hc).2 A ha (by omega))
-  refine ⟨r,s,c,hr2,hrs,hs,hu,hr,he,hc,⟨B,hb,hcb,hsize⟩,?_,?_,?_⟩
+  refine ⟨r,s,c,hr2,hrs,hs,hu,hr,hfirst,he,hc,⟨B,hb,hcb,hsize⟩,?_,?_,?_⟩
   · intro j hj
     let E := (crookedMembers F).filter fun A => A.card < r
     have sub : E ⊆ crookedMembers F := filter_subset _ _
@@ -78,6 +79,26 @@ theorem rank_reduction {n : ℕ} {F : Finset (Finset ℕ)} (hn : 820 ≤ n) (hF 
     have bad := mt (dense_small n c hn hF hc₃ (lt_of_not_ge h) hb hcb) (not_le_of_gt hbig)
     exact Or.inr ⟨by omega,by omega,lt_of_not_ge fun price => (not_lt_of_ge hbig.le)
       (geometric_last_branch hn hF (mem_shortCore.mp hc).1 hb hcb (by omega) hd price)⟩
+
+#print axioms rank_witnesses
+
+theorem rank_reduction {n : ℕ} {F : Finset (Finset ℕ)} (hn : 820 ≤ n) (hF : Admissible n F)
+    (hbig : n.choose 2+1 < F.card) :
+    ∃ r s c, 2 ≤ r ∧ r ≤ s ∧ 6 < s ∧ s + (3*n+2)/10 < n ∧
+      (shortCore n F r).card ≤ 1 ∧ shortCore n F s = ∅ ∧ c ∈ shortCore n F (s-1) ∧
+      (∃ B ∈ F, c ∉ B ∧ B.card = s) ∧
+      PriceTests n r (n-2) F ∧ PriceTests n s (contactBudget n s) F ∧
+      (let V := noncentralGround n c
+       let R := rootedLargeCrooked F c
+       2*R.card + (coveredPairs n c F).card ≤
+         (missing V (edges F V c)).card + (singles R c).card ∧
+       ((shortRows F).card ≤ n-1 ∨
+         (2*n < 25*s ∧ (1350 ≤ n → 17*n < 200*s) ∧
+          200*(n.choose 2+1) + 261*V.card + 200*((pairSites F V c).card+
+            (crookedOff F c).card) + 28*(enclosures F V c).card <
+            200*F.card + 28*(missing V (edges F V c)).card))) := by
+  obtain ⟨r,s,c,h₁,h₂,h₃,h₄,h₅,_,h⟩ := rank_witnesses hn hF hbig
+  exact ⟨r,s,c,h₁,h₂,h₃,h₄,h₅,h⟩
 
 #print axioms rank_reduction
 end Erdos272.Nonstarred.Cutoff820.AllOrders

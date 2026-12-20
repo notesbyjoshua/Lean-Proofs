@@ -71,6 +71,32 @@ jobs:
           path: 'Erdos 272/Nonstarred/Cutoff820Audit/verification-logs/'
           if-no-files-found: error
 
+  all-orders:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compare the all-orders computation with the reference
+        working-directory: 'Erdos 272/Nonstarred/Cutoff820/AllOrders/all820'
+        run: |
+          set -euo pipefail
+          unset PYTHONOPTIMIZE
+          mkdir -p verification-logs
+          git rev-parse HEAD > verification-logs/commit.txt
+          bash run.sh > verification-logs/all-orders.txt
+          diff -u replay.txt verification-logs/all-orders.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cutoff-820-all-orders-${{ github.sha }}
+          path: 'Erdos 272/Nonstarred/Cutoff820/AllOrders/all820/verification-logs/'
+          if-no-files-found: error
+
   kernel:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
@@ -95,17 +121,29 @@ jobs:
           git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
           export AUDIT_BUILD="$(mktemp -d "$RUNNER_TEMP/820.XXXXXX")"
           export AUDIT_ROOTS='Nonstarred.Cutoff820.Replacement Nonstarred.Cutoff820.FixedGap Nonstarred.Cutoff820.Arithmetic Nonstarred.Cutoff820.Coverage Nonstarred.Cutoff820.JointCharges Nonstarred.OneSidedAssemblyLean.CenterAnchor'
+          export AUDIT_JOBS=2
+          for m in RankReduction Compensate CutFamily FamilyPitch FewScalar SlotCounts PitchData FirstColumn HighOmitter DenseChecks DenseResidual; do
+            AUDIT_ROOTS+=" Nonstarred.Cutoff820.AllOrders.$m"
+          done
           if [[ -f Nonstarred/Cutoff820/Main.lean ]]; then
             AUDIT_ROOTS+=' Nonstarred.Cutoff820.Main'
           fi
           lake env python3 Nonstarred/Cutoff820Audit/replay_lean.py 2>&1 |
             tee verification-logs/module-closure.log
           echo "AUDIT_BUILD=$AUDIT_BUILD" >> "$GITHUB_ENV"
+      - name: Audit all-orders milestone dependencies
+        run: |
+          set -euo pipefail
+          lake env python3 Nonstarred/Cutoff820Audit/check_part6.py 2>&1 |
+            tee verification-logs/part6-axioms.log
       - name: Audit verified dependencies and require both halves at 820
+        if: always() && env.AUDIT_BUILD != ''
         run: |
           set -euo pipefail
           lake env python3 Nonstarred/Cutoff820Audit/check_endpoint.py 2>&1 |
             tee verification-logs/endpoint-and-axioms.log
+          lake env python3 Nonstarred/Cutoff820Audit/regression_820.py 2>&1 |
+            tee verification-logs/regressions.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -115,14 +153,16 @@ jobs:
 
   gate:
     if: always()
-    needs: [arithmetic, kernel]
+    needs: [arithmetic, all-orders, kernel]
     runs-on: ubuntu-24.04
     steps:
       - name: Require a successful arithmetic and endpoint audit
         working-directory: .
         env:
           ARITHMETIC: ${{ needs.arithmetic.result }}
+          ALL_ORDERS: ${{ needs.all-orders.result }}
           KERNEL: ${{ needs.kernel.result }}
         run: |
           echo "Arithmetic=$ARITHMETIC kernel=$KERNEL"
+          test "$ALL_ORDERS" = success
           test "$ARITHMETIC" = success && test "$KERNEL" = success

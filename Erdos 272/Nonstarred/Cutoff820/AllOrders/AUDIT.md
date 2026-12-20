@@ -105,3 +105,25 @@ See [replay instructions](REPLAY.md). The machine computations concern inequalit
 [FamilyPitch](FamilyPitch.lean) proves the passage from the finite prefix hypotheses to the family inequality. For each nonempty pitch it derives 3 ≤ a+b ≤ (n−1)/d and the pivot restriction on the right arm. Pitch n has zero excess. The sum therefore uses n−1 even though the existing global catalogue includes pitch n.
 
 The finite prefix comparison in pitch.cpp and its weighted sum still require Lean certificates. The two arithmetic replays above do not provide those certificates.
+
+## Part 6 — first discount column and the high-omitter branch
+
+[RankReduction](RankReduction.lean) now exports rank_witnesses. It retains the first-collapse statement for every j below r alongside the same center, omitter and price tests. Dropping that field recovers rank_reduction. [Compensate](Compensate.lean) proves discount_budget for every integer discount t from 0 through 50. In the absence of an assigned missing interval, a single-deficiency row needs one charge at 100−t and one refund at t. A nonsingle row needs two charges at 100−t. An assigned missing interval pays 100. The proof sums these alternatives before using the single-deficiency cap.
+
+[SlotCounts](SlotCounts.lean) and [FirstColumn](FirstColumn.lean) verify the finite first-column comparison by a different partition from pitch.cpp. The [generated table](PitchData.lean) stores a 450 by 450 array in base 131072. Its generator is untrusted. The kernel checks both zero axes, diagonal copies and every four-cell gcd recurrence. The table theorem identifies every entry with the actual cardinality of the coprime rectangle.
+
+Write k = 100(a+1), r = w−1 with natural subtraction, and B = 86 times the pair count after AP exclusions plus the proposed price. For w ≤ 1 use the exact zero-pivot slots. At w = 2 the slot (0,2) is excluded and at most b−2 crossing pairs are lost. For w ≥ 3 the upper comparison uses
+
+    (k + 86r)(b − r) ≤ (k + 172)(b − 2) + floor(max(0,86b − 344 − k)²/344).
+
+This follows by completing the square in r−2. Keeping the boundary pair saves 86 on the right of the comparison with B. All pivot positions are therefore covered by three integer tests per arm pair. The jumps are at heights 3, 4, 6, 8, 10, 12, 20 and 32. The proof uses a certified upper envelope, so it does not require a theorem of pointwise minimality of the prefix prices.
+
+Theorem Primitive.First.family86 in [HighOmitter](HighOmitter.lean) has no prefix hypotheses. At height at least 450, completing the square bounds the slot contribution plus the weighted crossing term by 25(h+2)² in hundredths. The sieve pays this and the linear and constant losses since 4h² ≥ 1790h + 2220. For the finite part, step86 proves the increment inequalities and total86 telescopes the ceiling charges. Their total at 1599 is 117983334, within 120000000.
+
+Theorem high_omitter proves the strict exclusion for n ≥ 820 with more than n−1 short rows, a center in the short core at s−1, a size-s omitter, s + floor((3n+2)/10) < n and 1000s > 502(n−1). This proof uses the maximum of the row minima as the pivot and reflects when necessary. Every genuine omitter in this branch is an interval. The interval budget counts actual intervals and absent enclosures against the same positive Q used in family86 and discount_budget. Enlarging Q to all enclosures is done only on the right of the final price comparison. There is no residual price premise.
+
+## Residual dense comparison
+
+[DenseChecks](DenseChecks.lean) checks the stock sum at the largest allowed size floor(17(n−1)/200) for every 820 ≤ n < 1350. The pair and crooked-omitter allowance 3n−5 from many_short_sharp is two less than 3N. Consequently the exceptional stock comparison at 841 needs a saving of 42. The checker verifies a saving of at least 42 for every center using only pitches 13 to 25 and the full rooted rectangle, without subtracting the slots for very short progressions.
+
+[DenseResidual](DenseResidual.lean) proves that each genuine row at those pitches has at most 65 terms. In the residual range 2n < 25s these rows contain the selected center. Encoding by the two arm lengths bounds their count at each pitch by the product of one plus each arm limit. Applying genuine_ap_stock_bound_with_savings then justifies the subtraction on the actual family. The contact budget increases up to the tested size. The existing dense_small covers the remaining orders and smaller ratios.
