@@ -429,19 +429,96 @@ There are |K|−1 lists after the initial contact. If |K|<r, use at most r−2 a
 
 For a row of length l below r through two anchors, their index difference t divides the gap g. At most l−t placements are possible. The theorem **gap_stock** uses the three indices t, l and the index of the first anchor, so its bound is the sum over eligible t of the sum of (l−t)₊ for 3≤l<r. In particular the length-two term is excluded at t=1. The theorem **nonunit_direct** adds this to the nonunit stock at r. **bridge_nonunit** proves the minimum of the two stock bounds for rows of size at least four used by the bridge program. The Lean bounds use finite sums. Conversion to the closed triangular formulas used in C++ is still needed if those formulas are used by the certificate checker.
 
-### Next Lean target
+### Four-label packing
 
-The next geometric implication is the scaled low-deficit estimate. Proposed for ScaledLow.lean in namespace Erdos272.Nonstarred.Cutoff820.AllOrders with Finset open, importing BridgeTests.
+Theorem **scaled_low** in [ScaledLow](ScaledLow.lean) proves the bound proposed here after the fixed-pair audit. The source is O'Keefe, Lemma 10.2, page 42 of the all-orders argument. The upper bound on r in the proposed statement is redundant. In the proof, b²n ≤ 14400r² and n ≥ 14400 imply b ≤ r, so h = b−5 is available even when r is much larger.
+
+[ScaledPitch](ScaledPitch.lean) proves a more general estimate for deficit at most u, core size at least h+1, and h ≥ 2u+2. At pitch d, let T = 1+⌊(n−1)/d⌋ and z = T+u. The bound on the number of rows is
+
+    n + n [d ≤ n/(2h−u)] + 4(u+1)z + u⌊n/(h−u)⌋.
+
+* Each label occurs in at most ⌊n/(h−u)⌋ rows. The first h−u starts of blocks of u+2 terms are disjoint across rows with a common label, by CoreAt.excludes.
+* Take all subfamilies of more than z rows sharing a block. Every row must hit their core union, since otherwise it meets more than z disjoint label sets. The core unions meet pairwise by the same injection, since each union lies in one residue class and has size at most T. Each union is a line interval because its constituent intervals have a common point. The largest left endpoint lies in every such union. Quantifying over all subfamilies is important here. After deletion, a surviving heavy subfamily would itself have been included. An empty collection imposes no restriction on the pivot.
+* A site belongs to at most two block cliques in the sense of a cover by the blocks starting and ending there. For large pitches the union of all cores containing the pivot has size at most 2h−u, so every pair shares u+2 terms, including a pitch edge. A single application of clique_labels suffices then.
+* In the remaining family each site lies in at most 2z cores. For ordered pairs including the diagonal, charge a left endpoint or label of one row in the other core, in either direction, or a shared label. This gives the residual coefficient 4(u+1)z + u⌊n/(h−u)⌋ without a rounding term. The theorem scaled_pitch_sum includes the selection of actual longest progressions from admissibility.
+
+The reciprocal sum in scaled_series uses the harmonic bound from Mathlib, a rational partial sum for exp(10), and the tangent inequality for log. At u=4 this gives
+
+    L = 1/h + 1/(2h−4) + 20(11+5/h)/14400 + 4/(h(h−4))
+
+as a bound on the fraction of long crooked rows, with denominator n².
+
+### A one-dimensional scaled comparison
+
+The numerical proof in [ScaledNumbers](ScaledNumbers.lean) replaces the two-dimensional subdivision on page 43. It proves a sufficient strict inequality, without asserting the exact maximum reported for the old rectangles. Use normalized counts C and P for crooked and ordinary rows. Take the largest b in [30,120] with b²n ≤ 14400r². The lower endpoint exists by small_obstruction. Put α = b²/80000 for b ≥ 54 and α = 0 otherwise. Let D = 5C − 5/14400 − 4L. The required inputs are
+
+    αD + (9/10)P ≤ 1/6 + (9/10)³/12 + 2/14400,
+    D ≤ (21/20)(27/2400 + (b+1)²/14400)  when b < 120.
+
+Multiply the second by 9/50 − α and add. That multiplier vanishes at 120. Dividing by 9/10 and adding back 1/14400 + 4L/5 gives C+P < 3378/10000 for each of the 91 integers b. The proof works for arbitrary real P, so there are no gaps between values of the ordinary-row density. The theorem Scaled.passed uses exact rational arithmetic checked by the kernel. The nonunit stock and integral rounding of 9n/10 are in [ScaledStock](ScaledStock.lean).
+
+### Divisor correction
+
+[ScaledFactors](ScaledFactors.lean) and [ScaledDivisors](ScaledDivisors.lean) give a direct proof of the correction needed by this comparison. Write t for the number of distinct prime factors of g. For m dividing g, the primes counted by ρ are disjoint from the prime factors of m. For even m, the minimum prime of g is removed from the factors of m. Thus a summand is bounded by
+
+    (5(t+ω(m)) − φ(m) − 10 [2 divides m])₊.
+
+For t ≤ 7, a positive summand forces m ≤ 560 by m ≤ (ω(m)+1)φ(m). This last estimate follows by inserting the largest prime in the Euler product and using the lower bound on its rank. Summing over every m from 2 to 560 gives 704, 995 and 1334 at t=5,6,7. These sums require no enumeration of boards or families. The checker computes the distinct prime count and totient simultaneously. Its trial division is justified up to 560 by the minimum prime factor square bound. The lower bounds on g for t=6,7,8 are 20790, 270270, 4054050 respectively, using only the distinct odd factors after 2. This proves 20 H₅(g) ≤ n throughout the scaled window.
+
+### Rank estimate for the scaled prices
+
+Write a for the row size, k for its longest progression length, and I for its number of intrinsic triples. The only scaled price needed is 50I ≥ 9 a² min(5,a−k) when a ≥ 54. Here are the details of the calculation in [ScaledRank](ScaledRank.lean).
+
+1. Put f(k) = runValue k. The forward difference f(k+1) − f(k) equals the totient sum over 2 through k. Bounding φ(2j) by j and φ(2j+1) by 2j yields 8f(k) ≤ k²(k−2) by a simultaneous induction distinguishing the two parities. The sharper bound for odd k saves k−2.
+2. If 8f(k) ≤ v(k−2) then 32 choose(a,3) ≤ 32 I + (a−1)²v. The case k ≤ 2 is immediate because there are no good triples. For k ≥ 3 this follows by clearing the integer quotient in plainRank. The sufficient condition 15v+672 ≤ 80a implies 10 I ≥ 9 a².
+3. For k ≤ 16 use v=232 by run_ratio and f(16)=402. The exact values f(17)=481, f(18)=576 and f(19)=677 permit v=257,288,320 respectively. The sufficient size thresholds are 57,63,69. At (a,k)=(56,17) keep the full (a−1)². The remaining small intervals use (a−k)k² ≤ 4I and the chord bound on a².
+4. For k ≥ 20 and 5k² < 24a, the parity estimate suffices since a ≥ 84. If 5k² ≥ 24a and k ≤ a/4, the quarter sieve gives the full price. In the range a/4 ≤ k ≤ a/2 use 16k(a−k) ≥ 3a². Above a/2 split the deficit at 6 and 15. When at most six sites are missing, 7k ≥ 6a pays the price per missing site.
+
+This argument avoids a weighted rank table for the scaled branch. The finite comparison uses different prices.
+
+### Scaled branch closed without a tail assumption
+
+[ScaledReduction](ScaledReduction.lean) retains the witnesses supplied by small_obstruction. The first size threshold supplies a pair for all rows shorter than r and the Jain count gives at most n−2 crooked exceptions. For the other crooked rows let M be the sum of min(5,deficit). The pointwise inequality 5 ≤ min(5,deficit)+4 [deficit ≤ 4] gives D ≤ M/n². The row prices give αn M ≤ I, where I is the total number of intrinsic triples over all crooked rows. In the nonzero price range this uses b²n ≤ 14400r² and |A| ≥ r. The occupancy bound at ⌈9n/10⌉ supplies the first comparison. For b < 120 maximality gives 14400r² < (b+1)²n. Taking the threshold ⌊n/20⌋ in the corrected contact bound now gives the second comparison. The argument does not use an upper bound on n.
+
+For t ≥ 8 distinct prime factors, at most (t+1)10t positive terms can occur, each at most 10t. Twenty times this cubic bound is no larger than the product lower bound for g, by induction starting at 8. Thus Scaled.all_corrections holds on the entire range. The exact theorem in [ScaledWindow](ScaledWindow.lean) is
 
 ~~~lean
-theorem scaled_low {n r b : ℕ} {F : Finset (Finset ℕ)}
-    (hn : 14400 ≤ n) (hF : Admissible n F)
-    (hb : 30 ≤ b) (hu : b < 162)
-    (hr : b^2*n ≤ 14400*r^2) (hs : 400*r^2 < 729*n) :
-    let E := (crookedMembers F).filter fun A => A.card < r
-    let h : ℝ := (b:ℝ)-5
-    (lowCount F E 4 : ℝ) ≤ (n:ℝ)^2 *
-      (1/h + 1/(2*h-4) + 20*(11+5/h)/14400 + 4/(h*(h-4)))
+theorem exact_cutoff_14400 (n : ℕ) (hn : 14400 ≤ n) :
+    ExactValue n (n.choose 2 + 1)
 ~~~
 
-The missing implication is from the AP cores and their at most four outside labels to a packing over all pitches. The finite comparison separately needs the sharp clique, cut and far-core estimates. It also needs the numerical price lower bounds and the interval and rectangle coverage proofs. The replay does not imply any of these statements in Lean.
+The combined proof uses no external price premise and no computational oracle. It does not settle the smaller orders.
+
+### Pitch-dependent finite cliques
+
+[FiniteClique](FiniteClique.lean) proves the width t used by both finite programs. For every q ≥ 2 dividing d, (t−1)(q−1) > u. A finer intersection with pitch d/q and t common block terms would consume more than u outside sites. With equal pitch the full component property puts the entire intersection in the core. Consequently distinct rows in a clique cannot share labels and a clique of crooked rows has at most n−t members.
+
+[FiniteLabels](FiniteLabels.lean) proves the two bounds on the multiplicity of a fixed label, giving γ of Section 22.5. A core of size at least k supplies k−t+1 starts. The starts are distinct both on the board of length n−(t−1)d and, separately, on each of the at most min(d,n−(k−1)d) eligible residue lines. Here t is the first width, with no exceptional rows.
+
+[FiniteSites](FiniteSites.lean) proves the site bound fz when a block lies in at most z chosen cores. Choose a k-term subblock through the site in each row. Use the earliest start as the origin of the pitch coordinates. Group the start indices into bins of width k−t+1. Each bin ends at a common block start for all its members. The board length and the requirement of containing the site bound the number of bins by c and 2+⌊(t−2)/(k−t+1)⌋ respectively.
+
+[FiniteOverlap](FiniteOverlap.lean) counts ordered core intersections including the diagonal. Removing the row with latest start costs at most 2w−1 ordered intersections. At exactly w rows the trivial w² bound supplies the base case. [FiniteCharges](FiniteCharges.lean) bounds the complementary ordered pairs. If at most v labels per row lie on the eligible sites U, the two directed bounds on label-to-core incidences are vw and vz+(t−1)g per row on average. The latter follows by shortening each core at its right end and counting contacts removed from the opposite direction. Shared labels cost at most u(g−1) per row. Thus for M ≥ w the test is
+
+    M² + M + w² ≤ (2w + D)M + w,
+    D = 2 min(vw, vz+(t−1)g) + u(g−1).
+
+This is the quadratic before taking the square root in direct.cpp and bridge.cpp. All equalities here use natural numbers with explicit side conditions. The counting result alone does not supply the sharp bounds on z or on labels outside the eligible lines.
+
+[FiniteAssembly](FiniteAssembly.lean) proves **finite_pitch** for a fixed collection of selected cores at pitch d. It constructs a k-term subblock through each requested core site and defines the shortened core by the starts of its t-blocks. This gives the site, label, and shortened-core bounds from the selected layouts, admissibility, a bound z on block cliques, and an upper bound v on the number of labels in the eligible union per row. The result uses the board-wide value γ for g. Restricting to fewer lines requires the smaller value min(γ,ℓπ) in the program.
+
+[FiniteExterior](FiniteExterior.lean) proves **long_core_block** and **CoreAt.exterior**. An ordinary interval of length at least max(td,n−(k−t)d) contains a consecutive t-block of any chosen k-term subblock. When the interval starts to the right of the core start, take its first core site by integer division. The two length conditions leave t sites both in the core and in the interval. Thus every label of a crooked owner lies outside all such ordinary intervals, by the width-specific exclusion.
+
+### Next Lean target
+
+The next target in a proposed FiniteStock.lean, importing BridgeStock, is the ordinary stock on the actual union of the long intervals. The namespace is Erdos272.Nonstarred.Cutoff820.AllOrders with Finset open.
+
+~~~lean
+theorem ordinary_union_stock {n L : ℕ} {F S : Finset (Finset ℕ)}
+    (hF : Admissible n F) (hs : S ⊆ ordinaryRows F)
+    (hl : ∀ A ∈ S, L ≤ A.card) :
+    S.card ≤ lengthStock (S.biUnion id).card L
+~~~
+
+Use a common pivot, translate the union to start at 1 and count admissible endpoint indices at each length. Translation of the subfamily alone need not preserve the nonstarred condition. The pivot and per-length counting proof can instead be applied on the original board with distances to the ends of the union. Also bound the short ordinary intervals by the difference of the two stocks on the full board. Together these estimates lower-bound the size of the long union and hence bound the number of available exterior labels.
+
+The finite proof still needs the cut witnesses and far-core alternatives, the restrictions to subsets of residue lines, the clique-removal alternatives, the finite lower-price tables, the joint comparison and the direct and bridge interval covers. Until these are connected to small_columns, neither a numerical replay nor a successful scaled proof gives upper_820_window.

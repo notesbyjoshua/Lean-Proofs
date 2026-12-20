@@ -886,3 +886,17 @@ Two rows using the same x and direction for z cannot be distinct. The shorter do
 **Conditional and open.** The two updates accept any certified lower prices and low-deficit upper bounds. Sharp finite clique and cut estimates, the four-label bound in the scaled range, numerical price certification and the coverage proofs remain. The next target is [scaled_low](Cutoff820/AllOrders/AUDIT.md#next-lean-target). The full endpoint remains open.
 
 **Additional Lean results.** [BridgeStock](Cutoff820/AllOrders/BridgeStock.lean) proves exact_step_stock, ordinary_stock, nonunit_step_stock, gap_stock, nonunit_direct and bridge_nonunit. The per-length argument counts possible indices of a common pivot. The short-row argument counts possible positions of the anchors at each divisor of their gap. The sums remain explicit in Lean.
+
+### December 20 continuation on the scaled proof
+
+**Proved in Lean.** [ScaledWindow](Cutoff820/AllOrders/ScaledWindow.lean) proves exact_cutoff_14400 with just 14400 ≤ n. The previous unconditional cutoff was 1,220,000. The general pitch packing in [ScaledPitch](Cutoff820/AllOrders/ScaledPitch.lean) gives the four-label estimate scaled_low. Taking the pivot over all heavy subfamilies handles cliques surviving deletion.
+
+**Proved in Lean.** One fixed slope, 9/10, suffices throughout. This reduces the scaled comparison to 91 exact rational checks and allows the intrinsic price to vanish for b < 54. A parity estimate, four run values and the quarter sieve give the remaining row prices. Summing a divisor majorant gives 704, 995 and 1334 for the three finite cases. The cubic bound handles any larger number of prime factors. Details and the distinction from the original rectangle proof are in [AUDIT](Cutoff820/AllOrders/AUDIT.md#four-label-packing).
+
+**Finite progress.** The pitch-dependent block width and clique bound now follow from the finer-pitch obstruction. These bounds apply separately to each chosen core. They do not on their own certify the full low-count function in direct.cpp or bridge.cpp.
+
+**Open.** The small-omitter comparisons for 820–14,399 need the sharp geometric estimates, lower-price tables, finite coverage and endpoint replay. No counterexample was found. The two archived arithmetic comparisons remain separate evidence.
+
+**Further proved results.** [FiniteLabels](Cutoff820/AllOrders/FiniteLabels.lean) proves the label limit γ. [FiniteSites](Cutoff820/AllOrders/FiniteSites.lean) proves the f-clique site bound. [FiniteOverlap](Cutoff820/AllOrders/FiniteOverlap.lean) and [FiniteCharges](Cutoff820/AllOrders/FiniteCharges.lean) establish the quadratic and the charge for pairs with disjoint cores. [FiniteAssembly](Cutoff820/AllOrders/FiniteAssembly.lean) supplies these inputs for fixed-pitch selected cores. It requires explicit clique and label budgets, and uses the board-wide label limit. The separate numerical program also uses sharper limits on collections with few residue lines.
+
+**Exterior labels.** [FiniteExterior](Cutoff820/AllOrders/FiniteExterior.lean) proves that a sufficiently long ordinary interval forces the full block and excludes labels. The next ordinary_union_stock target in [AUDIT](Cutoff820/AllOrders/AUDIT.md#next-lean-target) would turn the long-interval count into a bound on available label sites.

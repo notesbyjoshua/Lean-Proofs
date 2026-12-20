@@ -63,15 +63,33 @@ NAMES = (
     "Bridge.span_budget", "Bridge.side_slot", "Bridge.loose_count", "Bridge.span_row",
     "Bridge.span_progression", "span_ordered", "span_pairs", "column_pairs",
     "weight_bound", "column_bound", "small_columns", "exact_step_stock",
-    "nonunit_step_stock", "gap_stock", "nonunit_direct", "ordinary_stock", "bridge_nonunit",
+    "nonunit_saving", "nonunit_step_stock", "gap_stock", "nonunit_direct", "ordinary_stock", "bridge_nonunit",
+    "PitchPack.label_count", "PitchPack.pivot", "PitchPack.removed", "PitchPack.residual_count",
+    "PitchPack.pitch_count", "scaled_pitch_sum", "scaled_series", "scaled_budget", "scaled_low",
+    "Scaled.trial_spec", "Scaled.totals", "Scaled.data_eq", "Scaled.subtotal_eq",
+    "Scaled.products", "Scaled.factor_size", "Scaled.correction_cap", "Scaled.corrections",
+    "Scaled.passed", "Scaled.numbers", "Scaled.comparison", "Scaled.rounded",
+    "Scaled.occupied_scaled", "Scaled.nonunit", "Scaled.finish", "Scaled.contacts",
+    "Scaled.index", "Scaled.long_price", "Scaled.normalized", "Scaled.upper",
+    "Scaled.parity_bound", "Scaled.small_runs", "Scaled.row_scalar", "Scaled.row_price",
+    "width_gap", "CoreAt.width_trace", "CoreAt.width_excludes", "finite_clique", "finite_label",
+    "finite_site", "ordered_overlap", "finite_quadratic",
+    "Incidence.budget", "Incidence.cross", "finite_off", "finite_pitch",
+    "long_core_block", "CoreAt.exterior",
+    "Scaled.cubic", "Scaled.coarse", "Scaled.all_corrections",
 )
 
 
 def main():
     check_axioms(
         "import Nonstarred.Cutoff820.AllOrders.BridgeTests\n"
+        "import Nonstarred.Cutoff820.AllOrders.FiniteExterior\n"
+        "import Nonstarred.Cutoff820.AllOrders.FiniteAssembly\n"
+        "import Nonstarred.Cutoff820.AllOrders.ScaledWindow\n"
         "import Nonstarred.Cutoff820.AllOrders.BridgeStock\n",
-        tuple(ROOT + name for name in NAMES),
+        tuple(ROOT + name for name in NAMES) + (
+            "Erdos272.Nonstarred.upper_scaled_window", "Erdos272.Nonstarred.exact_cutoff_14400",
+        ),
     )
 
 

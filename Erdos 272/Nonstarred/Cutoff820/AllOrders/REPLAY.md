@@ -154,3 +154,30 @@ Minimum-row comparison passed for 180 orders, 501529 intervals
 ~~~
 
 The new comparison uses the positive parts after the span refinement. It does not enumerate divisor ideals. This computation supplies evidence for the numerical strategy only. No Lean proof takes its output as a hypothesis.
+
+### Scaled comparison and the divisor bound
+
+[Run 50620278494](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50620278494) at 1490e071d7cef3cea2686c83a0b6421c4549e553 passed both arithmetic jobs and the pre-endpoint kernel checks. Its endpoint and overall gate failed. That run predates the scaled proof.
+
+The Lean calculation differs from the archived scaled.py comparison. The fixed slope is 9/10. The weight multiplier is nonnegative on indices 30–120 and vanishes at 120. Indices below 54 need no intrinsic price. All 91 rational inequalities are checked by Scaled.passed. Scaled.totals proves the three divisor sums by kernel evaluation, and Scaled.data_eq identifies the evaluated recurrence with the prime-factor count and Euler totient on its full domain. Scaled.small_runs checks the four run values 402, 481, 576 and 677. These checks do not use data from the archive.
+
+The staged local checks use the project toolchain with a single Lean process per module and the following options.
+
+~~~bash
+lean -s 65536 -j 1 -DElab.async=false -DwarningAsError=true -o "$AUDIT_BUILD/$module.olean" "$module.lean"
+~~~
+
+Here module is the slash-separated path without the extension. The staged directory precedes the existing build and dependency directories in LEAN_PATH. With these modules in the closure, run the milestone check from the project directory.
+
+~~~bash
+python3 -B Nonstarred/Cutoff820Audit/check_part6.py
+~~~
+
+Local result for the scaled and finite geometry update: 16 new modules and the revised FewBudget passed strict compilation against the staged dependencies. The milestone audit covered 291 distinct declarations in two groups, 282 through finite_label and the scaled theorem, then nine more finite estimates with the final imports. The second group used the same check_axioms and the names missing from the first output, including declarations without any axiom dependencies in the set of previously checked names. The combined list is in check_part6.py for the clean CI build.
+
+~~~text
+'Erdos272.Nonstarred.upper_scaled_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.exact_cutoff_14400' depends on axioms: [propext, Classical.choice, Quot.sound]
+~~~
+
+This verifies the new 14,400 theorem locally. The 820 endpoint still has no Main module. The earlier arithmetic replay remains independent.

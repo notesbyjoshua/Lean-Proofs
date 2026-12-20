@@ -24,8 +24,8 @@ theorem ceiling_budget {T I P Y : ℕ} (hn : 820 ≤ n) (ht : T ≤ 5*n)
 noncomputable def nonunitRows (F : Finset (Finset ℕ)) :=
   F.filter (fun A => 3 ≤ A.card ∧ NonemptyAP A ∧ A ∉ ordinaryRows F)
 
-theorem nonunit_estimate (hn : 820 ≤ n) (hF : Admissible n F) :
-    ((nonunitRows F).card:ℝ) ≤ (129/800+11/1352)*(n:ℝ)^2 := by
+theorem nonunit_saving (hn : 820 ≤ n) (hF : Admissible n F) :
+    4*((nonunitRows F).card:ℝ)+(n:ℝ)^2 ≤ 4*(genuineStock n:ℝ) := by
   let save := fun d : ℕ => if d=1 then ((n-1)/d+2)^2/4-3 else 0
   have hs : nonunitRows F ⊆ F := filter_subset _ _
   have hh : (nonunitRows F).card + (∑ d ∈ Icc 1 ((n-1)/2), save d) ≤ genuineStock n := by
@@ -65,6 +65,11 @@ theorem nonunit_estimate (hn : 820 ≤ n) (hF : Admissible n F) :
     omega
   have hr : 4*((nonunitRows F).card:ℝ)+(n:ℝ)^2 ≤ 4*(genuineStock n:ℝ) := by
     exact_mod_cast (show 4*(nonunitRows F).card + n^2 ≤ 4*genuineStock n by omega)
+  exact hr
+
+theorem nonunit_estimate (hn : 820 ≤ n) (hF : Admissible n F) :
+    ((nonunitRows F).card:ℝ) ≤ (129/800+11/1352)*(n:ℝ)^2 := by
+  have hr := nonunit_saving hn hF
   have hstock := sharp_stock_bound hn
   have hbase : Real.log (410 : ℝ) ≤ 13/2 := by
     have h : (410 : ℚ) ≤ ∑ i ∈ range 17, (13/2 : ℚ)^i/i.factorial := by decide +kernel

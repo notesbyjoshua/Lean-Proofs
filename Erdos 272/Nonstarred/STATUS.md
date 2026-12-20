@@ -2,9 +2,13 @@
 
 ## Current 820 reduction
 
+**Lean proves the exact value for every n ≥ 14,400.** [ScaledWindow](Cutoff820/AllOrders/ScaledWindow.lean) proves **Erdos272.Nonstarred.exact_cutoff_14400** with conclusion ExactValue n (n.choose 2 + 1). It combines lowerBound with upper_scaled_window. The upper bound uses the scaled argument without any upper limit on n. The earlier exact_refined_tail at 1,220,000 remains intact.
+
+[ScaledLow](Cutoff820/AllOrders/ScaledLow.lean) proves **scaled_low** from admissibility. [ScaledRank](Cutoff820/AllOrders/ScaledRank.lean) provides the intrinsic price from row size 54. [ScaledNumbers](Cutoff820/AllOrders/ScaledNumbers.lean) proves 91 rational comparisons at a fixed slope. [ScaledDivisors](Cutoff820/AllOrders/ScaledDivisors.lean) and ScaledWindow establish the correction for arbitrary gaps, including gaps with eight or more distinct prime factors. [ScaledReduction](Cutoff820/AllOrders/ScaledReduction.lean) relates all estimates to the same row thresholds and admissible family.
+
 **The dense and large-omitter branches are closed in Lean for every n ≥ 820.** [LargeCase](Cutoff820/AllOrders/LargeCase.lean) proves **large_upper**, including equality at 729n = 400s². Here c belongs to the core at s−1 and a shortest row omitting c has size s. [NonunitArm](Cutoff820/AllOrders/NonunitArm.lean) supplies the stock bound for steps ≥2, including triples. [FewCover](Cutoff820/AllOrders/FewCover.lean) verifies all 1,206 boxes for the joint interval comparison.
 
-**Only small omitters remain.** The theorem **small_only** forces 400s² < 729n, 7 ≤ r ≤ s, no pair, at most one triple, both core thresholds, the omitting row and both original price tests in a single witness. The two tests alone do not certify the arithmetic programs. The unconditional cutoff remains 1,220,000.
+**Only small omitters remain.** The theorem **small_only** forces 400s² < 729n, 7 ≤ r ≤ s, no pair, at most one triple, both core thresholds, the omitting row and both original price tests in a single witness. The two tests alone do not certify the arithmetic programs. The only remaining orders for this task are 820 through 14,399.
 
 [SmallWindow](Cutoff820/AllOrders/SmallWindow.lean) proves **small_obstruction**. [FirstWeight](Cutoff820/AllOrders/FirstWeight.lean) gives the full first-contact bound W₁ and a lower bound on the crooked count. Every row A of a violation must satisfy 81n < 1000(s + (|A|−1)(r−1)). Triple rows are excluded from n = 2500 on. From n = 14400 on, n < 16(r−1)², excluding the scaled indices below 30.
 
@@ -16,7 +20,7 @@
 
 **Arithmetic checked separately.** [minimum_replay.py](Cutoff820/AllOrders/minimum_replay.py) covers 820–999 in 501,529 intervals with the span correction and no divisor-ideal search. For 1,000–14,399 the original bridge comparison can use the proved unrestricted pair estimate. The arithmetic does not yet have a Lean coverage proof.
 
-**Still open.** The remaining work includes sharp low-deficit counts, certification of the numerical price bounds and finite and scaled coverage. [AUDIT](Cutoff820/AllOrders/AUDIT.md#next-lean-target) records the next target. The unconditional Lean cutoff remains 1,220,000.
+**Finite geometry.** [FiniteClique](Cutoff820/AllOrders/FiniteClique.lean) proves the pitch-dependent block width and the resulting clique bound. [FiniteAssembly](Cutoff820/AllOrders/FiniteAssembly.lean) proves **finite_pitch**, combining the site, label and overlap estimates into the quadratic bound. It needs a bound on the size of block cliques and on labels in the eligible union. The remaining work includes deriving the sharper clique bounds, restricting to selected residue lines, certification of the finite price bounds and interval coverage. [AUDIT](Cutoff820/AllOrders/AUDIT.md#next-lean-target) records the next target.
 
 ## Part 6 branch results
 
@@ -34,7 +38,7 @@ The same witnesses retain both price tests and the earlier common-pair threshold
 
 **Dense branch closed in Lean.** [ReferenceCertificates](Cutoff820/AllOrders/ReferenceCertificates.lean) proves reference_coverage and dense_upper. Every admissible family with more than n−1 short rows satisfies the required upper bound for every n ≥ 820. The kernel checks all 2,414 boxes without an odd omitter and 380 with one.
 
-**Open.** The unconditional formal cutoff remains 1,220,000. The residual alternatives above, including the scaled range, remain to be excluded. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
+**Open.** Small omitters at 820–14,399 remain to be excluded. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
 
 ## All-orders computer-assisted argument
 
