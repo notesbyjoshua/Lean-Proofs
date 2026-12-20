@@ -88,3 +88,25 @@ python3 -B Normalized/tables.py | python3 -B Normalized/pitch_data.py 1 5 486 | 
 ```
 
 Rows are numbered from zero with the direct rows first. Row 1 uses the rooted stage and rows 5 and 486 use the common stage. The generated statements carry the full box and interval as indices. Reordering a file cannot justify a bound for a different box. Every theorem requires the table entry to equal the checked cap. The kernel proves that the resulting value suffices over the entire range. Other row indices can be supplied to the generator for additional batches.
+
+## Full direct and wide proof inputs
+
+The proposed endpoint imports Generated.Direct and Generated.Wide. To
+materialize the input modules from a clean checkout, run from AllOrders
+
+```bash
+set -euo pipefail
+python3 -B Normalized/tables.py | python3 -B Normalized/build_rows.py
+```
+
+This is also a step in the GitHub Actions kernel job. The Generated
+directory holds derived Lean source. The workflow records source hashes
+for reproducibility. The kernel still has to elaborate the proofs, and
+the endpoint gate checks the actual type and transitive dependencies.
+
+The untrusted generator supplies 48 divisor records, packed contact
+values by gap, thresholds and excesses, selected pitch witnesses, and
+scalar comparisons. The row theorems refer to the original box, budget
+and interval. A hash bucket narrows the lookup by the lower price. Lean
+compares the full record before accepting a hit. Empty and first-only
+intervals need no entry in these tables.

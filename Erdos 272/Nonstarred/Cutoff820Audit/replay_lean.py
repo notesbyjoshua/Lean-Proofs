@@ -93,6 +93,7 @@ def build(module):
     cmd = ['lean', '-s', '65536', '-j', '1', '-DElab.async=false']
     if src.is_relative_to(root / 'N13N14'):
         cmd += ['-R','N13N14']
+    print('START',module,flush=True)
     p = subprocess.run(cmd + ['-o',str(dest),str(src.relative_to(root))],cwd=root,env=env,
                        capture_output=True,text=True)
     print('BUILD',module,'\n'+p.stdout+p.stderr,flush=True)
@@ -101,11 +102,19 @@ def build(module):
 
 remaining = set(order)
 done = set()
-with ThreadPoolExecutor(max_workers=int(os.environ.get("AUDIT_JOBS","2"))) as pool:
+def priority(module):
+    # Check the generic lemmas and a small direct batch before larger tables.
+    generated = '.AllOrders.Generated.' in module
+    return (generated, generated and '.Costs0_' in module, module)
+
+
+workers = int(os.environ.get("AUDIT_JOBS", "2"))
+with ThreadPoolExecutor(max_workers=workers) as pool:
     pending = set()
     while remaining or pending:
-        ready = sorted(module for module in remaining if all(dep in done for dep in dependencies[module]))
-        for module in ready:
+        ready = sorted((module for module in remaining if all(dep in done for dep in dependencies[module])),
+                       key=priority)
+        for module in ready[:workers-len(pending)]:
             remaining.remove(module)
             pending.add(pool.submit(build,module))
         if not pending:

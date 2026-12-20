@@ -195,6 +195,16 @@ NAMES = (
     "Normalized.Fiber.Contact.v909_2_ok", "Normalized.Fiber.Contact.v1062_2_ok",
     "Normalized.Fiber.second", "Normalized.Fiber.direct_second", "Normalized.Fiber.wide_second",
     "Normalized.Fiber.include_rows", "Normalized.Fiber.exact_of_unlisted",
+    "Normalized.Fiber.Batch.rank_eq", "Normalized.Fiber.Batch.erase_eq",
+    "Normalized.Fiber.Batch.cost_eq", "Normalized.Fiber.Batch.evaluate_eq",
+    "Normalized.Fiber.Batch.validate", "Normalized.Fiber.Batch.combine",
+    "Normalized.Fiber.Batch.add_blocks", "Normalized.Fiber.Batch.excess_from",
+    "Normalized.Fiber.Batch.applyThrough", "Normalized.Fiber.Batch.higher",
+    "Normalized.Fiber.Batch.stage", "Normalized.Fiber.Batch.finish",
+    "Normalized.Fiber.Batch.matches_sound", "Normalized.Fiber.Batch.covered_sound",
+    "Normalized.Fiber.Batch.rows", "Normalized.Fiber.Batch.prepared_eq",
+    "Normalized.Fiber.Batch.directCovered", "Normalized.Fiber.Batch.wideCovered",
+    "Normalized.Fiber.Batch.directRowsDone", "Normalized.Fiber.Batch.wideRowsDone",
     "Scaled.cubic", "Scaled.coarse", "Scaled.all_corrections",
 )
 
@@ -209,6 +219,7 @@ def main():
         "import Nonstarred.Cutoff820.AllOrders.FiniteResidue\n"
         "import Nonstarred.Cutoff820.AllOrders.FiniteIntervals\n"
         "import Nonstarred.Cutoff820.AllOrders.ScaledWindow\n"
+        "import Nonstarred.Cutoff820.Main\n"
         "import Nonstarred.Cutoff820.AllOrders.RowTwo\n"
         "import Nonstarred.Cutoff820.AllOrders.RowAssembly\n"
         "import Nonstarred.Cutoff820.AllOrders.RowCharge\n"
