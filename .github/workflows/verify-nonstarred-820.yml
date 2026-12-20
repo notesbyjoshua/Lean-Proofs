@@ -90,6 +90,8 @@ jobs:
           git rev-parse HEAD > verification-logs/commit.txt
           bash run.sh > verification-logs/all-orders.txt
           diff -u replay.txt verification-logs/all-orders.txt
+          python3 -B ../make_few.py | tee verification-logs/few-boxes.txt
+          git diff --exit-code -- ../FewData.lean
           python3 -B ../reference_boxes.py | tee verification-logs/reference-boxes.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -123,7 +125,7 @@ jobs:
           export AUDIT_BUILD="$(mktemp -d "$RUNNER_TEMP/820.XXXXXX")"
           export AUDIT_ROOTS='Nonstarred.Cutoff820.Replacement Nonstarred.Cutoff820.FixedGap Nonstarred.Cutoff820.Arithmetic Nonstarred.Cutoff820.Coverage Nonstarred.Cutoff820.JointCharges Nonstarred.OneSidedAssemblyLean.CenterAnchor'
           export AUDIT_JOBS=2
-          for m in RankReduction Compensate CutFamily FamilyPitch FewScalar SlotCounts PitchData FirstColumn HighOmitter DenseChecks DenseResidual OddContact OddBudget EvenStock PositiveWings EnclosureArea DensePrice DenseGeometry DriftData Drift MiddleData ColumnTail ColumnData ColumnScan Pitch83 OmitterStock StockArea PivotStock AlignedStock StockLengths AreaScale ScaleCosts ScaleBoxes RootedStock StockSeries MiddlePrice MiddleStock FirstEstimate MiddleWindow CastCosts ReferenceStock ReferenceWindow BoxTerms BoxCover Grid GridData GridArea GridSum GridBounds ReferenceCertificates AnchorSlots SmallChecks SmallStock SmallBudget SmallBranches TripleDeficit TriplePayment OrdinaryTriples Occupation FewBudget FewCeiling RemainingCases LossChecks LossBound LossPrice Charge FarDivisor FarLines FarPrice LabelOverlap ExceptionalCount FewRange FewHigh Residual MixedSlots MixedWeight OffIntervals JointIntervals; do
+          for m in RankReduction Compensate CutFamily FamilyPitch FewScalar SlotCounts PitchData FirstColumn HighOmitter DenseChecks DenseResidual OddContact OddBudget EvenStock PositiveWings EnclosureArea DensePrice DenseGeometry DriftData Drift MiddleData ColumnTail ColumnData ColumnScan Pitch83 OmitterStock StockArea PivotStock AlignedStock StockLengths AreaScale ScaleCosts ScaleBoxes RootedStock StockSeries MiddlePrice MiddleStock FirstEstimate MiddleWindow CastCosts ReferenceStock ReferenceWindow BoxTerms BoxCover Grid GridData GridArea GridSum GridBounds ReferenceCertificates AnchorSlots SmallChecks SmallStock SmallBudget SmallBranches TripleDeficit TriplePayment OrdinaryTriples Occupation FewBudget FewCeiling RemainingCases LossChecks LossBound LossPrice Charge FarDivisor FarLines FarPrice LabelOverlap ExceptionalCount FewRange FewHigh Residual MixedSlots MixedWeight OffIntervals JointIntervals ArmScalar ArmSite ArmSlots ArmStep ArmSeries NonunitArm FewGrid FewData FewStock FewCost FewCover FewScale FewFinish FewNat LargeCase; do
             AUDIT_ROOTS+=" Nonstarred.Cutoff820.AllOrders.$m"
           done
           if [[ -f Nonstarred/Cutoff820/Main.lean ]]; then

@@ -334,22 +334,30 @@ This clipping avoids extending a triangle formula beyond the feasible start rang
     4 n² (X+P) + 2 n² (w² + (w+1−s)₊²)
       ≤ (n−w)² n² + 4(n²−(n−w)²) X + 4 n³ + 4 n² w ((n−c+1−s)₊+1).
 
-The statement includes the hypotheses that c+Z is a pivot on the board and every omitter has at least s sites. Reflection or a left-facing analogue must still be used when assembling the full comparison.
+The statement includes the hypotheses that c+Z is a pivot on the board and every omitter has at least s sites. LargeCase transports the witnesses, pivot and cardinals by reflection when necessary.
 
-### Next open implication
+### Arm-sensitive stock and the large-omitter conclusion
 
-The first remaining estimate to target in the large-omitter branch is the arm-sensitive stock bound. Proposed declaration in Nonstarred/Cutoff820/AllOrders/NonunitArm.lean, namespace Erdos272.Nonstarred.Cutoff820.AllOrders, with Finset open.
+[NonunitArm](NonunitArm.lean) proves the following in Erdos272.Nonstarred.Cutoff820.AllOrders. The upper ratio is retained for callers. Only the lower ratio is used here.
 
 ~~~lean
 theorem nonunit_arm {n s c : ℕ} {F : Finset (Finset ℕ)}
     (hn : 820 ≤ n) (hF : Admissible n F)
-    (hc : c ∈ shortCore n F (s-1)) (hl : 77*n < 1000*s) (hu : 10*s < 3*n) :
+    (hc : c ∈ shortCore n F (s-1)) (hl : 77*n < 1000*s) (_hu : 10*s < 3*n) :
     let a : ℝ := ↑(min (c-1) (n-c))
     let q : ℝ := ↑(s-1)
     let φ := fun y : ℝ => (max 0 (y-q))^2/2 - (max 0 (y-2*q))^2/4
     ((nonunitRows F).card : ℝ) ≤
       129/200*a*(n-a) +
-      (∑ d ∈ Icc 2 16, φ (((n:ℝ)-2*a)/(d:ℝ))) + 11/1352*(n:ℝ)^2
+      (∑ d ∈ Icc (2:ℕ) 16, φ (((n:ℝ)-2*a)/(d:ℝ))) + 11/1352*(n:ℝ)^2
 ~~~
 
-This is a proposed type, not an established bound. Prove it by charging genuine nonunit progressions at each step against the rooted rectangle and the extra sites available on the longer arm. Verify the rounding cost for length three as nonunitRows includes those rows. If the length-three correction requires deleting them, tighten joint_budget to use size at least four in G and use the short-row allowance already present. Then normalize the joint bound, verify the maximizer and certify the remaining boxes. The small-omitter branch separately needs a corrected first-contact inequality, low-deficit counts, finite interval certificates and the scaled range. The scalar work alone does not close either branch.
+For each occupied step d, [ArmSite](ArmSite.lean) selects a common site v. If all rows contain c, choose c. Otherwise one of the two extreme common sites permits q steps on the side away from c, with rooted rows extending back to c. [ArmSlots](ArmSlots.lean) encodes the rows by their two endpoint distances from v in steps of d. Let L,R be the two capacities and h the positive part of min(L,R) minus ⌊a/d⌋. In the appropriate orientation the slots i<h and i+j<q are absent. Such a row would be too short to omit c and could not reach c. Thus
+
+    2 |S_d| + q² ≤ 2 (L+1)(R+1) + (q−h)₊².
+
+[ArmScalar](ArmScalar.lean) bounds the extra term t y−t²−(q²−(q−t)₊²)/2 by φ(y). [ArmStep](ArmStep.lean) and [ArmSeries](ArmSeries.lean) sum the rectangle and rounding costs through ⌊(n−1)/2⌋. Only the φ term is truncated, because it vanishes for d>16. The stock includes genuine triples.
+
+[FewCover](FewCover.lean) covers the full rectangle for (s−1)/n in [0.075,0.3] and a/n in [0,0.5]. On scale Q = 10⁶, write u = Q(s−1)/n and x = Qa/n. Each leaf bounds the stock plus either the direct interval allowance or its weighted combination with the joint interval estimate. For the joint allowance, [FewCost](FewCost.lean) uses (w−u)₊² ≥ 2t(w−u)−t² for t≥0 and completes the square in the scaled displacement w. The weight α = 5n/(2s²) satisfies 1640u²α ≤ 5Q². The integral witnesses in [FewData](FewData.lean) give 256 direct and 950 joint leaves. The split proof covers both closed children at each node. The choice of a different subdivision from the manuscript is immaterial.
+
+[FewNat](FewNat.lean) restores the natural subtractions and the linear errors. The final envelope (4859/10000 + 11/1352)n² + 17n/4 is at most n(n−1)/2 for n≥820. [LargeCase](LargeCase.lean) handles both pivot directions and combines this with the earlier ranges and the dense theorem. **large_upper** proves the required upper bound for 729n ≤ 400s² whenever c belongs to the core at s−1 and a row of size s omits c. **small_only** keeps all the original witnesses of a violation with the strict reverse inequality.

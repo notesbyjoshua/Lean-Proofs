@@ -48,13 +48,16 @@ NAMES = (
     "underpaid_count", "omitter_charge", "few_middle", "capped_charge", "quarter_budget",
     "few_range", "high_charge_count", "few_high_oriented", "few_high", "joint_budget",
     "residual", "mixed_slots", "mixed_weight", "ordinary_off", "rooted_quarter", "joint_intervals",
+    "phi_nonneg", "arm_rectangle", "arm_site", "arm_slots", "arm_step", "arm_series",
+    "nonunit_arm", "Few.passed", "Few.volume_bound", "Few.stock_bound", "Few.cost_bound",
+    "Few.covers", "Few.comparison", "Few.scaled", "Few.joint_real", "Few.few_numbers",
+    "Few.few_nat", "few_oriented", "few_intermediate", "large_upper", "small_only",
 )
 
 
 def main():
     check_axioms(
-        "import Nonstarred.Cutoff820.AllOrders.Residual\n"
-        "import Nonstarred.Cutoff820.AllOrders.JointIntervals\n",
+        "import Nonstarred.Cutoff820.AllOrders.LargeCase\n",
         tuple(ROOT + name for name in NAMES),
     )
 
