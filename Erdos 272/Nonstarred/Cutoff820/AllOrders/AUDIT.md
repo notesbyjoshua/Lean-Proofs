@@ -127,3 +127,17 @@ Theorem high_omitter proves the strict exclusion for n ≥ 820 with more than n�
 [DenseChecks](DenseChecks.lean) checks the stock sum at the largest allowed size floor(17(n−1)/200) for every 820 ≤ n < 1350. The pair and crooked-omitter allowance 3n−5 from many_short_sharp is two less than 3N. Consequently the exceptional stock comparison at 841 needs a saving of 42. The checker verifies a saving of at least 42 for every center using only pitches 13 to 25 and the full rooted rectangle, without subtracting the slots for very short progressions.
 
 [DenseResidual](DenseResidual.lean) proves that each genuine row at those pitches has at most 65 terms. In the residual range 2n < 25s these rows contain the selected center. Encoding by the two arm lengths bounds their count at each pitch by the product of one plus each arm limit. Applying genuine_ap_stock_bound_with_savings then justifies the subtraction on the actual family. The contact budget increases up to the tested size. The existing dense_small covers the remaining orders and smaller ratios.
+
+## Parity for the intermediate dense range
+
+Let M be the missing pairs outside the positive enclosure set Q. Let E be the even-even pairs in M, with distances measured from c. Write X′ for the number of covered pairs outside Q ∪ E and H for the absent enclosures. Assume W belongs to F and every site of W is at odd distance from c.
+
+[OddContact](OddContact.lean) proves that every even-even pair is missing. A rooted crooked row must meet W. Take its nearest site at odd distance. A good pair through this site must use odd pitch, and its first step already has odd distance at least the chosen minimum. This forces the first step to reach the chosen site. The proof of odd_incident uses this to find an incident deficiency. If this deficiency is enclosed and its interval is present, odd_payment produces a deficiency outside Q at the same odd endpoint. If the interval is absent the row can charge H.
+
+[OddBudget](OddBudget.lean) proves for each integer t from 0 through 50
+
+    100 C + (100−t) X′ + (100−2t) |E| ≤ (100−t) |M| + t floor(3N/4) + 100 |H|.
+
+Here C counts the selected rooted crooked rows of size at least four. The proof uses the two disjointness bounds separately for Q and Q ∪ E. Primitive.odd_packing shows that the usable primitive slots still fit in X′. Otherwise their gcd would force even pitch, making their progression disjoint from W.
+
+[EvenStock](EvenStock.lean) proves 16 |E| + B² + 16N ≥ 2N² when n ≥ 820 and c is on the board. It counts the even sites on each side and bounds the removed even-even enclosures by a product of two disjoint positive wing sizes.

@@ -88,7 +88,9 @@ def build(module):
     src = source_for(module)
     dest = out / Path(*module.split('.')).with_suffix('.olean')
     dest.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ['lean']
+    # Match the targeted kernel replay. Parallelism belongs to the dependency
+    # scheduler. Each module elaborates sequentially on a 64 MiB stack.
+    cmd = ['lean', '-s', '65536', '-j', '1', '-DElab.async=false']
     if src.is_relative_to(root / 'N13N14'):
         cmd += ['-R','N13N14']
     p = subprocess.run(cmd + ['-o',str(dest),str(src.relative_to(root))],cwd=root,env=env,

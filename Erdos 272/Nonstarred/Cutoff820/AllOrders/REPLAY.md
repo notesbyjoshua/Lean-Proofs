@@ -67,12 +67,14 @@ done
 
 The all-orders workflow now checks the arithmetic transcript separately from the older audit. The endpoint test itself is unchanged. The additional regression script checks eight more specializations once the endpoint is available.
 
-For the residual dense range, follow the four modules above with the following commands. The milestone dependency audit imports the combined module into a fresh Lean process. Use a clean staged closure for the final endpoint audit.
+For the residual dense range and parity estimates, follow the four modules above with the following commands. The milestone dependency audit imports the combined module into a fresh Lean process. Use a clean staged closure for the final endpoint audit.
 
 ~~~bash
-for name in DenseChecks DenseResidual; do
+for name in DenseChecks DenseResidual OddContact OddBudget EvenStock; do
   lean -s 65536 -j 1 -DElab.async=false -DwarningAsError=true \
     -o "$out/$ao/$name.olean" "$ao/$name.lean" || exit 1
 done
 AUDIT_BUILD="$out" python3 -B Nonstarred/Cutoff820Audit/check_part6.py
 ~~~
+
+The clean replay uses two dependency workers, each with one Lean elaboration thread, a 64 MiB stack and asynchronous elaboration disabled. To isolate the scalar checks from the first failed push, use an empty AUDIT_BUILD and set AUDIT_ROOTS to the two modules Nonstarred.Cutoff820.CoreThreshold.SideScalar and Nonstarred.Cutoff820.CoreThreshold.WideScalar. Both import StrictScalar. The limited replay does not check the endpoint.

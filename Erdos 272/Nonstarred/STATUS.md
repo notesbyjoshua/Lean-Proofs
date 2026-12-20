@@ -4,6 +4,8 @@
 
 For n ≥ 820 with more than n−1 short rows, Lean excludes both s ≤ 17(n−1)/200 and s > 502(n−1)/1000 for the size-s omitter supplied by the strict thresholds. [HighOmitter](Cutoff820/AllOrders/HighOmitter.lean) proves the upper exclusion after certifying the first pitch column. [DenseResidual](Cutoff820/AllOrders/DenseResidual.lean) proves the lower exclusion, including the 841 exception. [RankReduction](Cutoff820/AllOrders/RankReduction.lean) preserves the original common-pair thresholds. No short-row-count condition on a hypothetical counterexample has been assumed globally.
 
+[OddContact](Cutoff820/AllOrders/OddContact.lean) and [OddBudget](Cutoff820/AllOrders/OddBudget.lean) prove the parity refinement for an omitter whose distances from the center are all odd. [EvenStock](Cutoff820/AllOrders/EvenStock.lean) proves the lower bound on even-even pairs outside the positive enclosure set.
+
 The formal cutoff remains 1,220,000. The intermediate dense range, the few-short-row case, the small-omitter estimates and complete window assembly remain open.
 
 ## All-orders computer-assisted argument

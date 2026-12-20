@@ -7,12 +7,16 @@ NAMES = (
     "Primitive.box_cell", "Primitive.First.prefix_small", "Primitive.First.family86",
     "Primitive.interval_budget", "high_omitter", "DenseChecks.all_test",
     "DenseChecks.saved", "stock841", "remaining_low", "dense_window",
+    "odd_incident", "odd_payment", "even_missing", "odd_budget",
+    "Primitive.odd_packing", "even_stock",
 )
 
 
 def main():
     check_axioms(
-        "import Nonstarred.Cutoff820.AllOrders.DenseResidual\n",
+        "import Nonstarred.Cutoff820.AllOrders.DenseResidual\n"
+        "import Nonstarred.Cutoff820.AllOrders.OddBudget\n"
+        "import Nonstarred.Cutoff820.AllOrders.EvenStock\n",
         tuple(ROOT + name for name in NAMES),
     )
 

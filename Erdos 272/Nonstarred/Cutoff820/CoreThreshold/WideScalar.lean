@@ -8,233 +8,233 @@ def wideSum (m : ℕ) : ℕ :=
 set_option maxRecDepth 16384
 set_option maxHeartbeats 0
 
-private def checkBlock (b : ℕ) :=
+private def checkWideBlock (b : ℕ) :=
   (List.range' (10*b) 10).all (fun m => Nat.ble (wideSum m) 188)
 
-private theorem block0 : checkBlock 0 = true := by decide +kernel
-private theorem block1 : checkBlock 1 = true := by decide +kernel
-private theorem block2 : checkBlock 2 = true := by decide +kernel
-private theorem block3 : checkBlock 3 = true := by decide +kernel
-private theorem block4 : checkBlock 4 = true := by decide +kernel
-private theorem block5 : checkBlock 5 = true := by decide +kernel
-private theorem block6 : checkBlock 6 = true := by decide +kernel
-private theorem block7 : checkBlock 7 = true := by decide +kernel
-private theorem block8 : checkBlock 8 = true := by decide +kernel
-private theorem block9 : checkBlock 9 = true := by decide +kernel
-private theorem block10 : checkBlock 10 = true := by decide +kernel
-private theorem block11 : checkBlock 11 = true := by decide +kernel
-private theorem block12 : checkBlock 12 = true := by decide +kernel
-private theorem block13 : checkBlock 13 = true := by decide +kernel
-private theorem block14 : checkBlock 14 = true := by decide +kernel
-private theorem block15 : checkBlock 15 = true := by decide +kernel
-private theorem block16 : checkBlock 16 = true := by decide +kernel
-private theorem block17 : checkBlock 17 = true := by decide +kernel
-private theorem block18 : checkBlock 18 = true := by decide +kernel
-private theorem block19 : checkBlock 19 = true := by decide +kernel
-private theorem block20 : checkBlock 20 = true := by decide +kernel
-private theorem block21 : checkBlock 21 = true := by decide +kernel
-private theorem block22 : checkBlock 22 = true := by decide +kernel
-private theorem block23 : checkBlock 23 = true := by decide +kernel
-private theorem block24 : checkBlock 24 = true := by decide +kernel
-private theorem block25 : checkBlock 25 = true := by decide +kernel
-private theorem block26 : checkBlock 26 = true := by decide +kernel
-private theorem block27 : checkBlock 27 = true := by decide +kernel
-private theorem block28 : checkBlock 28 = true := by decide +kernel
-private theorem block29 : checkBlock 29 = true := by decide +kernel
-private theorem block30 : checkBlock 30 = true := by decide +kernel
-private theorem block31 : checkBlock 31 = true := by decide +kernel
-private theorem block32 : checkBlock 32 = true := by decide +kernel
-private theorem block33 : checkBlock 33 = true := by decide +kernel
-private theorem block34 : checkBlock 34 = true := by decide +kernel
-private theorem block35 : checkBlock 35 = true := by decide +kernel
-private theorem block36 : checkBlock 36 = true := by decide +kernel
-private theorem block37 : checkBlock 37 = true := by decide +kernel
-private theorem block38 : checkBlock 38 = true := by decide +kernel
-private theorem block39 : checkBlock 39 = true := by decide +kernel
-private theorem block40 : checkBlock 40 = true := by decide +kernel
-private theorem block41 : checkBlock 41 = true := by decide +kernel
-private theorem block42 : checkBlock 42 = true := by decide +kernel
-private theorem block43 : checkBlock 43 = true := by decide +kernel
-private theorem block44 : checkBlock 44 = true := by decide +kernel
-private theorem block45 : checkBlock 45 = true := by decide +kernel
-private theorem block46 : checkBlock 46 = true := by decide +kernel
-private theorem block47 : checkBlock 47 = true := by decide +kernel
-private theorem block48 : checkBlock 48 = true := by decide +kernel
-private theorem block49 : checkBlock 49 = true := by decide +kernel
-private theorem block50 : checkBlock 50 = true := by decide +kernel
-private theorem block51 : checkBlock 51 = true := by decide +kernel
-private theorem block52 : checkBlock 52 = true := by decide +kernel
-private theorem block53 : checkBlock 53 = true := by decide +kernel
-private theorem block54 : checkBlock 54 = true := by decide +kernel
-private theorem block55 : checkBlock 55 = true := by decide +kernel
-private theorem block56 : checkBlock 56 = true := by decide +kernel
-private theorem block57 : checkBlock 57 = true := by decide +kernel
-private theorem block58 : checkBlock 58 = true := by decide +kernel
-private theorem block59 : checkBlock 59 = true := by decide +kernel
-private theorem block60 : checkBlock 60 = true := by decide +kernel
-private theorem block61 : checkBlock 61 = true := by decide +kernel
-private theorem block62 : checkBlock 62 = true := by decide +kernel
-private theorem block63 : checkBlock 63 = true := by decide +kernel
-private theorem block64 : checkBlock 64 = true := by decide +kernel
-private theorem block65 : checkBlock 65 = true := by decide +kernel
-private theorem block66 : checkBlock 66 = true := by decide +kernel
-private theorem block67 : checkBlock 67 = true := by decide +kernel
-private theorem block68 : checkBlock 68 = true := by decide +kernel
-private theorem block69 : checkBlock 69 = true := by decide +kernel
-private theorem block70 : checkBlock 70 = true := by decide +kernel
-private theorem block71 : checkBlock 71 = true := by decide +kernel
-private theorem block72 : checkBlock 72 = true := by decide +kernel
-private theorem block73 : checkBlock 73 = true := by decide +kernel
-private theorem block74 : checkBlock 74 = true := by decide +kernel
-private theorem block75 : checkBlock 75 = true := by decide +kernel
-private theorem block76 : checkBlock 76 = true := by decide +kernel
-private theorem block77 : checkBlock 77 = true := by decide +kernel
-private theorem block78 : checkBlock 78 = true := by decide +kernel
-private theorem block79 : checkBlock 79 = true := by decide +kernel
-private theorem block80 : checkBlock 80 = true := by decide +kernel
-private theorem block81 : checkBlock 81 = true := by decide +kernel
-private theorem block82 : checkBlock 82 = true := by decide +kernel
-private theorem block83 : checkBlock 83 = true := by decide +kernel
-private theorem block84 : checkBlock 84 = true := by decide +kernel
-private theorem block85 : checkBlock 85 = true := by decide +kernel
-private theorem block86 : checkBlock 86 = true := by decide +kernel
-private theorem block87 : checkBlock 87 = true := by decide +kernel
-private theorem block88 : checkBlock 88 = true := by decide +kernel
-private theorem block89 : checkBlock 89 = true := by decide +kernel
+private theorem wideBlock0 : checkWideBlock 0 = true := by decide +kernel
+private theorem wideBlock1 : checkWideBlock 1 = true := by decide +kernel
+private theorem wideBlock2 : checkWideBlock 2 = true := by decide +kernel
+private theorem wideBlock3 : checkWideBlock 3 = true := by decide +kernel
+private theorem wideBlock4 : checkWideBlock 4 = true := by decide +kernel
+private theorem wideBlock5 : checkWideBlock 5 = true := by decide +kernel
+private theorem wideBlock6 : checkWideBlock 6 = true := by decide +kernel
+private theorem wideBlock7 : checkWideBlock 7 = true := by decide +kernel
+private theorem wideBlock8 : checkWideBlock 8 = true := by decide +kernel
+private theorem wideBlock9 : checkWideBlock 9 = true := by decide +kernel
+private theorem wideBlock10 : checkWideBlock 10 = true := by decide +kernel
+private theorem wideBlock11 : checkWideBlock 11 = true := by decide +kernel
+private theorem wideBlock12 : checkWideBlock 12 = true := by decide +kernel
+private theorem wideBlock13 : checkWideBlock 13 = true := by decide +kernel
+private theorem wideBlock14 : checkWideBlock 14 = true := by decide +kernel
+private theorem wideBlock15 : checkWideBlock 15 = true := by decide +kernel
+private theorem wideBlock16 : checkWideBlock 16 = true := by decide +kernel
+private theorem wideBlock17 : checkWideBlock 17 = true := by decide +kernel
+private theorem wideBlock18 : checkWideBlock 18 = true := by decide +kernel
+private theorem wideBlock19 : checkWideBlock 19 = true := by decide +kernel
+private theorem wideBlock20 : checkWideBlock 20 = true := by decide +kernel
+private theorem wideBlock21 : checkWideBlock 21 = true := by decide +kernel
+private theorem wideBlock22 : checkWideBlock 22 = true := by decide +kernel
+private theorem wideBlock23 : checkWideBlock 23 = true := by decide +kernel
+private theorem wideBlock24 : checkWideBlock 24 = true := by decide +kernel
+private theorem wideBlock25 : checkWideBlock 25 = true := by decide +kernel
+private theorem wideBlock26 : checkWideBlock 26 = true := by decide +kernel
+private theorem wideBlock27 : checkWideBlock 27 = true := by decide +kernel
+private theorem wideBlock28 : checkWideBlock 28 = true := by decide +kernel
+private theorem wideBlock29 : checkWideBlock 29 = true := by decide +kernel
+private theorem wideBlock30 : checkWideBlock 30 = true := by decide +kernel
+private theorem wideBlock31 : checkWideBlock 31 = true := by decide +kernel
+private theorem wideBlock32 : checkWideBlock 32 = true := by decide +kernel
+private theorem wideBlock33 : checkWideBlock 33 = true := by decide +kernel
+private theorem wideBlock34 : checkWideBlock 34 = true := by decide +kernel
+private theorem wideBlock35 : checkWideBlock 35 = true := by decide +kernel
+private theorem wideBlock36 : checkWideBlock 36 = true := by decide +kernel
+private theorem wideBlock37 : checkWideBlock 37 = true := by decide +kernel
+private theorem wideBlock38 : checkWideBlock 38 = true := by decide +kernel
+private theorem wideBlock39 : checkWideBlock 39 = true := by decide +kernel
+private theorem wideBlock40 : checkWideBlock 40 = true := by decide +kernel
+private theorem wideBlock41 : checkWideBlock 41 = true := by decide +kernel
+private theorem wideBlock42 : checkWideBlock 42 = true := by decide +kernel
+private theorem wideBlock43 : checkWideBlock 43 = true := by decide +kernel
+private theorem wideBlock44 : checkWideBlock 44 = true := by decide +kernel
+private theorem wideBlock45 : checkWideBlock 45 = true := by decide +kernel
+private theorem wideBlock46 : checkWideBlock 46 = true := by decide +kernel
+private theorem wideBlock47 : checkWideBlock 47 = true := by decide +kernel
+private theorem wideBlock48 : checkWideBlock 48 = true := by decide +kernel
+private theorem wideBlock49 : checkWideBlock 49 = true := by decide +kernel
+private theorem wideBlock50 : checkWideBlock 50 = true := by decide +kernel
+private theorem wideBlock51 : checkWideBlock 51 = true := by decide +kernel
+private theorem wideBlock52 : checkWideBlock 52 = true := by decide +kernel
+private theorem wideBlock53 : checkWideBlock 53 = true := by decide +kernel
+private theorem wideBlock54 : checkWideBlock 54 = true := by decide +kernel
+private theorem wideBlock55 : checkWideBlock 55 = true := by decide +kernel
+private theorem wideBlock56 : checkWideBlock 56 = true := by decide +kernel
+private theorem wideBlock57 : checkWideBlock 57 = true := by decide +kernel
+private theorem wideBlock58 : checkWideBlock 58 = true := by decide +kernel
+private theorem wideBlock59 : checkWideBlock 59 = true := by decide +kernel
+private theorem wideBlock60 : checkWideBlock 60 = true := by decide +kernel
+private theorem wideBlock61 : checkWideBlock 61 = true := by decide +kernel
+private theorem wideBlock62 : checkWideBlock 62 = true := by decide +kernel
+private theorem wideBlock63 : checkWideBlock 63 = true := by decide +kernel
+private theorem wideBlock64 : checkWideBlock 64 = true := by decide +kernel
+private theorem wideBlock65 : checkWideBlock 65 = true := by decide +kernel
+private theorem wideBlock66 : checkWideBlock 66 = true := by decide +kernel
+private theorem wideBlock67 : checkWideBlock 67 = true := by decide +kernel
+private theorem wideBlock68 : checkWideBlock 68 = true := by decide +kernel
+private theorem wideBlock69 : checkWideBlock 69 = true := by decide +kernel
+private theorem wideBlock70 : checkWideBlock 70 = true := by decide +kernel
+private theorem wideBlock71 : checkWideBlock 71 = true := by decide +kernel
+private theorem wideBlock72 : checkWideBlock 72 = true := by decide +kernel
+private theorem wideBlock73 : checkWideBlock 73 = true := by decide +kernel
+private theorem wideBlock74 : checkWideBlock 74 = true := by decide +kernel
+private theorem wideBlock75 : checkWideBlock 75 = true := by decide +kernel
+private theorem wideBlock76 : checkWideBlock 76 = true := by decide +kernel
+private theorem wideBlock77 : checkWideBlock 77 = true := by decide +kernel
+private theorem wideBlock78 : checkWideBlock 78 = true := by decide +kernel
+private theorem wideBlock79 : checkWideBlock 79 = true := by decide +kernel
+private theorem wideBlock80 : checkWideBlock 80 = true := by decide +kernel
+private theorem wideBlock81 : checkWideBlock 81 = true := by decide +kernel
+private theorem wideBlock82 : checkWideBlock 82 = true := by decide +kernel
+private theorem wideBlock83 : checkWideBlock 83 = true := by decide +kernel
+private theorem wideBlock84 : checkWideBlock 84 = true := by decide +kernel
+private theorem wideBlock85 : checkWideBlock 85 = true := by decide +kernel
+private theorem wideBlock86 : checkWideBlock 86 = true := by decide +kernel
+private theorem wideBlock87 : checkWideBlock 87 = true := by decide +kernel
+private theorem wideBlock88 : checkWideBlock 88 = true := by decide +kernel
+private theorem wideBlock89 : checkWideBlock 89 = true := by decide +kernel
 
-private theorem block90 : checkBlock 90 = true := by decide +kernel
-private theorem block91 : checkBlock 91 = true := by decide +kernel
-private theorem block92 : checkBlock 92 = true := by decide +kernel
-private theorem block93 : checkBlock 93 = true := by decide +kernel
-private theorem block94 : checkBlock 94 = true := by decide +kernel
-private theorem block95 : checkBlock 95 = true := by decide +kernel
-private theorem block96 : checkBlock 96 = true := by decide +kernel
-private theorem block97 : checkBlock 97 = true := by decide +kernel
-private theorem block98 : checkBlock 98 = true := by decide +kernel
-private theorem block99 : checkBlock 99 = true := by decide +kernel
-private theorem block100 : checkBlock 100 = true := by decide +kernel
-private theorem block101 : checkBlock 101 = true := by decide +kernel
-private theorem block102 : checkBlock 102 = true := by decide +kernel
-private theorem block103 : checkBlock 103 = true := by decide +kernel
-private theorem block104 : checkBlock 104 = true := by decide +kernel
-private theorem block105 : checkBlock 105 = true := by decide +kernel
-private theorem block106 : checkBlock 106 = true := by decide +kernel
-private theorem block107 : checkBlock 107 = true := by decide +kernel
+private theorem wideBlock90 : checkWideBlock 90 = true := by decide +kernel
+private theorem wideBlock91 : checkWideBlock 91 = true := by decide +kernel
+private theorem wideBlock92 : checkWideBlock 92 = true := by decide +kernel
+private theorem wideBlock93 : checkWideBlock 93 = true := by decide +kernel
+private theorem wideBlock94 : checkWideBlock 94 = true := by decide +kernel
+private theorem wideBlock95 : checkWideBlock 95 = true := by decide +kernel
+private theorem wideBlock96 : checkWideBlock 96 = true := by decide +kernel
+private theorem wideBlock97 : checkWideBlock 97 = true := by decide +kernel
+private theorem wideBlock98 : checkWideBlock 98 = true := by decide +kernel
+private theorem wideBlock99 : checkWideBlock 99 = true := by decide +kernel
+private theorem wideBlock100 : checkWideBlock 100 = true := by decide +kernel
+private theorem wideBlock101 : checkWideBlock 101 = true := by decide +kernel
+private theorem wideBlock102 : checkWideBlock 102 = true := by decide +kernel
+private theorem wideBlock103 : checkWideBlock 103 = true := by decide +kernel
+private theorem wideBlock104 : checkWideBlock 104 = true := by decide +kernel
+private theorem wideBlock105 : checkWideBlock 105 = true := by decide +kernel
+private theorem wideBlock106 : checkWideBlock 106 = true := by decide +kernel
+private theorem wideBlock107 : checkWideBlock 107 = true := by decide +kernel
 
-private theorem blocks (b : ℕ) (hb : b < 108) : checkBlock b = true := by
+private theorem blocks (b : ℕ) (hb : b < 108) : checkWideBlock b = true := by
   interval_cases b
-  · exact block0
-  · exact block1
-  · exact block2
-  · exact block3
-  · exact block4
-  · exact block5
-  · exact block6
-  · exact block7
-  · exact block8
-  · exact block9
-  · exact block10
-  · exact block11
-  · exact block12
-  · exact block13
-  · exact block14
-  · exact block15
-  · exact block16
-  · exact block17
-  · exact block18
-  · exact block19
-  · exact block20
-  · exact block21
-  · exact block22
-  · exact block23
-  · exact block24
-  · exact block25
-  · exact block26
-  · exact block27
-  · exact block28
-  · exact block29
-  · exact block30
-  · exact block31
-  · exact block32
-  · exact block33
-  · exact block34
-  · exact block35
-  · exact block36
-  · exact block37
-  · exact block38
-  · exact block39
-  · exact block40
-  · exact block41
-  · exact block42
-  · exact block43
-  · exact block44
-  · exact block45
-  · exact block46
-  · exact block47
-  · exact block48
-  · exact block49
-  · exact block50
-  · exact block51
-  · exact block52
-  · exact block53
-  · exact block54
-  · exact block55
-  · exact block56
-  · exact block57
-  · exact block58
-  · exact block59
-  · exact block60
-  · exact block61
-  · exact block62
-  · exact block63
-  · exact block64
-  · exact block65
-  · exact block66
-  · exact block67
-  · exact block68
-  · exact block69
-  · exact block70
-  · exact block71
-  · exact block72
-  · exact block73
-  · exact block74
-  · exact block75
-  · exact block76
-  · exact block77
-  · exact block78
-  · exact block79
-  · exact block80
-  · exact block81
-  · exact block82
-  · exact block83
-  · exact block84
-  · exact block85
-  · exact block86
-  · exact block87
-  · exact block88
-  · exact block89
-  · exact block90
-  · exact block91
-  · exact block92
-  · exact block93
-  · exact block94
-  · exact block95
-  · exact block96
-  · exact block97
-  · exact block98
-  · exact block99
-  · exact block100
-  · exact block101
-  · exact block102
-  · exact block103
-  · exact block104
-  · exact block105
-  · exact block106
-  · exact block107
+  · exact wideBlock0
+  · exact wideBlock1
+  · exact wideBlock2
+  · exact wideBlock3
+  · exact wideBlock4
+  · exact wideBlock5
+  · exact wideBlock6
+  · exact wideBlock7
+  · exact wideBlock8
+  · exact wideBlock9
+  · exact wideBlock10
+  · exact wideBlock11
+  · exact wideBlock12
+  · exact wideBlock13
+  · exact wideBlock14
+  · exact wideBlock15
+  · exact wideBlock16
+  · exact wideBlock17
+  · exact wideBlock18
+  · exact wideBlock19
+  · exact wideBlock20
+  · exact wideBlock21
+  · exact wideBlock22
+  · exact wideBlock23
+  · exact wideBlock24
+  · exact wideBlock25
+  · exact wideBlock26
+  · exact wideBlock27
+  · exact wideBlock28
+  · exact wideBlock29
+  · exact wideBlock30
+  · exact wideBlock31
+  · exact wideBlock32
+  · exact wideBlock33
+  · exact wideBlock34
+  · exact wideBlock35
+  · exact wideBlock36
+  · exact wideBlock37
+  · exact wideBlock38
+  · exact wideBlock39
+  · exact wideBlock40
+  · exact wideBlock41
+  · exact wideBlock42
+  · exact wideBlock43
+  · exact wideBlock44
+  · exact wideBlock45
+  · exact wideBlock46
+  · exact wideBlock47
+  · exact wideBlock48
+  · exact wideBlock49
+  · exact wideBlock50
+  · exact wideBlock51
+  · exact wideBlock52
+  · exact wideBlock53
+  · exact wideBlock54
+  · exact wideBlock55
+  · exact wideBlock56
+  · exact wideBlock57
+  · exact wideBlock58
+  · exact wideBlock59
+  · exact wideBlock60
+  · exact wideBlock61
+  · exact wideBlock62
+  · exact wideBlock63
+  · exact wideBlock64
+  · exact wideBlock65
+  · exact wideBlock66
+  · exact wideBlock67
+  · exact wideBlock68
+  · exact wideBlock69
+  · exact wideBlock70
+  · exact wideBlock71
+  · exact wideBlock72
+  · exact wideBlock73
+  · exact wideBlock74
+  · exact wideBlock75
+  · exact wideBlock76
+  · exact wideBlock77
+  · exact wideBlock78
+  · exact wideBlock79
+  · exact wideBlock80
+  · exact wideBlock81
+  · exact wideBlock82
+  · exact wideBlock83
+  · exact wideBlock84
+  · exact wideBlock85
+  · exact wideBlock86
+  · exact wideBlock87
+  · exact wideBlock88
+  · exact wideBlock89
+  · exact wideBlock90
+  · exact wideBlock91
+  · exact wideBlock92
+  · exact wideBlock93
+  · exact wideBlock94
+  · exact wideBlock95
+  · exact wideBlock96
+  · exact wideBlock97
+  · exact wideBlock98
+  · exact wideBlock99
+  · exact wideBlock100
+  · exact wideBlock101
+  · exact wideBlock102
+  · exact wideBlock103
+  · exact wideBlock104
+  · exact wideBlock105
+  · exact wideBlock106
+  · exact wideBlock107
 
 theorem wideSum_bound {m : ℕ} (hm : m < 1080) : wideSum m ≤ 188 := by
   have h := blocks (m/10) (by omega)
-  unfold checkBlock at h
+  unfold checkWideBlock at h
   exact Nat.le_of_ble_eq_true (List.all_eq_true.mp h m (List.mem_range'.mpr ⟨m%10,by omega,by omega⟩))
 
 #print axioms wideSum_bound

@@ -804,3 +804,11 @@ Two rows using the same x and direction for z cannot be distinct. The shorter do
 **Open.** The middle dense comparison, remaining eight pitch columns, parity case, few-short-row and small-omitter arguments and the window theorem require further formalization. No unconditional 820 endpoint has been added.
 
 **Proved.** [DenseChecks](Cutoff820/AllOrders/DenseChecks.lean) and [DenseResidual](Cutoff820/AllOrders/DenseResidual.lean) close the residual low-ratio case. At 841, using 3n−5 in place of 3N reduces the required saving to 42. The full arm rectangle over pitches 13 through 25 already suffices. The fixed-pitch bound applies to every relevant subfamily, and stock841 applies the savings before the contact count. The checked remaining_low theorem forces 17(n−1) < 200s for any counterexample with more than n−1 short rows and the selected witnesses.
+
+### Part 6 parity and clean replay
+
+**Proved locally.** The odd-omitter branch now has the nearest-odd deficiency, payment at that endpoint, weighted refund and primitive-pair packing outside the even-even stock. The lower bound on that stock gives the manuscript's V for all n ≥ 820. The 19 declarations checked by the staged milestone audit used only propext, Classical.choice and Quot.sound.
+
+**Replay failure.** On 7026746 the GitHub all-orders arithmetic job passed. The clean kernel job failed before the endpoint on the old SideScalar and WideScalar kernel reductions. The private names of their tests overlapped with those of StrictScalar. Gave the two sets distinct names and matched the per-module Lean settings to the targeted checks. A fresh local closure of these three scalar modules succeeded. The cause of the remote failure has not been independently isolated.
+
+**Open.** Pricing the remaining pitch columns and deriving both geometrical estimates, stock bounds and box comparisons still require proof. No endpoint acceptance.
