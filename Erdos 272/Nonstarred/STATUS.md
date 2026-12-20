@@ -6,6 +6,12 @@
 
 **Only small omitters remain.** The theorem **small_only** forces 400s² < 729n, 7 ≤ r ≤ s, no pair, at most one triple, both core thresholds, the omitting row and both original price tests in a single witness. The two tests alone do not certify the arithmetic programs. The unconditional cutoff remains 1,220,000.
 
+[SmallWindow](Cutoff820/AllOrders/SmallWindow.lean) proves **small_obstruction**. [FirstWeight](Cutoff820/AllOrders/FirstWeight.lean) gives the full first-contact bound W₁ and a lower bound on the crooked count. Every row A of a violation must satisfy 81n < 1000(s + (|A|−1)(r−1)). Triple rows are excluded from n = 2500 on. From n = 14400 on, n < 16(r−1)², excluding the scaled indices below 30.
+
+[ClippedPairs](Cutoff820/AllOrders/ClippedPairs.lean) bounds the **sum of full deletion costs** by the retained board size minus two whenever the finest steps between the anchors form a divisibility chain. This includes all prime-power gaps. A failure with any clipping level and correction reduces to a subfamily in which each row has too few private sites and its finest run is absent in some other row.
+
+**Still open.** [WeightedContacts](Cutoff820/AllOrders/WeightedContacts.lean) proves the passage from a pair bound to the weighted family count. The pair bound for incomparable steps, the sharper direct corrections, low-deficit counts and numerical coverage are outstanding. See [AUDIT](Cutoff820/AllOrders/AUDIT.md#weighted-first-contacts-and-the-next-open-implication) for the next Lean type.
+
 ## Part 6 branch results
 
 [MiddlePrice](Cutoff820/AllOrders/MiddlePrice.lean) proves **dense_seven_twenty_fifths**. If an admissible family at n ≥ 820 violates the upper bound and has more than N = n−1 short rows, its strict thresholds and center can be chosen with

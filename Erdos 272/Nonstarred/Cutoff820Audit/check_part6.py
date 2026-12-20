@@ -52,12 +52,18 @@ NAMES = (
     "nonunit_arm", "Few.passed", "Few.volume_bound", "Few.stock_bound", "Few.cost_bound",
     "Few.covers", "Few.comparison", "Few.scaled", "Few.joint_real", "Few.few_numbers",
     "Few.few_nat", "few_oriented", "few_intermediate", "large_upper", "small_only",
+    "support_order", "ordered_contacts", "jain_price", "first_weight", "contact_total_bound",
+    "weight_coarse", "crooked_floor", "size_product", "scaled_size", "small_obstruction",
+    "gap_price", "corrected_contact", "corrected_price", "corrected_total", "clipped_total",
+    "finest_shared", "chain_deficit", "prime_power_deficit", "clipped_obstruction",
 )
 
 
 def main():
     check_axioms(
-        "import Nonstarred.Cutoff820.AllOrders.LargeCase\n",
+        "import Nonstarred.Cutoff820.AllOrders.SmallWindow\n"
+        "import Nonstarred.Cutoff820.AllOrders.WeightedContacts\n"
+        "import Nonstarred.Cutoff820.AllOrders.ClippedPairs\n",
         tuple(ROOT + name for name in NAMES),
     )
 

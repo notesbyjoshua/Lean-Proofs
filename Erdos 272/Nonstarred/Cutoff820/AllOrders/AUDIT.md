@@ -361,3 +361,52 @@ For each occupied step d, [ArmSite](ArmSite.lean) selects a common site v. If al
 [FewCover](FewCover.lean) covers the full rectangle for (s−1)/n in [0.075,0.3] and a/n in [0,0.5]. On scale Q = 10⁶, write u = Q(s−1)/n and x = Qa/n. Each leaf bounds the stock plus either the direct interval allowance or its weighted combination with the joint interval estimate. For the joint allowance, [FewCost](FewCost.lean) uses (w−u)₊² ≥ 2t(w−u)−t² for t≥0 and completes the square in the scaled displacement w. The weight α = 5n/(2s²) satisfies 1640u²α ≤ 5Q². The integral witnesses in [FewData](FewData.lean) give 256 direct and 950 joint leaves. The split proof covers both closed children at each node. The choice of a different subdivision from the manuscript is immaterial.
 
 [FewNat](FewNat.lean) restores the natural subtractions and the linear errors. The final envelope (4859/10000 + 11/1352)n² + 17n/4 is at most n(n−1)/2 for n≥820. [LargeCase](LargeCase.lean) handles both pivot directions and combines this with the earlier ranges and the dense theorem. **large_upper** proves the required upper bound for 729n ≤ 400s² whenever c belongs to the core at s−1 and a row of size s omits c. **small_only** keeps all the original witnesses of a violation with the strict reverse inequality.
+
+### Necessary conditions in the small-omitter case
+
+[SupportOrder](SupportOrder.lean) chooses the first site of K by the maximum number of incident rows of size ≤r. If some such row omits it, take the second site in the intersection with that row. Any site with a different support has an omitter containing the first site, by maximality. A tied site misses the row used to choose the second. If every short row contains the first site, the core bound gives an omitter for every other site. This works for any K in F, including when r=s.
+
+[ContactSeries](ContactSeries.lean) partitions by the first site met. Each step deletes the rows already counted and erases just that site from the board. The first list is bounded by s from the empty core at s. Every later omitter loses at least one earlier site, leaving at most r−1. [FirstWeight](FirstWeight.lean) applies the retained-board Jain count to each class. With V(b,t) = t(b−2)−choose(t,2) and C the crooked count, for every K of size at most r it proves
+
+    C ≤ V(n,s) + ∑_{i=1}^{|K|−1} V(n−i,r−1)
+      ≤ (s + (|K|−1)(r−1)) n.
+
+There is such a K since the core at r has at most one site. The genuine AP estimate and the absence of pairs force 1000 C > 81 n² in any violation. [SmallWindow](SmallWindow.lean) combines the two estimates for every row A, using a shorter K if necessary. The result **small_obstruction** retains the common witnesses of small_only and proves
+
+    81 n < 1000 (s + (|A|−1)(r−1)),       33 n < 1000 (r−1)².
+
+For n≥2500, 1000s≤27n, so even one triple is impossible. At n≥14400, 2400s≤27n, giving 69n < 1000(|A|−1)(r−1) and n < 16(r−1)². In particular the normalized index ⌊120r/√n⌋ is at least 30.
+
+### Fixed-pair costs on retained boards
+
+For anchors u<v let the finest step of A be the smallest positive divisor d of v−u for which the full d-run between the anchors lies in A. It always exists because the two anchors suffice at step v−u.
+
+[ClippedPairs](ClippedPairs.lean) proves **finest_shared**. Suppose every row contains this d-run. For any z shared by A and B, the step e of the intersection divides d since u and u+d are common. The intersection also forces a complete e-run in A, so d≤e. Thus e=d. The sites of A reachable by a complete d-run extending the fixed run form an AP inside A containing every shared point. Removing A therefore costs at most its private sites in deletion distance.
+
+When the finest steps form a divisibility chain, a row with the largest step satisfies this hypothesis. After charging its private sites and deleting them from the board, the remaining rows still have the chain property. This proves **chain_deficit** by induction, and **prime_power_deficit** follows for every prime-power gap, including gap one. Both give
+
+    ∑_{A∈S} (|A|−longest(A)) ≤ |U|−2.
+
+The rows need only be members of the admissible family with the specified anchors, all contained in U. Neither crookedness nor any restriction on n or the clipping level is needed here.
+
+The theorem **clipped_obstruction** also handles an arbitrary correction H. A failure of the clipped inequality on U has a nonempty subfamily T still failing on its own union. For each A in T, fewer than min(j,δ(A)) sites are private to A. Moreover some other row of T lacks the complete run at A's finest step. Otherwise finest_shared would cover the shared points by an AP, leaving at most the private sites to pay. The proof minimizes the cardinality of T among the violating subfamilies and handles a singleton by using the anchors themselves as an AP. This gives a necessary condition for failure, with no assertion that such a subfamily exists.
+
+### Weighted first contacts and the next open implication
+
+[WeightedContacts](WeightedContacts.lean) uses a tag to distinguish sites on opposite sides of a fixed anchor x. The side with less room receives tag one, with a fixed choice at a tie. Only gaps g with 2g<n can receive this tag. For any nonnegative integral correction f and threshold v, a list of at most t sites therefore contributes at most
+
+    t v + ∑_{(g,i)∈gapCopies(n)} (f(g)−v)₊.
+
+Each contact is charged on the retained board using its original gap. Earlier contacts reduce the leading count by one site per deletion. The theorem **corrected_total** carries a fixed-pair bound through both contact partitions. **clipped_total** is conditional on the single-pair estimate with the positive-part correction of bridge.cpp. A choice of v equal to the t-th largest correction is possible in numerical comparisons, but validity of the bound does not require sorting.
+
+The first missing type is proposed for BridgePairs.lean in namespace Erdos272.Nonstarred.Cutoff820.AllOrders, importing WeightedContacts and ClippedPairs.
+
+~~~lean
+theorem bridge_pairs {n j : ℕ} {F : Finset (Finset ℕ)}
+    (hn : 820 ≤ n) (hF : Admissible n F) (hl : 2 ≤ j) (hu : j ≤ 5) :
+    PairPrice F (fun A => min j (deficit A)) (bridgeCorrection j)
+~~~
+
+For each divisor b≥2 of the original gap g, let ρ count prime divisors of g below the least prime divisor of b. Let η count prime divisors of b other than the least prime divisor of g. The correction is the sum of (j(ρ+2η)−φ(b))₊. It remains to pay for the rows in clipped_obstruction with incomparable finest steps, using the internal sites and the two exterior directions. A gap with several prime factors alone does not imply incomparability.
+
+For orders 820–999 the direct program also needs the sharper divisor-ideal calculation through column seven or a substitute. Further open work includes the low-deficit clique and far-core estimates, the price tables and their suffix minima, the consecutive interval certificates, and the large-order four-label and scaled estimates. No unrestricted upper bound at 820 follows from these intermediate results.
