@@ -820,3 +820,11 @@ Two rows using the same x and direction for z cannot be distinct. The shorter do
 **Proved for every n ≥ 820.** [DenseGeometry](Cutoff820/AllOrders/DenseGeometry.lean) verifies outside_lower and geometric86. In the band 3N/8 ≤ s ≤ 502N/1000, every genuine noninterval omitter has step two. Start half-indices and excess lengths give an injective pair code because intersection fixes the start parity. Combining spaced_stock, dense86 and positive_wings gives step_two_exclusion. Reflection removes orientation. The new dense_three_eighths restricts every dense counterexample to 17N/200 < s < 3N/8 on the same witnesses. All five declarations printed only propext, Classical.choice and Quot.sound in the targeted Lean check.
 
 **Open.** Next prove Primitive.slots83, with the precise target in the [audit](Cutoff820/AllOrders/AUDIT.md). Both the remaining dense interval and the complementary cases are needed to establish upper_820_window. The independent arithmetic regression is separate from the Lean proof.
+
+## December 19, 2026 — Remaining pitch columns
+
+**Verified.** The clean run for b18a772 passed both arithmetic jobs, the local module closure, milestone checks and old bridge checks, then rejected the missing Main module. The scalar replay obstruction from 7026746 did not recur.
+
+**Proved locally.** Primitive.slots83, slots78, slots75, slots72, slots67, slots65, slots58 and slots50 in [Pitch83](Cutoff820/AllOrders/Pitch83.lean) each printed only propext, Classical.choice and Quot.sound. Heights through 164 use a proved pivot skipping rule. Heights 165 through 449 use the original certified coprime table and a quadratic comparison. A sharper inclusion-exclusion error bound covers 450 through 1599. The earlier tail proof applies thereafter. The numerical staircase totals agree with pitch.cpp.
+
+**Additional proved inputs.** fixed_stock uses intersection to recover the common starting residue at any fixed pitch. two_three_stock bounds the noninterval omitter count when 25s ≥ 7N. length_area converts a length-constrained rectangle to the eightfold area inequality. Applying these estimates to all the necessary families and reaching the endpoint remains open.

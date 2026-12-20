@@ -13,12 +13,21 @@ NAMES = (
     "enclosure_area", "short_off", "dense_cover", "slot_budget",
     "dense_second", "dense86", "outside_lower", "geometric86",
     "spaced_stock", "step_two_exclusion", "dense_three_eighths",
+    "Primitive.Drift.bounds", "Primitive.Drift.improved", "Primitive.Columns.band_ok",
+    "Primitive.Columns.checkRow_ok", "Primitive.Columns.small_column",
+    "Primitive.Columns.long_column", "Primitive.Columns.prefix_col",
+    "Primitive.slots83", "Primitive.slots78", "Primitive.slots75", "Primitive.slots72",
+    "Primitive.slots67", "Primitive.slots65", "Primitive.slots58", "Primitive.slots50",
+    "fixed_stock", "two_three_stock", "length_area",
 )
 
 
 def main():
     check_axioms(
-        "import Nonstarred.Cutoff820.AllOrders.DenseGeometry\n",
+        "import Nonstarred.Cutoff820.AllOrders.DenseGeometry\n"
+        "import Nonstarred.Cutoff820.AllOrders.Pitch83\n"
+        "import Nonstarred.Cutoff820.AllOrders.OmitterStock\n"
+        "import Nonstarred.Cutoff820.AllOrders.StockArea\n",
         tuple(ROOT + name for name in NAMES),
     )
 

@@ -185,9 +185,9 @@ For N ≥ 819 the reverse strict inequality follows by expanding the squares. Th
 
 The starting value is 75N²/32 − 1900N − 1800 > 0. Replacing the positive part by the full square on the cost side is safe. Theorem step_two_exclusion reflects the entire family if necessary. Theorem dense_three_eighths uses this with dense_window and keeps all the original threshold and price fields.
 
-## Next pitch obligation
+## First additional pitch obligation, now discharged
 
-The next proposed file is Pitch83.lean in this directory, in the namespace Erdos272.Nonstarred.Cutoff820.AllOrders.Primitive.
+The first target was proved in Pitch83.lean in this directory, in the namespace Erdos272.Nonstarred.Cutoff820.AllOrders.Primitive.
 
 ```lean
 theorem slots83 {n c Z : ℕ} {F : Finset (Finset ℕ)}
@@ -197,4 +197,37 @@ theorem slots83 {n c Z : ℕ} {F : Finset (Finset ℕ)}
       83*(∑ d ∈ apSteps n, (usable (cutIndex Z d) (apSlots n c F d)).card) + 100*(n-1)
 ```
 
-Prove Prefix (2/100 : ℝ) 83 p with a monotone envelope starting at zero and total scaled increment charge at most 100000000. Then apply slot_excess with tail_columns and feed the result to dense_second with t = 17. This target remains open. It is one of eight outstanding columns.
+The proof uses a monotone capped envelope and charges 91693311 in millionths. It applies slot_excess and discharges the analytic tail comparison. The resulting slot bound fits dense_second at t = 17.
+
+## The other eight columns, finite verifier and analytic bounds
+
+[ColumnScan](ColumnScan.lean) uses r = w−1. All these columns have z > 0, so w ≥ 1. At r = 0 the rectangle loses (0,1) and, when present, (1,1) and (0,2). At r = 1 it loses (0,2). Write L(r) for the lost primitive pairs after keeping the adjacent boundary pair. For r ≤ t < b,
+
+    L(t) ≤ L(r) + (t−r)(b−r).
+
+New crossings have first coordinate in (r,t] and second coordinate in (r,b]. Subtracting one with natural subtraction preserves this inequality. The verifier first tests the pivot including the holes. For a jump it discards the hole refund and bounds the increase per unit by the positive part of l(b−r)−100(a+1). Zero slope allows a jump through the entire remainder. The recursion accepts exhaustion of fuel only after all pivots have been covered. The table and price generator is untrusted.
+
+[ColumnTail](ColumnTail.lean) handles heights 165 through 449 using two independent integer tests in [MiddleData](MiddleData.lean). Before crossing deletions the primitive count including AP exclusions is at least 0.304h²−4. The loss is at most 0.615r(b−r)+0.49b. The tests reuse the four-cell recurrence proved for the first column. The comparison spends 1200 units of the prefix envelope on this range.
+
+[Drift](Drift.lean) handles heights 450 through 1599. For the six-prime sieve write the floor of a/d as a/d minus its fractional part. In the sifted product the two linear error coefficients are sums with signs of (a mod d)/d². [DriftData](DriftData.lean) verifies that each coefficient lies in [−0.5114,0.0852] by scaling by 30030². The residual product of fractional parts lies between −32 and 32 after sifting. Taking a difference of initial rectangles bounds the crossing term. Together with the previous rough-gcd bound, this proves
+
+    reserve ≥ 0.30h² − 0.6181r(b−r) − 0.77h − 132.
+
+For either range put u equal to the coefficient of r(b−r), x = a+1+lu r/100 and y = b−r. The bound on x+y follows from 100(r+1) ≥ zh. Applying 4xy ≤ (x+y)² leaves a quadratic in the height. Its leading coefficient, derivative and value at the left endpoint suffice. Heights ≥ 1600 use the previous analytic tail inside slot_excess.
+
+## Family theorems for the remaining columns
+
+[Pitch83](Pitch83.lean) proves the following bounds. For each row of the table, zN ≤ 100Z is the pivot condition. If U counts usable slots and A counts genuine rooted rows of size at least four, the theorem is 100A ≤ lU + KN. The kernel checks the monotonicity, scaled increment inequalities and upper budgets. The totals in the third column are computed from the proposed staircase jumps. Their minimality is unnecessary.
+
+| z | l | Scaled charge | K |
+|---|---|---|---|
+| 2 | 83 | 91,693,311 | 100 |
+| 8 | 78 | 133,960,861 | 140 |
+| 11 | 75 | 136,453,682 | 140 |
+| 14 | 72 | 142,909,968 | 150 |
+| 19 | 67 | 150,106,859 | 160 |
+| 21 | 65 | 144,682,086 | 150 |
+| 27 | 58 | 142,451,413 | 150 |
+| 34 | 50 | 133,560,466 | 140 |
+
+The remaining intermediate comparison concerns the counts entering the stock sum and the uniform comparisons across ratios. The pitch bounds have no remaining prefix or price hypotheses.

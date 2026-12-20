@@ -10,7 +10,9 @@ The same witnesses retain both price tests and the earlier common-pair threshold
 
 [DensePrice](Cutoff820/AllOrders/DensePrice.lean) and DenseGeometry also establish the second estimate with the first verified pitch price, retaining the actual noninterval progression count. [OddContact](Cutoff820/AllOrders/OddContact.lean), [OddBudget](Cutoff820/AllOrders/OddBudget.lean) and [EvenStock](Cutoff820/AllOrders/EvenStock.lean) justify the parity improvement. [EnclosureArea](Cutoff820/AllOrders/EnclosureArea.lean) and [PositiveWings](Cutoff820/AllOrders/PositiveWings.lean) prove both geometric bounds for the positive enclosure set.
 
-**Open.** The formal cutoff remains 1,220,000. The remaining dense range needs the other pitch prices, genuine progression stock estimates, first comparison and certified uniform boxes. The few-short-row and small-omitter arguments, including the scaled range, are unfinished. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
+**All nine pitch prices are proved.** [Pitch83](Cutoff820/AllOrders/Pitch83.lean) proves the eight remaining usable-slot estimates, for every admissible family with the indicated pivot. [OmitterStock](Cutoff820/AllOrders/OmitterStock.lean) proves the fixed-step count. [StockArea](Cutoff820/AllOrders/StockArea.lean) bounds the number of length-constrained endpoint pairs with the one-eighth correction.
+
+**Open.** The formal cutoff remains 1,220,000. The remaining dense range needs the sharper progression stock estimates, first comparison and certified uniform boxes. The few-short-row and small-omitter arguments, including the scaled range, are unfinished. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
 
 ## All-orders computer-assisted argument
 
