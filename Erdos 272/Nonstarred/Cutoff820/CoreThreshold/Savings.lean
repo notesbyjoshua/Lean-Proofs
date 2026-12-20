@@ -1,3 +1,4 @@
+import Mathlib.Data.Complex.ExponentialBounds
 import Nonstarred.Cutoff820.ShortCore820.ScalarCounting
 import Nonstarred.Cutoff820.CrossContactGeometry.ResidueStock
 
@@ -42,7 +43,7 @@ private theorem harmonic_cut {m n : ℕ} (hm : 2 ≤ m) (h : 2*m ≤ n) :
   linarith only [hl',half_sum hm,Real.log_two_gt_d9]
 
 theorem half_exception_bound {n : ℕ} (hn : 820 ≤ n) :
-    (reducedExceptionBound n : ℝ) ≤ (93/100+2*Real.log ((n : ℝ)/2))*n := by
+    (reducedExceptionBound n : ℝ) ≤ (232/100+2*Real.log ((n : ℝ)/2))*n := by
   let m := n/2
   have hm : 2 ≤ m := by unfold m; omega
   have hsplit : Icc 2 n = Icc 2 m ∪ Ioc m n := by

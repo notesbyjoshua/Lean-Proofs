@@ -567,3 +567,151 @@ At 820 the allowance is 306600. A singleton at level three costs at most four pa
 Lean 4.19.0 checked the two updated dependencies and the combined module with warnings treated as errors using existing local imports. The eleven axiom reports for the new module contain only propext, Classical.choice and Quot.sound. This was a targeted check, without a clean rebuild of the entire project.
 
 **Open.** The numerical test alone permits \(n=820,r=3,s=44,w=3\) for \(H_3\) a singleton, and \(n=820,r=6,s=41,w=3\) for two sites at level three surviving through level five. These are parameter examples for the zero-saving test. Existence of families with these parameters is unknown.
+
+### Exact rooted charges and missing intervals
+
+**Checked estimates.** [Savings.lean](Cutoff820/CoreThreshold/Savings.lean) replaces the old \(bn\) count by the difference of two binomial coefficients. If \(X\) counts crooked members through the center, \(b\) is an omitter size and \(E\) is the slot exception bound, then
+\[
+ X+b\le \binom{n-1}2-\binom{n-1-b}2+b+E
+       =bn-b(b+1)/2+E.
+\]
+Using \((b-11n/200)^2\ge0\) leaves at most \(0.945bn+121n^2/80000+E\). The harmonic estimate on \(2\le d\le n/2\) saves \(0.193\) against \(\log(n/2)\). For larger denominators the quotient is at most one, and is zero at \(n\). The prime term costs at most \(1.7n\). Thus \(E\le(2.32+2\log(n/2))n\) through 1349. An earlier calculation using 0.93 in place of 2.32 omitted part of the sum and was discarded. The genuine stock estimate saves a further \(n\) by retaining \(n-1\) in the quadratic term and applying the same harmonic estimate.
+
+The revised [weighted test](Cutoff820/CoreThreshold/Weighted.lean) uses
+\[
+ (5670b+11000q)n\le a(n)n+6000L,\qquad
+ a(n)=\begin{cases}501n-102720&820\le n<1350,\\433n-27600&n\ge1350.\end{cases}
+\]
+At \(n=820\) this gives 308100 before savings. It excludes \(s\le46\) for \(q=4\) and \(s\le42\) for \(q=6\). In particular it disposes of both parameter examples in the preceding entry.
+
+**Independent of omitter size.** When \(H_k=\{c\}\), \(k\ge2\), and a row of size \(w\le k\) has \((w-1)(k-1)\le9\), a progression \(D\) through \(c\) of size at least \(47n/50\) excludes a counterexample. All pairs inside \(D\setminus\{c\}\) are unavailable for rooted crooked charges. The resulting bound \(50X\le3n^2\), at most \(99n/6\) crooked omitters, at most \(n\) pairs and the genuine stock suffice. This applies even if the core had several sites at earlier levels.
+
+**Kernel-checked interval argument.** Let \(b\le3n/50\) be the shortest omitter size and let \(d\) be common to the intervals in a genuine subfamily. All endpoint pairs lie in \([1,d]\times[d,n]\). If either side has fewer than \(2b\) points, the rectangle already loses at least \(\binom b2\) against the balanced maximum. Otherwise choose \(0\le j<i<b\).
+
+* If \(b\le c\le n+1-b\), omit the pair \((1+j,n-(i-1-j))\). Its interval contains \(c\) and has size \(n+1-i\), forbidden by the long rooted progression theorem.
+* Otherwise omit \((d-j,d+(i-1-j))\). Its interval has size \(i<b\) and misses \(c\), contradicting minimality.
+
+Each map is injective. Thus there are \(\binom b2\) missing pairs, with three already deducted by the genuine stock formula. Use \(L=\binom b2-3\) for \(b\ge3\). For the numerical comparison, \(2(205b)(12n)\le(205b)^2+(12n)^2\) bounds the quadratic saving from below. The sufficient ranges are \(205b\le12n\) for four pair choices, \(820b\le43n\) for six and \(820b\le37n\) for nine.
+
+**Open.** At 820 the next singleton case \(s=49\) with four possible pair charges fails this test. The required excess over the zero-loss allowance is \(13730\cdot820=11258600\), while the guaranteed credit is \(6000(1176-3)=7038000\). This is a limitation of the bound. No counterexample family follows from these numbers. Multiple-site cores with later transitions and unrestricted omitter sizes also remain open.
+
+**Verification.** [Corners.lean](Cutoff820/CoreThreshold/Corners.lean), Savings and Weighted compiled in order of dependency with existing imports, Lean 4.19.0, warnings as errors and asynchronous elaboration disabled. All 18 printed axiom checks list only propext, Classical.choice and Quot.sound. The complete endpoint remains unproved.
+
+### Opposite intervals and three short progression steps
+
+**Kernel checked.** The [new argument](Cutoff820/CoreThreshold/Opposite.lean) has two estimates, depending on the number \(q\) of fixed pairs needed to cover the crooked rows missing \(c\). A candidate counterexample first has all rows of size below \(z\) through \(c\), by the zero-loss weighted bound. Use \(z=44\) for \(q\le5\) and \(z=37\) for \(q\le9\).
+
+If \(c\) lies in the first or last \(\lfloor17n/100\rfloor\) sites, consider progressions of step \(d\in\{1,2,3\}\). All progressions with the same step have a common site \(u\), by maximality of the left endpoint and pairwise intersection. Their endpoint distances from \(u\), measured in steps, give an injective map into a rectangle. If \(u\) is in the middle third, each short progression through \(u\) has span at most \(43d\), too short to reach \(c\). The missing endpoint triangle has \(\binom z2\) pairs. Otherwise the side lengths differ by at least 62 and the loss from imbalance suffices. Subtracting the three pairs already excluded gives a saving of \(\binom z2-3\) per step.
+
+For an interior \(c\), consider the intervals \([p+1,n-t]\) and \([t+1,n-p]\). If each is contained in a genuine progression through \(c\), any pair charged by a crooked row through \(c\) either has an endpoint among the \(2p\) extreme sites or joins opposite fringes. Consequently there are at most \(2pn+(t-p)^2\) such rows. This bound and the \(11qn/6\) crooked avoiders contradict the required size with the parameters below. Otherwise a rectangle of \((p+1)(t+1)\) interval endpoint pairs is unavailable, unless the imbalance of the entire rectangle already gives the loss.
+
+| Pair bound | \(p\) | \(t\) | Uniform stock saving |
+|---|---|---|---|
+| \(q\le5\) | \(\lfloor 3n/125\rfloor\) | \(\lfloor n/6\rfloor\) | 2737 |
+| \(q\le9\) | \(\lfloor n/50\rfloor\) | \(\lfloor 7n/50\rfloor\) | 1952 |
+
+The two savings are alternatives. Neither is added to the earlier interval triangle, since the absent endpoint choices can overlap. No family enumeration is used.
+
+For any \(H_k\ni c\) with \(k\ge2\), \(H_r=\{c\}\), \(h=|H_k|\), and row size \(w\le k\), take \(q=(h-1)(r-1)+(w-h)(k-h)\). The family bound follows for an omitter of size \(b\) if
+\[
+820(5670b+11000q)\le
+\begin{cases}
+328000n & q\le5,\\
+322300n & 6\le q\le9 .
+\end{cases}
+\]
+At 820 the singleton level-three case \(q=4\) now excludes \(b=49,50\). For \(|H_3|=2\), there must be a member of size at most three, and \(q\le r\) by taking \(k=3\). For \(r=4,5,6,7,8,9\) the respective excluded maxima are \(50,48,45,43,41,39\). For \(|H_3|=3\), the same choice gives \(q=2(r-1)\), covering \(r=4,5\) up to \(45,41\) respectively. Any singleton at level four guarantees a row of size at most four, so even without a triple the nine-pair bound excludes \(b\le39\).
+
+**Verification.** The combined Opposite module passed a local Lean check with existing dependencies, asynchronous elaboration disabled and warnings as errors. All six printed axiom reports list only propext, Classical.choice and Quot.sound. The two peripheral and interior losses are proved directly from admissibility and the displayed core conditions.
+
+**Open.** For \(n=820,b=51,q=4\) the required credit in the weighted inequality is \(20557400\), whereas \(6000\cdot2737=16422000\). The sufficient inequality therefore leaves a gap of \(4135400\) in scaled units, equivalent to 690 additional missing progressions after rounding up. This parameter test does not establish existence of any counterexample. Larger omitters and configurations requiring more than nine contact pairs remain unresolved in general.
+
+## Exact stock at the lower end of the window
+
+**Proved.** For \(820\le n<860\), let \(G\) denote the genuine progression stock and \(E\) the reduced upper bound for exception slots. [Certificate](Cutoff820/CoreThreshold/Certificate.lean) verifies explicit quotient witnesses for 40 board sizes. [Floor](Cutoff820/CoreThreshold/Floor.lean) identifies the sums and proves
+\[
+240000(G+E)+363n^2+40\cdot327500n\le240000(\tbinom n2+1).
+\]
+This checks scalar arithmetic only. No families are enumerated. The [weighted count](Cutoff820/CoreThreshold/Weighted.lean) can therefore use the larger of \(327500\) and \(501n-102720\) below 1350. The latter already dominates at 859. Above this range the earlier formula is unchanged.
+
+In [Opposite](Cutoff820/CoreThreshold/Opposite.lean), put \(a=5670b+11000q\). The previous scaled conditions still suffice. In addition \(a\le346500\) suffices for \(q\le5\), and \(a\le341100\) for \(q\le9\). For the short window this follows from \(19000\cdot859\le6000\cdot2737\) and \(13600\cdot859\le6000\cdot1952\). The longer window uses \(n^2+860^2\ge1720n\) and the linear allowance.
+
+At 820, \(G=278835,\ E=11010\). With \(b=51,q=4\), the allowance increases from 308100 to 327500. The old shortfall of 4135400 becomes a surplus of 11772600 in scaled units. The same missing-progression credit 2737 now suffices through 53. For \(H_4\) singleton the nine-pair bound excludes through 42.
+
+**Open.** At \(b=54,q=4,n=820\) the sufficient inequality still needs \(2175600/6000=362.6\) progression units. Even retaining the quadratic term gives \(G+E+bn-b(b+1)/2+44n/6-2737=335916+1/3\), above the target 335791. A possible route is to retain the prime-pair floor sum in place of \(17(n-1)/10\). A separate numerical check gives 1161 instead of 1392 at 820, which would suffice with the quadratic term there. This refinement has not been formalized. Failure of the current bound gives no counterexample. The full cutoff is open.
+
+**Shared cores.** The verified theorem shared_three_thresholds extracts the two first levels \(r,s\) directly from a putative counterexample, allowing \(r=s\). A two-site \(H_3\) requires \(s\ge19\) in general and \(s\ge54,52,49,47,45,43\) for \(r=4,5,6,7,8,9\) respectively. A three-site \(H_3\) requires \(s\ge13\) and, for \(r=4,5\), at least 49 and 45 respectively.
+
+## Quadratic charge and short divisor chains
+
+**Proved.** [TripleDivisor](Cutoff820/DivisorBudget/TripleDivisor.lean) proves \(D(m)\le280\) for \(m<840\). Retaining the divisibility factors gives \(D(m)^2\le78m\) if any of 2, 3, 5 is absent. With all three present and 7 absent the coefficient is 108, sufficient up to 720. The larger multiples 750, 780, 810 factor into coprime parts. With 7 present too, the remaining high value 630 factors as \(63\cdot10\). Below it the bound \(140m\) suffices for multiples of 210.
+
+[SharpLeaf](Cutoff820/CoreThreshold/SharpLeaf.lean) uses at most four fixed pairs, each costing at most \(n+558\) for \(820\le n<840\). For \(840\le n<886\) use the previous \(11n/6\) per pair. The exact charge for the rooted crooked rows together with the pairs is at most \(E+an-a(a+1)/2\) when the omitter has size at most \(a\le n-2\). The certificate now checks all 66 sizes from 820 through 885 with \(a=54+\lfloor(n-820)/16\rfloor\). The previously proved scaled bound covers \(b\le54\) for \(n\ge886\). The argument keeps the original prime estimate.
+
+**Verification.** Targeted Lean checks of TripleDivisor, Certificate, Floor, Weighted, Corners, Opposite and SharpLeaf passed with warnings treated as errors and asynchronous elaboration disabled. The final theorem singleton_three_leaf and the shared-core results report only propext, Classical.choice and Quot.sound. This was an incremental check with existing dependencies. No full clean project rebuild was run.
+
+**Open.** With singleton \(H_3\) at 820 the bound at 54 is 335415 against 335791. At 55 it is 336180, leaving a gap of 389. At 821 the gap at 55 is 542. The slot count in exterior_chain_bound includes \(d=g\) despite the strict witness inequality. A further possible restriction is \(g\le n-1-m\) for exterior witnesses, since the gcd divides the positive distance to the nearer endpoint of the anchor interval. A numerical exploration of the restricted chain sum gives a maximum of 156 at gap 360 for boards 820, 821 and 839. This is a candidate upper bound only, pending formalization. Neither larger omitters nor arbitrary shared cores are excluded.
+
+## Strict exterior witnesses and five-contact bounds
+
+**Proved.** Fix anchors \(u<v\), \(m=v-u\). For a nondefective row with gcd-closed runs, an exterior witness \(z\) gives \(g=\gcd(m,|z-u|)\) and a positive step \(d\mid g\) with \(d<g\). To the left, \(g\mid u-z\). To the right, \(g\mid (z-u)-m=z-v\). Thus \(g+m<n\) on either side. The same-side uniqueness argument remains applicable after removing the impossible slots. The count on an arbitrary retained board \(U\) is at most
+\[
+|U|-2+2\sum_{g\mid m,\ g+m<n}(\tau(g)-1).
+\]
+The [kernel calculation](Cutoff820/CoreThreshold/StrictScalar.lean) checks 90 blocks of ten possible gaps, including the unused value zero. No families are enumerated. The sum is at most 156 for \(n\le900\), giving the [fixed-pair bound](Cutoff820/CoreThreshold/StrictPair.lean) \(n+310\) on the whole board. The family proof uses the usual \(11n/6\) for larger boards. This closes the former gap of 389 at \(s=55\) with a saving of \(4(558-310)=992\) at 820, before the next two refinements.
+
+**Further proved savings.** For \(820\le n\le821\), [SmallPrime](Cutoff820/CoreThreshold/SmallPrime.lean) checks a trial-divisor superset of the contributing prime products, summing integer quotients with numerator 820. Its sum is at most 1164, saving 228 against the earlier estimate. For at most five contact pairs, the opposite blocks with widths 20 and 134 give area 2835, sufficient for loss 2829 after allowing three slots. The cost bound follows from \(1000(40n+114^2)\le69n^2\) at \(n\ge820\). The peripheral estimate at \(z=44\) gives exactly \(3(\binom{44}{2}-3)=2829\).
+
+For \(820\le n<886\), the [certificate](Cutoff820/CoreThreshold/Certificate.lean) and [floor identities](Cutoff820/CoreThreshold/Floor.lean) give, with \(a=56+\lfloor(n-820)/14\rfloor\), \(P=228\) through 821 and \(P=0\) afterwards,
+\[
+G+E-P+an-a(a+1)/2+4(n+310)-2829\le\binom n2+1.
+\]
+[SharpLeaf](Cutoff820/CoreThreshold/SharpLeaf.lean) uses monotonicity of the quadratic charge. Reducing \(a\) by two frees \(2n-2a+1\), enough for a fifth contact. Above the certificate window the four- and five-contact caps 56 and 54 follow by analytic comparison. The [general price calculation](Cutoff820/CoreThreshold/StrictCore.lean) for six through nine contacts checks the endpoints of an affine inequality below 901 and uses the quadratic allowance thereafter.
+
+**Open.** At 820 the resulting upper bound at \(b=56\) is 335632, with margin 159. At 821 the margin is five. Increasing to \(b=57\) leaves gaps of 604 and 759 respectively. These are gaps in the sufficient estimates. Neither a counterexample nor an unconditional cutoff at 820 has been established.
+
+**Exploratory.** The shorter exterior side can accommodate only \(2g+m<n\). Replacing twice the one-side estimate by the sum of the long- and short-side bounds gives a numerical maximum of 289 slots at gap 360 for \(n=900\). This computation has not been formalized. It would save only 92 more rows across four contacts, insufficient by itself at 57.
+
+**Verification.** [StrictThresholds](Cutoff820/CoreThreshold/StrictThresholds.lean) extracts both first levels and an actual shortest omitter from admissibility and excess cardinality. It does not assume a pair or triple exists. If a pair does occur and \(r\le3\), only two fixed pairs are needed and \(s\ge59\). At 820 a two-site \(H_3\) with \(r=4,5,6,7,8,9\) requires \(s\ge57,55,52,51,49,48\), respectively. For three sites at \(r=4,5\) the bounds are 52 and 49. The targeted Lean checks used existing compiled dependencies, asynchronous elaboration disabled and warnings treated as errors. The final strict_thresholds axiom report lists only propext, Classical.choice and Quot.sound. A clean project rebuild was not run.
+
+## Separate sides and unrestricted collapse levels
+
+**Proved.** Write \(D(a)=\sum_{j=2}^{a+1}\lfloor a/j\rfloor\). Counting the two directional catalogues separately replaces the divisible contribution \(2D(n-1)\) by \(2D(c-1)+2D(n-c)\). The [integer bounds](Cutoff820/CoreThreshold/SideScalar.lean) give \(100D(a)+29212\le616a\) for \(150\le a<735\), and \(100D(a)+28650\le611a\) for \(150\le a\le682\). [SideSlots](Cutoff820/CoreThreshold/SideSlots.lean) connects this directly to the slot catalogue. For \(150<c\le n-150\) the savings are at least 760 at 821, 740 elsewhere through 833, and 690 from 834 through 885.
+
+For a more peripheral center, omitting it requires at least 50 sites in the four- and five-contact cases. The three progression steps therefore save \(3(\binom{50}2-3)=3666\), enough to replace the interior saving plus the earlier 2829. The [family argument](Cutoff820/CoreThreshold/SharpLeaf.lean) excludes \(b\le 57+\lfloor(n-820)/14\rfloor\) with at most four contacts through 885, and 57 above that. The corresponding five-contact caps are two smaller. At 820 the 604-row deficit at 57 becomes a margin of 136. The corresponding 821 margin is one.
+
+**Proved for arbitrary collapse level.** The [wider divisor count](Cutoff820/CoreThreshold/WideScalar.lean) gives 188 chains per side through 1080. The [late exclusion](Cutoff820/CoreThreshold/Late.lean) combines the three fixed-pair bounds \(n+310,n+374,11n/6\) on successive ranges. For \(H=H_k\) containing \(c\), \(k\ge2\), \(W\in F\) of size at most \(k\), \(H_r\subseteq\{c\}\), and \(B\in F\) omitting \(c\), set
+\[
+q=(|H|-1)(r-\mathbf1_{c\in H_r})+(|W|-|H|)(k-|H|).
+\]
+Then \(5670|B|+8269q\le327500\) suffices at all \(n\ge820\). If \(H_3\) has two sites, a counterexample needs \(327500<5670s+8269r\) for \(r<s\), with \(r+1\) replacing \(r\) for direct collapse. Thus \(s\ge23\) always and \(s\ge25\) if \(r<s\). For three sites the analogous bounds are 15 and 17. At \(r=10\), the two-site and three-site minima are 44 and 32. This does not rule out all later collapses.
+
+## Three disjoint ranges of missing intervals
+
+**Proved.** For an interior center, use [three pairs of opposite blocks](Cutoff820/CoreThreshold/Staircase.lean) with widths \((17,150),(23,116),(27,72)\). Each satisfies \(1000(2pn+(t-p)^2)\le69n^2\). If the family exceeds the target, one orientation of each block must be absent. For an interval \([i+1,n-j]\), group its endpoints by \(\max(i,j)\). Swapping the orientation preserves this maximum. This gives disjoint contributions even when different blocks are missing in opposite orientations.
+
+| Range of the maximum | Guaranteed missing pairs |
+|---|---:|
+| 117 through 150 | \(18\cdot34=612\) |
+| 73 through 116 | \(24\cdot44=1056\) |
+| 0 through 72 | \(28\cdot73=2044\) |
+
+The three counts total 3712. The fixed-step stock already subtracts three, so the additional saving is 3709. If the common interval point is too close to an endpoint for the rectangles to fit, the smaller ambient endpoint rectangle suffices directly. For a peripheral center and at most four contacts, the exclusion through 57 forces every row of size less than 58 to contain the center. The first two steps save 1650 each and the third saves 1222, totalling 4522.
+
+The [finite-window family theorem](Cutoff820/CoreThreshold/SharpLeaf.lean) combines these with the separate-side bound. Increasing the omitter cap from \(a\) to \(a+1\) costs \(n-a-1\) in the quadratic count. For \(820\le n<886\) the extra 880 covers this cost. At 820 the uniform estimate with \(b=58\) has margin 254 and at 821 the margin is 118.
+
+**Open.** At \(b=59\) the sufficient count still exceeds the target by 507 at 820 and 644 at 821. The inequalities for late collapse exclude a region of parameter space but still allow larger simultaneous omissions. No counterexample has been constructed.
+
+**Uniform extension and verification.** [Uniform](Cutoff820/CoreThreshold/Uniform.lean) uses the 3709 saving in the weighted count above the finite window. Through 900 the four contact pairs cost at most \(4(n+310)\). Starting at 901 the earlier fixed-pair estimate suffices by the quadratic comparison at 901. The exclusion through 58 holds for every \(n\ge820\) with a singleton \(H_3\), and also if \(|H_3|=2\) and \(H_4\) is a singleton. Targeted checks used the existing compiled dependencies with asynchronous elaboration disabled and warnings treated as errors. The final axiom reports for four_contact_uniform, singleton_three_58, shared_three_four and late_thresholds list only propext, Classical.choice and Quot.sound. No clean project rebuild was run.
+
+## All orders from 820 and the independent large-omitter route
+
+**Mathematical audit.** Reviewed the new [all-orders draft](Cutoff820/AllOrders/all820/README.md) against the original Jain and O’Keefe sources and the checked near-star application. The separate .md and archived README match. My assessment is that the ordinary computer-assisted proof covers every n ≥ 820 with the cited lemmas. The [audit](Cutoff820/AllOrders/AUDIT.md) details the ordering of witnesses in ties, prices and exception partitions, the cut contraction and far-core cases, the continuous normalized comparisons and the tail. No inference from a single board is required. The supplied transcript matches local runs with Clang UBSan and GCC 15 signed traps and library assertions. [Verification details](Cutoff820/AllOrders/REPLAY.md)
+
+**Proved in Lean.** The new modules prove a three-pair cover, uniform first-contact and nonunit estimates, exclusion of the dense short-row case with an omitter at most 6% of n, and a simultaneous collapse bound from 5300 for 40s² ≤ 81n with a row of size at most three. Additional checked results cover forbidden multiples of a pitch, the basic missing-edge inequality, the wing minimum, coding of actual and assigned intervals, one contraction, preservation of positive cut width, inversion from the prefix inequalities and the general telescoping estimate. The final targeted runs used warnings as errors. Printed dependencies contain only propext, Classical.choice and Quot.sound.
+
+**Conditional.** The [independent alternative](Cutoff820/LargeOmitter/README.md) weakens several counting inputs at the cost of a new split at pitch three. Its rational inequalities pass under the stated remaining inputs. This route is unnecessary for replay of the new manuscript.
+
+**Failed simplifications.** Removing the cut improvement fails the comparison at 820 with r=s=10. Keeping the nonfar estimate but dropping the far estimate fails at 820 with r=s=17. Width zero would not preserve a strict separation when two adjacent starts are merged. The Lean statement requires positive width, which follows from the actual pitch and block size. None of these failures is a counterexample to the cardinal bound.
+
+**Open formal work.** The main theorem at 820 is not yet a Lean theorem. Outstanding dependencies include the sharp fixed-progression lemma on a retained board, the grid correction and intrinsic prices, the full clique, coverage and deficiency arguments, and a certified bridge between the finite computations and actual families. The previous unconditional Lean cutoff is 1,220,000. No clean rebuild of all dependencies was attempted.

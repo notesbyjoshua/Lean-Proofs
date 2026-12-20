@@ -2,6 +2,10 @@
 
 Run from this directory with assertions enabled. Local arithmetic used Python 3.11.4 and Homebrew GCC 15.2.0. The proof environment is Lean and Mathlib v4.19.0, pinned by the Lake project. The historical base was dc69e4864eed82f5f5a7d3b600183468b21a73e3. The old CI receipt is from ab5478946784650d466734c090f6318dffc2f107.
 
+## Separate all-orders archive
+
+See [the all-orders replay](../Cutoff820/AllOrders/REPLAY.md) for both compiler runs, hashes and Lean module checks. The commands below concern the older archive.
+
 ## Arithmetic runs
 
 | Exact local command, with `/usr/bin/time -p` and `PYTHONOPTIMIZE` unset | Exit | Elapsed seconds | Receipt |
@@ -35,7 +39,7 @@ From the Lake root, use a fresh `AUDIT_BUILD`. The replay script follows every l
 
 ~~~sh
 export AUDIT_BUILD="$(mktemp -d)"
-export AUDIT_ROOTS='Nonstarred.Cutoff820.Replacement Nonstarred.Cutoff820.Arithmetic Nonstarred.Cutoff820.FixedGap Nonstarred.Cutoff820.Coverage Nonstarred.Cutoff820.JointCharges Nonstarred.Cutoff820.StockComparisons Nonstarred.Cutoff820.LargeExclusiveSplit Nonstarred.Cutoff820.TwelveGap Nonstarred.Cutoff820.DivisorContact Nonstarred.Cutoff820.CrossContactGeometry.Unoriented Nonstarred.Cutoff820.CrossContactGeometry.IntervalStock Nonstarred.Cutoff820.ShortCore820.ExactException Nonstarred.Cutoff820.ShortCore820.FiniteCount Nonstarred.Cutoff820.ShortCore820.ResidueWindow Nonstarred.Cutoff820.DivisorBudget.Core Nonstarred.Cutoff820.CoreThreshold.Weighted Nonstarred.OneSidedAssemblyLean.CenterAnchor'
+export AUDIT_ROOTS='Nonstarred.Cutoff820.Replacement Nonstarred.Cutoff820.Arithmetic Nonstarred.Cutoff820.FixedGap Nonstarred.Cutoff820.Coverage Nonstarred.Cutoff820.JointCharges Nonstarred.Cutoff820.StockComparisons Nonstarred.Cutoff820.LargeExclusiveSplit Nonstarred.Cutoff820.TwelveGap Nonstarred.Cutoff820.DivisorContact Nonstarred.Cutoff820.CrossContactGeometry.Unoriented Nonstarred.Cutoff820.CrossContactGeometry.IntervalStock Nonstarred.Cutoff820.ShortCore820.ExactException Nonstarred.Cutoff820.ShortCore820.FiniteCount Nonstarred.Cutoff820.ShortCore820.ResidueWindow Nonstarred.Cutoff820.DivisorBudget.Core Nonstarred.Cutoff820.CoreThreshold.Uniform Nonstarred.OneSidedAssemblyLean.CenterAnchor'
 lake env python3 Nonstarred/Cutoff820Audit/replay_lean.py
 lake env python3 Nonstarred/Cutoff820Audit/check_endpoint.py
 ~~~

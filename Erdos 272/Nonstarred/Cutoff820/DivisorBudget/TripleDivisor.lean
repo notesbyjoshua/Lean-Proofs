@@ -124,8 +124,8 @@ private theorem chains_prime_power {p k : ℕ} (hp : p.Prime) (hk : 0 < k) :
   rw [← chains_pow hp, mul_pow] at h
   nlinarith only [h]
 
-theorem divisor_chains_square (m : ℕ) : (divisorChains m)^2 ≤ 140*m := by
-  have h : (divisorChains m)^2 * chainDen m ≤ chainCost m*m := by
+private theorem chains_weighted (m : ℕ) :
+    (divisorChains m)^2 * chainDen m ≤ chainCost m*m := by
     induction m using Nat.recOnPosPrimePosCoprime with
     | h0 => simp [divisorChains]
     | h1 => simp [divisorChains,chainCost,chainDen,factorCost]
@@ -134,6 +134,9 @@ theorem divisor_chains_square (m : ℕ) : (divisorChains m)^2 ≤ 140*m := by
       rw [chains_mul hab, mul_pow, cost_mul hab, den_mul hab]
       rw [mul_mul_mul_comm ((divisorChains a)^2), mul_mul_mul_comm (chainCost a)]
       exact Nat.mul_le_mul ha hb
+
+theorem divisor_chains_square (m : ℕ) : (divisorChains m)^2 ≤ 140*m := by
+  have h := chains_weighted m
   have hden : 0 < chainDen m := by
     unfold chainDen factorCost
     split_ifs <;> decide
@@ -143,6 +146,49 @@ theorem divisor_chains_square (m : ℕ) : (divisorChains m)^2 ≤ 140*m := by
   apply Nat.le_of_mul_le_mul_right _ hden
   exact h.trans ((Nat.mul_le_mul_right m hc).trans_eq (by ring))
 
+private theorem high_multiples (m : ℕ) (hm : 720 < m) (hu : m < 840)
+    (h₂ : 2 ∣ m) (h₃ : 3 ∣ m) (h₅ : 5 ∣ m) : divisorChains m ≤ 280 := by
+  have h : m = 750 ∨ m = 780 ∨ m = 810 := by omega
+  rcases h with rfl | rfl | rfl
+  · rw [show 750 = 6*125 by decide, chains_mul (by decide : Nat.Coprime 6 125)]
+    unfold divisorChains
+    decide +kernel
+  · rw [show 780 = 60*13 by decide,
+      chains_mul (by decide : Nat.Coprime 60 13)]
+    unfold divisorChains
+    decide +kernel
+  · rw [show 810 = 10*81 by decide, chains_mul (by decide : Nat.Coprime 10 81)]
+    unfold divisorChains
+    decide +kernel
+
+theorem short_divisor_chains {m : ℕ} (hu : m < 840) : divisorChains m ≤ 280 := by
+  by_cases h : 2 ∣ m ∧ 3 ∣ m ∧ 5 ∣ m
+  · by_cases h₇ : 7 ∣ m
+    · obtain ⟨h2,h3,h5⟩ := h
+      have he : m = 630 ∨ m ≤ 420 := by omega
+      rcases he with rfl | hm
+      · rw [show 630 = 63*10 by decide, chains_mul (by decide : Nat.Coprime 63 10)]
+        unfold divisorChains
+        decide +kernel
+      have hs := (divisor_chains_square m).trans (Nat.mul_le_mul_left 140 hm)
+      exact (Nat.pow_le_pow_iff_left (by decide : 2 ≠ 0)).mp (hs.trans (by decide : 140*420 ≤ 280^2))
+    by_cases hm : 720 < m
+    · exact high_multiples m hm hu h.1 h.2.1 h.2.2
+    have hs := chains_weighted m
+    simp only [chainDen,chainCost,factorCost,if_pos h.1,if_pos h.2.1,if_pos h.2.2,if_neg h₇] at hs
+    apply (Nat.pow_le_pow_iff_left (by decide : 2 ≠ 0)).mp
+    omega
+  have hc : chainCost m ≤ 78*chainDen m := by
+    unfold chainCost chainDen factorCost
+    split_ifs <;> first | decide | exact (h ⟨by assumption,by assumption,by assumption⟩).elim
+  have hd : 0 < chainDen m := by unfold chainDen factorCost; split_ifs <;> decide
+  have hs : (divisorChains m)^2 ≤ 78*m := by
+    apply Nat.le_of_mul_le_mul_right _ hd
+    exact (chains_weighted m).trans ((Nat.mul_le_mul_right m hc).trans_eq (by ring))
+  apply (Nat.pow_le_pow_iff_left (by decide : 2 ≠ 0)).mp
+  omega
+
+#print axioms short_divisor_chains
 #print axioms divisor_chains_square
 
 end Erdos272.Nonstarred.Cutoff820

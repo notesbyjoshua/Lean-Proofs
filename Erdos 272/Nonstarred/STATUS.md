@@ -1,20 +1,27 @@
 # Erdős 272 research status
 
+## All-orders computer-assisted argument
+
+The [new manuscript](Cutoff820/AllOrders/all820/README.md) gives a computer-assisted argument for the nonstarred equality at every n ≥ 820. The [source and proof audit](Cutoff820/AllOrders/AUDIT.md) found no remaining mathematical gap using the cited lemmas. Two toolchains reproduced the supplied arithmetic byte for byte. This is a mathematical assessment, with the full Lean verification still open. [Replay and scope](Cutoff820/AllOrders/REPLAY.md)
+
+Lean now also verifies [the short-row exclusion](Cutoff820/LargeOmitter/Dense.lean), [simultaneous collapse under a size bound](Cutoff820/LargeOmitter/Collapse.lean), [residue restrictions](Cutoff820/LargeOmitter/Residues.lean), [interval coding](Cutoff820/LargeOmitter/Intervals.lean), [cut loss and inversion](Cutoff820/AllOrders/Cuts.lean) and [the telescoping estimate](Cutoff820/AllOrders/Clipped.lean). See the [separate large-omitter notes](Cutoff820/LargeOmitter/README.md).
+
 ## Kernel-checked cutoff
 
 Lean proves $t_{\mathrm{ns}}(n)=\binom n2+1$ for every $n\ge1{,}220{,}000$. The theorem exact_refined_tail uses the actual Admissible predicate and assumes only the bound on $n$. The geometric band sum (22), short-family bound (25), and uniform comparisons produce the center required by the checked mixed-family and near-star arguments. [Final declaration](OneSidedAssemblyLean/CenterAnchor.lean) · [Center audit](OneSidedAssemblyLean/CENTER_AUDIT.md) · [Replay](OneSidedAssemblyLean/README.md)
 
-## Proposed cutoff 820
+## Earlier partial Lean route to 820
 
 Any counterexample at \(n\ge820\) has **nonempty \(H_6\)**. Every transversal with a chosen omitter for each site has combined omitter size at least 37. If \(s\) is the first empty core, then \(6<s\), \(s+\lfloor(3n+2)/10\rfloor<n\), and every member \(A\) satisfies \(|A|s>36\). [Earlier threshold theorem](Cutoff820/DivisorBudget/Core.lean)
 
-Let \(r\) be the first core level with at most one site. The [weighted count](Cutoff820/CoreThreshold/Weighted.lean) gives the following kernel-checked necessary conditions for a counterexample.
+Let \(r\) be the first level with at most one shared site and \(s\) the first empty level. Put \(a=58+\lfloor(n-820)/14\rfloor\) for \(820\le n<886\), and \(a=58\) above this range. The [uniform exclusion](Cutoff820/CoreThreshold/Uniform.lean), [late-collapse bounds](Cutoff820/CoreThreshold/Late.lean) and [combined threshold theorem](Cutoff820/CoreThreshold/StrictThresholds.lean) imply the following restrictions.
 
-* If \(r\le3\), then \(19s>n\), strengthened to \(16s>n\) for \(n\ge1350\).
-* If \(|H_3|=2\), then \(48s>n\). If also \(r\le6\), then \(41s>2n\).
-* At \(n=820\) these bounds force \(s\ge44\) for a singleton \(H_3\), and \(s\ge18\) for a two-site \(H_3\), strengthened to \(s\ge41\) in the latter case when \(r\le6\).
+* If \(r\le3\), then \(s>a\) and \(820s>50n\), strengthened to \(15s>n\) for \(n\ge1350\).
+* If \(H_4\) is a singleton, then \(s\ge47\), strengthened to \(s\ge48\) through 900. The earlier \(820s>39n\) still holds.
+* If \(|H_3|=2\), then \(47s>n\), \(s\ge23\), and \(s\ge25\) if \(r<s\). For \(r=4,5,6,7,8,9\), the lower bounds are \(a+1,a-2,52,51,49,47\), respectively. The last becomes 48 through 900. For \(r=10\) the bound is 44.
+* If \(|H_3|=3\), then \(s\ge15\), and \(s\ge17\) if \(r<s\). For \(r=4,5,10\) the bounds are \(52,49,32\).
 
-The general inequality applies at every level \(2\le k<s\) with a member of size at most \(k\), including simultaneous loss of all remaining sites. [Derivation and open examples](ResearchLog.md#shared-sites-and-the-first-empty-level)
+In this earlier Lean route at 820 the first unresolved general singleton \(H_3\) size is 59. The sufficient count still exceeds the target by 507 at that size. Larger omitters and multiple-site cores remain open. [Separate sides and late collapse](ResearchLog.md#separate-sides-and-unrestricted-collapse-levels) · [Disjoint interval count](ResearchLog.md#three-disjoint-ranges-of-missing-intervals)
 
 For arbitrary anchor gap \(m\) on retained board \(U\), the crooked count is at most \(|U|-2+2D(m)\), where \(D(m)\) counts chains \(d\mid g\mid m\) and \(D(m)^2\le140m\). [Chain proof](Cutoff820/DivisorBudget/FixedPair.lean) · [Singleton theorem](Cutoff820/DivisorBudget/Singleton.lean) · [Derivation](ResearchLog.md#divisor-chains-and-arbitrary-gaps-at-820)
 
@@ -82,7 +89,7 @@ These conditions apply to remaining cases in $13\le n<1{,}220{,}000$. In the emp
 
 For the stronger pair-shadow conjecture, starred subfamilies satisfy Hall independence in a nonstarred ambient family by the rooted-shadow argument. The minimum-counterexample rank-two quotient therefore applies, with the extra exclusion of the near-star regime proved here. The triangle-free transversal conclusion above uses the cardinal upper bound and applies to counterexamples to that bound. A pair-shadow counterexample alone could have fewer members. Bounded double transversals and bounded intersection lengths in that quotient remain conditional structural reductions.
 
-Below the proved cutoff, the cardinal conjecture still requires ruling out the empty transversal graph and the star with an AP leaf set under the short-avoider and long-intersection constraints above.
+Below the kernel-checked cutoff, the formal proof of the cardinal conjecture still requires ruling out the empty transversal graph and the star with an AP leaf set under the short-avoider and long-intersection constraints above.
 
 ## Disproved and open
 

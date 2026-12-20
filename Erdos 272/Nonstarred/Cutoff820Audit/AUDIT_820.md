@@ -1,5 +1,7 @@
 # Audit of the proposed nonstarred cutoff 820
 
+**Update for the separate all-orders manuscript.** The [new audit](../Cutoff820/AllOrders/AUDIT.md) checks a different proof and its computations. The original O’Keefe PDF and Jain fixed-progression source were accessible for that review. The availability limitations below describe the earlier audit. The old archive's dependencies and the new proof should be distinguished.
+
 The cutoff **820 remains conditional**. The repaired arithmetic covers every board order from 820 through 999 under the proposed counting bounds. The original arithmetic also reproduces exactly. Neither calculation supplies the source-level lemmas needed to apply those bounds to an arbitrary family. The proved cutoff in this checkout is \(1{,}220{,}000\), through `Erdos272.Nonstarred.exact_refined_tail`.
 
 ## Sources
@@ -84,4 +86,28 @@ Lean also checks the transversal bound for combined omitter size at most 36. Thu
 
 The [weighted count](../Cutoff820/CoreThreshold/Weighted.lean) uses the actual intersection at level \(k\), with no restriction on the number of surviving sites. The two classes are disjoint because one meets the core and the other misses it. Within a class the union bounds permit repeated charges. A member missing the entire core has both contacts outside the core. When \(r=s\), no site is assumed to belong to the last witnesses.
 
-For \(H_3=\{c\}\) the new sufficient bound is \(19b\le n\), or \(16b\le n\) from 1350 onward. With \(H_4=\{c\}\) and a member of size at most three, the square-root bound suffices even when several sites survive at level three. A middle-third hole in any member increases this last cap to \(14b\le n\). The loss is charged only once to the genuine stock. For a two-site \(H_3\) with singleton \(H_6\), \(41b\le 2n\) suffices without the hole. [Calculation and remaining cases](../ResearchLog.md#shared-sites-and-the-first-empty-level)
+For \(H_3=\{c\}\) the new sufficient bound is \(410b\le23n\), or \(15b\le n\) from 1350 onward. With \(H_4=\{c\}\) and a member of size at most three, the square-root bound suffices even when several sites survive at level three. A middle-third hole in any member increases this last cap to \(14b\le n\). The loss is charged only once to the genuine stock. For a two-site \(H_3\) with singleton \(H_6\), \(410b\le21n\) suffices without the hole. [Calculation and remaining cases](../ResearchLog.md#exact-rooted-charges-and-missing-intervals)
+
+## Missing intervals
+
+[The interval argument](../Cutoff820/CoreThreshold/Corners.lean) strengthens the singleton \(H_3\) cap to \(205b\le12n\). If \(H_4\) is a singleton, \(820b\le37n\) suffices, increased to \(820b\le43n\) in the presence of any member of size at most three. The proof first takes the shortest omitter. The endpoint rectangle loses a triangle of interval choices regardless of center position. The triangular saving alone still permits \(s=49\) at 820 in the four-pair singleton estimate.
+
+## Opposite intervals
+
+The [combined module](../Cutoff820/CoreThreshold/Opposite.lean) now eliminates \(s=49,50\) at 820 for singleton \(H_3\). It counts missing short progressions at three steps for peripheral centers and restricts pairs outside two opposite intervals for interior centers. The argument handles up to nine contact pairs. The resulting uniform credit is insufficient at \(s=51,q=4,n=820\). [Bounds and verification](../ResearchLog.md#opposite-intervals-and-three-short-progression-steps)
+
+## Correction to the 51-site shortfall
+
+[Exact scalar checks](../Cutoff820/CoreThreshold/Floor.lean) replace the relaxed stock estimate at the bottom of the window. The [family argument](../Cutoff820/CoreThreshold/Opposite.lean) now excludes singleton \(H_3\) through \(s=53\) and singleton \(H_4\) through \(s=42\). The former gap comes from slack in the stock bound. The first unresolved singleton \(H_3\) size at 820 is 54. [Details and open cases](../ResearchLog.md#exact-stock-at-the-lower-end-of-the-window)
+
+## Quadratic refinement
+
+[SharpLeaf](../Cutoff820/CoreThreshold/SharpLeaf.lean) supersedes the preceding singleton limit. The first remaining size for singleton \(H_3\) at 820 is 55. The lower bounds for shared cores are unchanged. [Verification and open cases](../ResearchLog.md#quadratic-charge-and-short-divisor-chains)
+
+## Strict exterior witnesses
+
+[Fixed-pair counting](../Cutoff820/CoreThreshold/StrictPair.lean) removes the diagonal and excludes gcds that cannot fit beyond the anchors. [SharpLeaf](../Cutoff820/CoreThreshold/SharpLeaf.lean) closes 55 and 56 for singleton \(H_3\). The first remaining general singleton value at 820 is 57. The [shared-core bounds](../Cutoff820/CoreThreshold/StrictCore.lean) still leave larger omitters and late collapse open. [Detailed ledger](../ResearchLog.md#strict-exterior-witnesses-and-five-contact-bounds)
+
+## Separate sides, three interval ranges and late collapse
+
+The [uniform theorem](../Cutoff820/CoreThreshold/Uniform.lean) proves the singleton level-three exclusion through 58 at every order from 820 onward. It also covers a two-site level-three core that becomes a singleton at level four. The [late theorem](../Cutoff820/CoreThreshold/Late.lean) allows the first collapse to go directly to the empty set. These restrictions do not imply the unconditional cutoff. [Current proof ledger](../ResearchLog.md#three-disjoint-ranges-of-missing-intervals)
