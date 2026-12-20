@@ -70,7 +70,7 @@ The all-orders workflow now checks the arithmetic transcript separately from the
 For the residual dense range and parity estimates, follow the four modules above with the following commands. The milestone dependency audit imports the combined module into a fresh Lean process. Use a clean staged closure for the final endpoint audit.
 
 ~~~bash
-for name in DenseChecks DenseResidual OddContact OddBudget EvenStock PositiveWings EnclosureArea DensePrice DenseGeometry DriftData Drift MiddleData ColumnTail ColumnData ColumnScan Pitch83 OmitterStock StockArea PivotStock AlignedStock StockLengths AreaScale ScaleCosts ScaleBoxes RootedStock StockSeries MiddlePrice MiddleStock FirstEstimate MiddleWindow CastCosts ReferenceStock ReferenceWindow BoxTerms BoxCover; do
+for name in DenseChecks DenseResidual OddContact OddBudget EvenStock PositiveWings EnclosureArea DensePrice DenseGeometry DriftData Drift MiddleData ColumnTail ColumnData ColumnScan Pitch83 OmitterStock StockArea PivotStock AlignedStock StockLengths AreaScale ScaleCosts ScaleBoxes RootedStock StockSeries MiddlePrice MiddleStock FirstEstimate MiddleWindow CastCosts ReferenceStock ReferenceWindow BoxTerms BoxCover Grid GridData GridArea GridSum GridBounds ReferenceCertificates; do
   lean -s 65536 -j 1 -DElab.async=false -DwarningAsError=true \
     -o "$out/$ao/$name.olean" "$ao/$name.lean" || exit 1
 done
@@ -79,7 +79,7 @@ AUDIT_BUILD="$out" python3 -B Nonstarred/Cutoff820Audit/check_part6.py
 
 The clean replay uses two dependency workers, each with one Lean elaboration thread, a 64 MiB stack and asynchronous elaboration disabled. To isolate the scalar checks from the first failed push, use an empty AUDIT_BUILD and set AUDIT_ROOTS to the two modules Nonstarred.Cutoff820.CoreThreshold.SideScalar and Nonstarred.Cutoff820.CoreThreshold.WideScalar. Both import StrictScalar. The limited replay does not check the endpoint.
 
-The check_part6.py query now requests 94 axiom reports, including all nine pitch columns, first_estimate, second_estimate, dense_middle_obstruction and the scaling inequalities. These checks establish intermediate theorems only. Acceptance still requires check_endpoint.py with Main present.
+The check_part6.py query now requests 106 axiom reports, including all nine pitch columns, first_estimate, second_estimate, dense_middle_obstruction and the scaling inequalities. These checks establish intermediate theorems only. Acceptance still requires check_endpoint.py with Main present.
 
 To regenerate the two additional finite verifiers before the loop, run the following from the project directory.
 
@@ -104,4 +104,11 @@ False 2414 0 -70133774821/900280174510080000 45
 True 380 0 -14216539/290734080000 15
 ~~~
 
-The second command counts 4,827 and 759 preorder tokens respectively. Each split has two children. The tree generator supplies untrusted data. The general Lean soundness theorem still needs the two concrete coverage proofs.
+The second command counts 4,827 and 759 preorder tokens respectively. Each split has two children. The tree generator supplies untrusted data. Regenerate the exact inputs from the project directory with
+
+~~~bash
+python3 -B Nonstarred/Cutoff820/AllOrders/make_grid.py
+git diff --exit-code -- Nonstarred/Cutoff820/AllOrders/GridData.lean
+~~~
+
+The declarations pass_true and pass_false (namespace Reference.Grid) are checked by kernel reduction. ReferenceCertificates proves both the full coverage theorem and dense_upper.

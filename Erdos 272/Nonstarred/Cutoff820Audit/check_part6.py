@@ -31,12 +31,17 @@ NAMES = (
     "normalize_middle", "dense_reference", "Reference.enclosure_box",
     "Reference.stock_boxes", "Reference.first_box", "Reference.second_box",
     "Reference.certified_sound", "Reference.dense_upper_of_coverage",
+    "Reference.Grid.pass_true", "Reference.Grid.pass_false",
+    "Reference.Grid.A_le", "Reference.Grid.S_le", "Reference.Grid.X_eq",
+    "Reference.Grid.Q_le", "Reference.Grid.sum_le", "Reference.Grid.first_bound",
+    "Reference.Grid.second_bound", "Reference.Grid.check_sound",
+    "Reference.reference_coverage", "Reference.dense_upper",
 )
 
 
 def main():
     check_axioms(
-        "import Nonstarred.Cutoff820.AllOrders.BoxCover\n",
+        "import Nonstarred.Cutoff820.AllOrders.ReferenceCertificates\n",
         tuple(ROOT + name for name in NAMES),
     )
 

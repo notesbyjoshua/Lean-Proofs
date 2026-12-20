@@ -260,14 +260,18 @@ An attempted proof bounding the whole enclosure correction at the upper length e
 
 Here b is the upper length endpoint. For the area alternative use the lower length endpoint. For the wing alternative put w = max(819−b−l,0) and δ = b−s. The actual wing length is at most w+δ, where w ≤ 819−b. Its possible squared increase is absorbed by the quadratic difference. This justifies the combined test as implemented in the manuscript.
 
-[BoxCover](BoxCover.lean) defines Certified using the two scalar tests, infeasibility, and closed cuts along each axis. The theorem certified_sound proves that any such tree excludes ReferencePossible throughout the box. The result dense_upper_of_coverage remains conditional on both trees.
+[BoxCover](BoxCover.lean) defines Certified using the two scalar tests, infeasibility, and closed cuts along each axis. The theorem certified_sound proves that any such tree excludes ReferencePossible throughout the box. The conditional theorem dense_upper_of_coverage is instantiated below.
 
-### Next unproved declaration
+### Closed dense branch
 
-In a proposed ReferenceCertificates.lean importing BoxCover, in namespace Erdos272.Nonstarred.Cutoff820.AllOrders.Reference, the next target is
+[ReferenceCertificates](ReferenceCertificates.lean) proves the following in Erdos272.Nonstarred.Cutoff820.AllOrders.Reference.
 
 ~~~lean
 theorem reference_coverage : ∀ odd : Bool, Certified odd rootBox
 ~~~
 
-The [exact arithmetic replay](reference_boxes.py) uses the fixed eleven steps and the first estimate without the manuscript’s extra unit. It gives 2,414 successful closed boxes for false and 380 for true, with no infeasibility discards. The respective maximum excesses divided by 819² are −70133774821/900280174510080000 and −14216539/290734080000. The generator can emit each split and selected test. Lean still has to check those concrete tests and combine the children to prove reference_coverage. This would close the dense branch by dense_upper_of_coverage. The few-short-row and small-omitter cases still require independent proofs.
+The [exact arithmetic replay](reference_boxes.py) uses the fixed eleven steps and the first estimate without the manuscript’s extra unit. It gives 2,414 successful closed boxes for false and 380 for true, with no infeasibility discards. The respective maximum excesses divided by 819² are −70133774821/900280174510080000 and −14216539/290734080000. The generator emits split points and test choices. [GridData](GridData.lean) proves each full check by kernel reduction. Both pass_true and pass_false have empty axiom sets.
+
+The coordinate unit is 1/Q with Q = 200·2⁴⁵. Areas at pitch d have denominator 8(dQ)². The sum uses D = 27720² and checks each division D/d² is exact for d from 2 to 11. [GridArea](GridArea.lean) proves the positive-square and clipped area comparisons. At the outer subtraction truncation can only raise the estimate. [GridSum](GridSum.lean) transports the exact pivot product with denominator 4Q² and bounds the enclosure cost with denominator 2Q². [GridBounds](GridBounds.lean) clears both tests by the positive factor 1600DQ². Each leaf checks the required lower length, upper length and coordinate bounds. The second test also checks the price and its threshold at the left pivot endpoint. Grid.check_sound proves the implication for every input tree by induction, including both children of every split. The proof does not assume the generator computes midpoints correctly.
+
+Consequently Reference.dense_upper applies to every n ≥ 820 and Admissible n F with n−1 < (shortRows F).card. The full endpoint still requires the complementary case.

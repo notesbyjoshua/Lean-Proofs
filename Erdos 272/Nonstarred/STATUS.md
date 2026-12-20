@@ -14,9 +14,9 @@ The same witnesses retain both price tests and the earlier common-pair threshold
 
 **Dense comparison.** [FirstEstimate](Cutoff820/AllOrders/FirstEstimate.lean) proves the joint count for genuine rows including the rooted series. [MiddleStock](Cutoff820/AllOrders/MiddleStock.lean) proves the second estimate with the nonunit stock, enclosure and parity corrections. [MiddleWindow](Cutoff820/AllOrders/MiddleWindow.lean) reduces every dense counterexample to the simultaneous scalar inequalities MiddlePossible. [ReferenceWindow](Cutoff820/AllOrders/ReferenceWindow.lean) proves **dense_reference** at the single scale 819 using continuous lengths. [BoxCover](Cutoff820/AllOrders/BoxCover.lean) proves the conditional implication from closed-box certificates to the full dense bound.
 
-**Arithmetic only.** The fixed-step replay passes 2,414 boxes without an odd omitter and 380 with one. The concrete Lean proof of reference_coverage remains open. See [the audit](Cutoff820/AllOrders/AUDIT.md) for the exact next target.
+**Dense branch closed in Lean.** [ReferenceCertificates](Cutoff820/AllOrders/ReferenceCertificates.lean) proves reference_coverage and dense_upper. Every admissible family with more than n−1 short rows satisfies the required upper bound for every n ≥ 820. The kernel checks all 2,414 boxes without an odd omitter and 380 with one.
 
-**Open.** The formal cutoff remains 1,220,000. The remaining dense range needs a certified uniform contradiction from those inequalities. The few-short-row and small-omitter arguments, including the scaled range, are unfinished. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
+**Open.** The unconditional formal cutoff remains 1,220,000. The complementary few-short-row and small-omitter cases, including the scaled range, remain to be assembled. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
 
 ## All-orders computer-assisted argument
 

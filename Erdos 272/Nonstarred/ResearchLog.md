@@ -842,3 +842,9 @@ Two rows using the same x and direction for z cannot be distinct. The shorter do
 **Arithmetic only.** An initial fixed-step experiment used the manuscript's extra unit and found 2,422 and 380 successful boxes. The final [generator](Cutoff820/AllOrders/reference_boxes.py) uses the proved firstExcess, giving 2,414 and 380 respectively, with no discarded regions. The maximum depths are 45 and 15. Details and margins are in [REPLAY](Cutoff820/AllOrders/REPLAY.md).
 
 **Open.** Prove reference_coverage in ReferenceCertificates.lean as specified in [AUDIT](Cutoff820/AllOrders/AUDIT.md). After the dense branch, handle the few-short-row and small-omitter ranges, including the scaled range, then prove upper_820_window and rerun the endpoint audit. The unconditional Lean cutoff remains 1,220,000.
+
+## December 19, 2026 — Dense branch closed
+
+**Proved locally.** Reference.reference_coverage and Reference.dense_upper in [ReferenceCertificates](Cutoff820/AllOrders/ReferenceCertificates.lean). For every n ≥ 820 the upper bound follows from admissibility and strictly more than n−1 short rows. The proof checks both explicit trees in GridData, proves their integer tests imply the required real bounds and instantiates the closed-cut induction. Grid.pass_true and Grid.pass_false depend on no axioms. The two family milestones use only propext, Classical.choice and Quot.sound.
+
+**Open.** With the dense branch removed, every remaining potential violation has at most n−1 short rows. The full n ≥ 820 endpoint remains open.
