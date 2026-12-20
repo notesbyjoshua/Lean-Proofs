@@ -36,12 +36,25 @@ NAMES = (
     "Reference.Grid.Q_le", "Reference.Grid.sum_le", "Reference.Grid.first_bound",
     "Reference.Grid.second_bound", "Reference.Grid.check_sound",
     "Reference.reference_coverage", "Reference.dense_upper",
+    "short_ap_through_anchors", "SmallChecks.checked", "fixed24", "stock24", "common24",
+    "small_ratio", "small_scalar", "small_budget", "other_omitter", "six_contacts",
+    "two_short_contacts", "choose3_eq", "tri_loss_bound", "mixed_payment",
+    "triple_payment", "interval_coverage", "interval_ap", "disjoint_stock",
+    "occupied_estimate", "ceiling_budget", "nonunit_estimate", "few_count", "few_ceiling",
+    "long_rows", "small_elementary", "remaining_cases", "Loss.finite", "Loss.sums",
+    "Loss.universal", "loss_le_mask", "sieve_quarter", "omitter_price", "underpaid_one",
+    "charge_of_count", "few_of_count", "Loss.far_divisor", "sorted_pair", "off_chord",
+    "far_step", "far_price", "NearLabel.overlap", "NearLabel.shared", "label_unique",
+    "underpaid_count", "omitter_charge", "few_middle", "capped_charge", "quarter_budget",
+    "few_range", "high_charge_count", "few_high_oriented", "few_high", "joint_budget",
+    "residual", "mixed_slots", "mixed_weight", "ordinary_off", "rooted_quarter", "joint_intervals",
 )
 
 
 def main():
     check_axioms(
-        "import Nonstarred.Cutoff820.AllOrders.ReferenceCertificates\n",
+        "import Nonstarred.Cutoff820.AllOrders.Residual\n"
+        "import Nonstarred.Cutoff820.AllOrders.JointIntervals\n",
         tuple(ROOT + name for name in NAMES),
     )
 

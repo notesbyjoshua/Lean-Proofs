@@ -275,3 +275,81 @@ The [exact arithmetic replay](reference_boxes.py) uses the fixed eleven steps an
 The coordinate unit is 1/Q with Q = 200·2⁴⁵. Areas at pitch d have denominator 8(dQ)². The sum uses D = 27720² and checks each division D/d² is exact for d from 2 to 11. [GridArea](GridArea.lean) proves the positive-square and clipped area comparisons. At the outer subtraction truncation can only raise the estimate. [GridSum](GridSum.lean) transports the exact pivot product with denominator 4Q² and bounds the enclosure cost with denominator 2Q². [GridBounds](GridBounds.lean) clears both tests by the positive factor 1600DQ². Each leaf checks the required lower length, upper length and coordinate bounds. The second test also checks the price and its threshold at the left pivot endpoint. Grid.check_sound proves the implication for every input tree by induction, including both children of every split. The proof does not assume the generator computes midpoints correctly.
 
 Consequently Reference.dense_upper applies to every n ≥ 820 and Admissible n F with n−1 < (shortRows F).card. The full endpoint still requires the complementary case.
+
+### Few short rows and the elementary small-omitter cases
+
+[RemainingCases](RemainingCases.lean) extracts both thresholds and the omitter from the same invocation of rank_witnesses. The subfamily obtained by deleting pairs and triples satisfies SetValidNonempty. Every row omitting c is retained, including the chosen witness of size s. No claim about nonstarredness after deletion is needed.
+
+For 400s² < 729n, [SmallBranches](SmallBranches.lean) and [SmallBudget](SmallBudget.lean) suffice if r ≤ 6, a pair is present, or there are at least two short rows. When r ≤ 6 < s the small witnesses through c lose one available site on erasing c. The remaining classes cost at most 5·5·n. In the two-triple argument a row avoiding both anchors must contain both distinct labels. The equality r = s is allowed by other_omitter.
+
+[AnchorSlots](AnchorSlots.lean) encodes short progressions through two fixed anchors by the two indices and the length. A common pair below size 24 costs at most 2,024 progressions. [SmallStock](SmallStock.lean) uses the length-constrained stock for size at least 24. The numerical proof uses this split for 820 ≤ n < 1,200 and r ≥ 24. Otherwise it uses the logarithmic stock estimate. SmallChecks.checked is a kernel reduction over the full finite interval.
+
+### Triple occupancy and the omitter charge
+
+[Occupation](Occupation.lean) proves disjoint_stock and occupied_estimate for any subfamily C of F. Write I for its total intrinsic count and P for the number of intervals in F. For every natural u the bound is
+
+    12 I + 12 u P ≤ 12 choose(n,3) + (u+1)³ + 12 un + 2 n.
+
+The proof uses a pivot of the original family, counts triples inside actual intervals, and proves they are disjoint from the intrinsic stock. The discrete loss is in [TripleDeficit](TripleDeficit.lean) and the payment for each pair of endpoints in [TriplePayment](TriplePayment.lean). It is unnecessary to subtract the AP triples a second time.
+
+For 729n ≤ 400s² take C to be the crooked omitters of c. Every member has size a ≥ s ≥ 39. [LossPrice](LossPrice.lean) proves that deficit at least two pays at least 2a²/5 intrinsic triples. Deficit one pays at least 7a²/30. The general sieve includes all primes, using 2, 3, 5 and the integers ≥ 7 coprime to 30. For a single deletion, the second sieve uses 6, 8, 9, 10, 15, 25 and the same coprime tail. Every integer ≥ 6 has one of these divisors by [FarDivisor](FarDivisor.lean). Both bounds use exact checks up to 160, certified reciprocal sums for that prefix, and a telescoping estimate beyond it.
+
+[FarPrice](FarPrice.lean) counts the lost pairs of a core of k ≥ 38 sites. Off its lattice an obstructing progression forces x+d = z and z+d = y for the ordered endpoints x,y and extra site z. Charging by y costs at most k. On the lattice, if the extra site has no core point within five steps, the first neighbour in any obstructing progression forces its pitch to be at least six core steps. Residue spacing and the second sieve give the full price. These arguments bound losses for actual pairs, with no coprimality assumption about the pitch.
+
+[LabelOverlap](LabelOverlap.lean) and [ExceptionalCount](ExceptionalCount.lean) finish the shortfall bound. An underpaid row has deficit one, core endpoints a,b, pitch d, and one extra site z on the same lattice within five steps of an endpoint. Its core spans at least 37 steps. Fix a common pivot v. Record the pitch, the truth values of a+7d ≤ v and z < a, and the residue of ⌊z/d⌋ modulo 5. If the codes agree, intersection forces the same residue modulo d. The pivot split gives both cross inequalities a+2d ≤ b′ and a′+2d ≤ b. Hence the two cores share three consecutive sites. CoreAt.excludes forbids either extra label in the other row. Equal labels are impossible, and distinct labels would be at least five steps apart, placing one in the other core. This proves injectivity.
+
+Thus there are at most 20⌊n/37⌋ exceptions. Each costs at most 5/12 of the full price. With T = 2s² and Y the crooked omitter count, omitter_charge gives
+
+    4 T Y ≤ 20 I + T n.
+
+For T ≤ 5n use u = ⌈T/5⌉ in the occupancy inequality. [FewCeiling](FewCeiling.lean) establishes 27/20 ≤ s/√n ≤ 8/5 before applying few_scalar. The resulting [few_middle](ExceptionalCount.lean) is unconditional under the branch hypotheses. For T ≥ 5n the same bound on Y holds with T replaced by 5n. [FewRange](FewRange.lean) proves 4(P+Y) ≤ n²+5n and closes 1000s ≤ 77n. For 10s ≥ 3n, [FewHigh](FewHigh.lean) bounds Y by 5n, uses only pitches two and three for nonunit genuine omitters and pays the rooted rows from the first pitch column. The reflected proof in [Residual](Residual.lean) transports the upper bound on the number of short rows and uses omitter_charge in the reflected family.
+
+For the remaining large-price case [joint_budget](Residual.lean) uses u = n. Let X count the large rooted crooked rows and G count nonunit genuine rows of size at least three. Then
+
+    4 T |F| ≤ 4 T (G+n) + 4(T−5n)(P+X) + 20n X + 5n³ + 20n² + T n.
+
+The n inside G+n allows the full restoration of the short rows. No injectivity between these several catalogues is required for the upper bound.
+
+### Mixed pairs and the pivot
+
+For a pivot c+Z let R count the ordinary intervals containing c. Let U be their union, m the size of U without c, L the number of points of U at or left of c and D the number at or right of the pivot. The endpoint rectangle has LD slots. The empty case costs zero. Otherwise L+D+Z ≤ m+2. The absent slots account for all uncovered pairs inside U without c. Indeed a pair entirely to the right of c lies in the rooted interval reaching its right endpoint. A pair with its right endpoint left of the pivot lies in the interval reaching its left endpoint. Any remaining uncovered pair determines a missing slot by its two endpoints. The original triple edges are allowed separately.
+
+[MixedSlots](MixedSlots.lean) combines that injection with the sharp deficiency estimate and proves
+
+    R ≤ LD,
+    2 X + choose(m,2) + R ≤ choose(n−1,2) + 3(n−1)/4 + LD.
+
+[MixedWeight](MixedWeight.lean) uses the two bounds with weights 1−(1−Z/n)² and (1−Z/n)²/2, respectively. In particular it proves
+
+    4 n² (X+R) ≤ (n−Z)² n² + 4(n²−(n−Z)²) X + 4 n³.
+
+[OffIntervals](OffIntervals.lean) takes w = min(Z, n−c+1−s), with natural subtraction. Every interval omitting c lies to the right and contains c+w, even when c+Z is farther to the right than the latest possible start. Encoding both endpoints in lengthSlots and applying length_count gives
+
+    2 P + w² + (w+1−s)₊² ≤ 2 R + 2 w ((n−c+1−s)₊+1).
+
+This clipping avoids extending a triangle formula beyond the feasible start range.
+
+[JointIntervals](JointIntervals.lean) proves rooted_quarter and joint_intervals. Since 4X ≤ n², decreasing the displacement from Z to w weakens the weighted upper bound. The resulting simultaneous estimate is
+
+    4 n² (X+P) + 2 n² (w² + (w+1−s)₊²)
+      ≤ (n−w)² n² + 4(n²−(n−w)²) X + 4 n³ + 4 n² w ((n−c+1−s)₊+1).
+
+The statement includes the hypotheses that c+Z is a pivot on the board and every omitter has at least s sites. Reflection or a left-facing analogue must still be used when assembling the full comparison.
+
+### Next open implication
+
+The first remaining estimate to target in the large-omitter branch is the arm-sensitive stock bound. Proposed declaration in Nonstarred/Cutoff820/AllOrders/NonunitArm.lean, namespace Erdos272.Nonstarred.Cutoff820.AllOrders, with Finset open.
+
+~~~lean
+theorem nonunit_arm {n s c : ℕ} {F : Finset (Finset ℕ)}
+    (hn : 820 ≤ n) (hF : Admissible n F)
+    (hc : c ∈ shortCore n F (s-1)) (hl : 77*n < 1000*s) (hu : 10*s < 3*n) :
+    let a : ℝ := ↑(min (c-1) (n-c))
+    let q : ℝ := ↑(s-1)
+    let φ := fun y : ℝ => (max 0 (y-q))^2/2 - (max 0 (y-2*q))^2/4
+    ((nonunitRows F).card : ℝ) ≤
+      129/200*a*(n-a) +
+      (∑ d ∈ Icc 2 16, φ (((n:ℝ)-2*a)/(d:ℝ))) + 11/1352*(n:ℝ)^2
+~~~
+
+This is a proposed type, not an established bound. Prove it by charging genuine nonunit progressions at each step against the rooted rectangle and the extra sites available on the longer arm. Verify the rounding cost for length three as nonunitRows includes those rows. If the length-three correction requires deleting them, tighten joint_budget to use size at least four in G and use the short-row allowance already present. Then normalize the joint bound, verify the maximizer and certify the remaining boxes. The small-omitter branch separately needs a corrected first-contact inequality, low-deficit counts, finite interval certificates and the scaled range. The scalar work alone does not close either branch.

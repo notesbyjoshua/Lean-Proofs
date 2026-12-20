@@ -1,5 +1,16 @@
 # Erdős 272 research status
 
+## Current 820 reduction
+
+[Residual](Cutoff820/AllOrders/Residual.lean) proves **residual** for every n ≥ 820. A violation has at most n−1 short rows. With the same thresholds r,s, center c, size-s omitter and two price tests from rank_witnesses, it satisfies one of the following.
+
+* **Small omitter.** 400s² < 729n, r ≥ 7, all rows have at least three sites and at most one has three. [SmallBranches](Cutoff820/AllOrders/SmallBranches.lean) and [RemainingCases](Cutoff820/AllOrders/RemainingCases.lean) exclude the elementary cases.
+* **Large omitter.** 2s² > 5n and 77n < 1000s < 300n. The shortfall inequality OmitterCharge holds. [ExceptionalCount](Cutoff820/AllOrders/ExceptionalCount.lean) proves it from admissibility and the center threshold, and closes 729n ≤ 400s² ≤ 1000n. [FewRange](Cutoff820/AllOrders/FewRange.lean) and [FewHigh](Cutoff820/AllOrders/FewHigh.lean) together with reflection remove the two outer ranges above the price cap.
+
+[JointIntervals](Cutoff820/AllOrders/JointIntervals.lean) proves **joint_intervals** for any pivot c+Z with c+Z ≤ n. It combines the missing mixed slots, the weighted bound for intervals through c, and the clipped count for intervals omitting c. The proof also gives 4X ≤ n² for X large rooted crooked rows.
+
+**Open.** Bound the nonunit stock using both root arms, normalize the joint estimate and certify the comparison boxes in the remaining large-omitter range. The proposed nonunit_arm statement is in [AUDIT](Cutoff820/AllOrders/AUDIT.md). The small-omitter branch still needs the clipped first-contact and low-deficit counts, interval coverage and scaled comparisons. The two price tests alone do not certify the arithmetic programs. The unconditional cutoff remains 1,220,000.
+
 ## Part 6 branch results
 
 [MiddlePrice](Cutoff820/AllOrders/MiddlePrice.lean) proves **dense_seven_twenty_fifths**. If an admissible family at n ≥ 820 violates the upper bound and has more than N = n−1 short rows, its strict thresholds and center can be chosen with
@@ -16,7 +27,7 @@ The same witnesses retain both price tests and the earlier common-pair threshold
 
 **Dense branch closed in Lean.** [ReferenceCertificates](Cutoff820/AllOrders/ReferenceCertificates.lean) proves reference_coverage and dense_upper. Every admissible family with more than n−1 short rows satisfies the required upper bound for every n ≥ 820. The kernel checks all 2,414 boxes without an odd omitter and 380 with one.
 
-**Open.** The unconditional formal cutoff remains 1,220,000. The complementary few-short-row and small-omitter cases, including the scaled range, remain to be assembled. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
+**Open.** The unconditional formal cutoff remains 1,220,000. The residual alternatives above, including the scaled range, remain to be excluded. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
 
 ## All-orders computer-assisted argument
 
