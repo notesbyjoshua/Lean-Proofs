@@ -76,6 +76,23 @@ NAMES = (
     "finite_site", "ordered_overlap", "finite_quadratic",
     "Incidence.budget", "Incidence.cross", "finite_off", "finite_pitch",
     "long_core_block", "CoreAt.exterior",
+    "ordinary_layer", "ordinary_lengths", "ordinary_union_stock", "ordinary_short_stock", "long_stock",
+    "triangle_step", "triangle_diff", "stock_identity", "stock_eval", "stock_mono", "long_union_lower",
+    "ordinary_frame", "IntervalFrame.cuts", "IntervalFrame.witness", "wide_block",
+    "CoreAt.label", "CoreAt.nonfar_cut", "residue_piece", "IntervalFrame.line_cap",
+    "length_transfer", "transfer_union", "exterior_line", "BlockClique.select",
+    "BlockClique.exterior_cap", "BlockClique.exterior_price", "BlockClique.cut_price",
+    "trim_short", "BlockClique.cut_or_interval", "BlockClique.far_price",
+    "Fees.order_checked", "Fees.rows₁", "Fees.rows₂", "Fees.rows₃", "Fees.rows₄", "Fees.rows₅",
+    "Fees.check_spec", "Fees.run_eq", "Fees.unit_eq", "Fees.triples_eq", "Fees.ordinary_le",
+    "Fees.fee_ge", "Fees.extra_le", "Fees.row_checked", "Fees.value_spec", "Fees.column_mono",
+    "Fees.finite_price", "Fees.table_price", "enlarge_board", "intrinsic_cap", "column_update",
+    "covers_sound", "interval_upper", "finite_label_lines",
+    "BlockClique.line", "BlockClique.hit", "BlockClique.heavy_contact", "BlockClique.external_charge",
+    "finite_pivot", "line_cliques", "finite_linear", "pitch_charges", "root_cap", "restricted_pitch",
+    "FiniteSelection.clique", "FiniteSelection.site", "FiniteSelection.bound", "FiniteSelection.ordinary",
+    "FiniteSelection.removal", "FiniteSelection.residue", "FiniteSelection.split_lines",
+    "BlockClique.certified_cut", "residues_of_starts", "pitch_charge", "width_bound", "finite_low",
     "Scaled.cubic", "Scaled.coarse", "Scaled.all_corrections",
 )
 
@@ -85,6 +102,10 @@ def main():
         "import Nonstarred.Cutoff820.AllOrders.BridgeTests\n"
         "import Nonstarred.Cutoff820.AllOrders.FiniteExterior\n"
         "import Nonstarred.Cutoff820.AllOrders.FiniteAssembly\n"
+        "import Nonstarred.Cutoff820.AllOrders.FiniteCaps\n"
+        "import Nonstarred.Cutoff820.AllOrders.FiniteLow\n"
+        "import Nonstarred.Cutoff820.AllOrders.FiniteResidue\n"
+        "import Nonstarred.Cutoff820.AllOrders.FiniteIntervals\n"
         "import Nonstarred.Cutoff820.AllOrders.ScaledWindow\n"
         "import Nonstarred.Cutoff820.AllOrders.BridgeStock\n",
         tuple(ROOT + name for name in NAMES) + (

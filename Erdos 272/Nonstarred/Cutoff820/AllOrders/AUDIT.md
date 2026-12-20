@@ -508,17 +508,68 @@ This is the quadratic before taking the square root in direct.cpp and bridge.cpp
 
 [FiniteExterior](FiniteExterior.lean) proves **long_core_block** and **CoreAt.exterior**. An ordinary interval of length at least max(td,n−(k−t)d) contains a consecutive t-block of any chosen k-term subblock. When the interval starts to the right of the core start, take its first core site by integer division. The two length conditions leave t sites both in the core and in the interval. Thus every label of a crooked owner lies outside all such ordinary intervals, by the width-specific exclusion.
 
+### Ordinary stock and interval frames
+
+[FiniteStock](FiniteStock.lean) proves **ordinary_union_stock** with the requested hypotheses. For one length i, distinct nonempty ordinary rows have distinct starts. Pairwise intersection puts all starts in the first interval. All starts except the last lie outside the last interval. This gives both bounds i and |U|+1−i on any containing set U. Summing the smaller bound works for the actual union, without any assumption on the common intersection of the subfamily.
+
+[FiniteFormula](FiniteFormula.lean) verifies the three triangular numbers in S(n,k) for every positive k. The proof takes the difference on raising k by one and handles k>n separately. [FiniteResidue](FiniteResidue.lean) gives **length_transfer** for the actual rows of length at least m. In particular, the presence of shorter rows is harmless. To certify N as a lower bound on the length-L union, either N=0 or check
+
+    S(n,m) + S(N−1,L) < p + S(n,L).
+
+Here p is a lower bound on the count of length-at-least-m rows. Monotonicity gives the result from just the predecessor evaluation. On each side of the pivot, all sites between two exterior sites on that side are exterior. The two pieces cost at most d−1 each in rounding. This proves the per-line bound min(T,1+ceil(E/d)) for positive E and zero when E=0, for exterior sets on one residue line. For a whole clique use **BlockClique.exterior_cap** with **transfer_union**. The optional **exterior_price** corollary assumes every ordinary row has size at least m.
+
+### Cut labels and the boundary estimate
+
+[FiniteCuts](FiniteCuts.lean) sends the actual endpoints to (l,r+1−c). Right labels use the cut at x−c and left labels use the transposed grid at x. A row with a core [a,b] is nonfar when some start is at most b−w and some end is at least a+w. Under k≥2t−1, the two thresholds overlap. A label outside every interval immediately supplies a cut. If all labels are interior and a+w≤c, any label at or left of c would be in an interval seeing t consecutive core terms. Thus the minimum label is right of c. Any interval ending before it has to meet the core. Intervals reaching it cannot see the full block. Together these facts give a cut with witness b. The reflected case uses the maximum label and witness a+w−1. **IntervalFrame.cuts** applies repeated_cut to both sets simultaneously.
+
+[FiniteCaps](FiniteCaps.lean) works with selected core starts, their full lengths, and a shared t-block. The no-far test follows from p>S(n−rp,L), where rp=(k−t)d+1. A far row would force the union into a board with at most n−rp sites. The general argument below is a different estimate from the archived compression of surviving labels.
+
+Suppose there is a far-left row. All interval starts exceed rp and the common block starts before the first interval start z. All cores satisfy the right endpoint test since every interval has length at least td. Discard the first w possible starts beginning at z. At most w(n−rp) intervals are lost. The survivors are contained in a board of size at most n−rp−w. At most j(j+1)/2 of them omit fewer than j sites, by counting their two endpoint gaps. Thus, whenever
+
+    w(n−rp) + j(j+1)/2 < p,
+
+one survivor J has length at most n−rp−w−j. Every far-left core misses J, so its owner has a label in J. Every nonfar owner has a cut label. The chosen labels are distinct across owners. Counting the labels outside J by the cut bound proves
+
+    |C| ≤ cutCap(n,p,w) + max(0,n−rp−w−j).
+
+Reflection handles a far-right row by swapping the two endpoint distances. With no far row one can take J empty. This estimate bypasses the need for a second compression argument after deleting nonfar labels. The replay takes the minimum with the exterior bound, using the trivial bound n if p≤w(n−rp).
+
+### Finite price columns
+
+[FiniteData](FiniteData.lean) stores 156 candidate rows in base 65536. A kernel check verifies local monotonicity in both indices, the bound 7200 min(5,i), and all pairs 7≤a≤199, 2≤k<a, in five batches. At each pair the checker uses the largest applicable row and deficit indices. A successful first comparison avoids evaluating the weighted ranks. [FinitePrices](FinitePrices.lean) proves that the recurrences compute the totient sums, sieve and valid rank charges. For a≥200 the previously proved scaled inequality gives at least 7200 min(5,a−k). Consequently **Fees.table_price** proves the proposed lower bound on fullTable for all n≥820, 7≤b≤162 and 1≤i≤7. This certifies lower bounds. It makes no optimality claim for these prices.
+
+### Interval certificates
+
+[FiniteIntervals](FiniteIntervals.lean) proves the enlarged-board triple budget, the two updates at a column, and the implication from a consecutive list of certified ordinary-count intervals to the family upper bound. A list entry gives a lower endpoint and a bound for the crooked count valid from that endpoint. At each step the next required point is one above the last point paid for by the current bound. The final step must pass the upper endpoint. The count includes the one possible short row separately. The theorem requires the price, weight, ordinary, nonunit and low-count inputs where applicable. The arithmetic program alone does not discharge the list premises. **finite_label_lines** sharpens the multiplicity of a given label to the smaller of the board-wide bound and the bound from the selected residues.
+
+### Residue lines and large cliques
+
+[FiniteAssembly](FiniteAssembly.lean) groups starts on one residue line in bins of k−t+1 consecutive possible starts. The last represented start in a bin supplies a common t-block. This gives the bound c times the clique limit per line. A pair with overlapping cores has starts on the same residue line, yielding the linear estimate when combined with the off-core pair budget.
+
+The large-clique argument takes the exterior set V as the common set of eligible labels. Suppose every line meets V in at most v sites. Each row contains at most v+u of these sites since its own core is on one line. A clique of more than v+u owners therefore forces every row to meet its core union. Two such unions must meet, since otherwise the second clique could put only v labels in the first core union. The proof uses the maximum of the leftmost sites of these unions to get a common point for every heavy subclique, including ones that might survive deletion. This is the finite form of the pivot argument and allows a different width from u+2.
+
+The combined bound **restricted_pitch** takes the minimum of three upper bounds. With b residues, clique limit z, g=min(γ,bc), w=fz and the off-core charge D, these are bcz, cz+D and the integer upper root with a floor of w. The square-root proof includes w=0. For w>0, the completed square only needs to be bounded if 2M exceeds 2w−1+D.
+
+### The finite low-deficit count
+
+[FiniteLow](FiniteLow.lean) proves **FiniteSelection.removal** and **FiniteSelection.split_lines**. For the first bound remove owners whose cores contain the pivot of the heavy unions, charging at most fX owners. The remaining cliques have size at most min(X,v+u). For the second, if a heavy clique exists, isolate its residue. All other lines spend a label outside their own union and each of their cliques has at most min(X,v) owners. Indeed, the owners have distinct labels in the heavy union. If there is no heavy clique, use the smaller clique limit immediately. Both bounds apply together. In the program B=z and Z=min(X,v) since t≤T and v≤T.
+
+**pitch_charge** constructs the eligible labels by complementing the long union. The count for one line follows by intersecting that complement with the line and applying exterior_line. For every candidate clique the argument uses the same lower bound p on rows of size at least m. It transfers p to both length cutoffs and takes the better of the exterior and cut bounds. The residue set has size min(d,n−(k−1)d), with residue zero included when the full set of residues is available.
+
+**finite_low** selects actual longest cores from the deficit bound, proves the pitch range from the first and last sites, and sums the resulting charges. Its inputs are admissibility, 2u+2≤m, a minimum size m for crooked rows outside E, a lower bound p on the number of ordinary rows of size at least m, and a predecessor test for each proposed exterior union size N(d). The triangular inverses J(d) can be arbitrary. The cut code tests their relevant inequalities before using them. N(d)=0 is always valid but often too weak. The theorem covers the active guarded branch of L. When m<2u+2 the numerical program uses a trivial cap instead.
+
+For the arithmetic application one still needs to derive the exact ordinary count passed to each stage. In the early minimum case, rows shorter than r share a pair. The ordinary rows of length at least four and less than r then have at most triangleSum(r−2) choices in total. For size i there are at most i−1 placements containing the pair. In the late minimum case there are no such rows. The s stage uses length_transfer directly. The nonunit count comes from nonunit_direct and nonunit_step_stock after enlarging the board. These reductions must be connected to the same witnesses as small_columns.
+
 ### Next Lean target
 
-The next target in a proposed FiniteStock.lean, importing BridgeStock, is the ordinary stock on the actual union of the long intervals. The namespace is Erdos272.Nonstarred.Cutoff820.AllOrders with Finset open.
+For the numerical weight comparison, [WeightedContacts](WeightedContacts.lean) defines gapPrice by a threshold and a sum of excesses. A first step towards efficient table verification in a proposed FiniteWeights.lean is the following single-index version. Use the namespace Erdos272.Nonstarred.Cutoff820.AllOrders, import BridgeTests and open Finset.
 
 ~~~lean
-theorem ordinary_union_stock {n L : ℕ} {F S : Finset (Finset ℕ)}
-    (hF : Admissible n F) (hs : S ⊆ ordinaryRows F)
-    (hl : ∀ A ∈ S, L ≤ A.card) :
-    S.card ≤ lengthStock (S.biUnion id).card L
+theorem gap_price_eval (n t v : ℕ) (f : ℕ → ℕ) :
+    gapPrice n f t v =
+      t*v + ∑ g ∈ Ico 1 n, (f g-v)*(if 2*g < n then 2 else 1)
 ~~~
 
-Use a common pivot, translate the union to start at 1 and count admissible endpoint indices at each length. Translation of the subfamily alone need not preserve the nonstarred condition. The pivot and per-length counting proof can instead be applied on the original board with distances to the ends of the union. Also bound the short ordinary intervals by the difference of the two stocks on the full board. Together these estimates lower-bound the size of the long union and hence bound the number of available exterior labels.
+The strict inequality matters at the antipodal gap. Compute each correction at a given gap by adding the divisor contributions. Select the threshold as the t-th largest entry, counting the duplicated gaps. An upper certificate only needs the sum of excesses at the proposed threshold. Prove the endpoint bounds for both contact lists at the same minimum row, using the span correction up to 999 and the unrestricted correction thereafter.
 
-The finite proof still needs the cut witnesses and far-core alternatives, the restrictions to subsets of residue lines, the clique-removal alternatives, the finite lower-price tables, the joint comparison and the direct and bridge interval covers. Until these are connected to small_columns, neither a numerical replay nor a successful scaled proof gives upper_820_window.
+The remaining computational task is to implement efficient kernel reductions of the stock, correction and pitch calculations, certify each column update used at a left endpoint, then check complete coverage of the orders, threshold indices, minimum-size alternatives and ordinary counts. A useful reduction is to cache by the actual arguments of each pitch sum. The order coverage proof must compare a lower bound for the target at the small end with the family estimates on the enlarged board. The external replay is a source of candidate witnesses only. The endpoint remains open.

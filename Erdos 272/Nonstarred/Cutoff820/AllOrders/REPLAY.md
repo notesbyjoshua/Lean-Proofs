@@ -181,3 +181,33 @@ Local result for the scaled and finite geometry update: 16 new modules and the r
 ~~~
 
 This verifies the new 14,400 theorem locally. The 820 endpoint still has no Main module. The earlier arithmetic replay remains independent.
+
+## Short-cut comparison and the finite prices
+
+From this directory, with assertions enabled, run the arithmetic comparison as follows. On Linux omit the SDK setting.
+
+~~~bash
+unset PYTHONOPTIMIZE
+CPLUS_INCLUDE_PATH="$(xcrun --show-sdk-path)/usr/include/c++/v1" python3 -B short_cut_replay.py
+~~~
+
+The new comparison uses the two minimum-size alternatives on both ranges and the boundary estimate from [AUDIT](AUDIT.md#cut-labels-and-the-boundary-estimate). It checks that the generator agrees with the 156 packed price rows, checks both inequalities defining the integer triangular inverse whenever it is used, and enforces consecutive coverage. The direct range uses seven columns and the span correction. The bridge range uses five columns and the unrestricted correction. The code compiles temporary sources with undefined-behavior checks and leaves the archived programs untouched.
+
+~~~text
+direct passed 180 groups and 524166 intervals
+bridge passed 169 groups and 63413 intervals
+~~~
+
+For the formal checks use the staged build and check_part6.py described above. The added roots are FiniteStock, FiniteFormula, FiniteCuts, FiniteResidue, FiniteCaps, FiniteData, FinitePrices, FiniteIntervals and FiniteLow. Rebuild FiniteAssembly after its dependencies and before FiniteLow. The order of the roots in the workflow does not prescribe dependency order. The price checks use decide +kernel. The external arithmetic comparison does not supply a theorem to Lean.
+
+### Local milestone audit on 2026-12-20
+
+Base commit f77795e05b47e8a3451ccea7f801702a71b22c5e, with local changes on codex/part6-high-omitter. No push or new CI run. The nine new Lean modules and revised FiniteAssembly compiled with synchronous elaboration, one thread and warnings treated as errors. The staged milestone audit covers 366 distinct declarations across five groups. It retains the earlier 291, checks 53 stock, price and interval declarations, checks ten additions and the revised finite_pitch, then checks twelve selection and summation declarations. The combined check_part6.py query is configured for the workflow.
+
+~~~text
+'Erdos272.Nonstarred.Cutoff820.AllOrders.ordinary_union_stock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.AllOrders.Fees.table_price' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.Cutoff820.AllOrders.finite_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+~~~
+
+This is an incremental local audit. Main.lean remains absent, so the full endpoint test cannot pass. No clean endpoint run or 820 result is claimed.
