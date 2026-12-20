@@ -90,6 +90,7 @@ jobs:
           git rev-parse HEAD > verification-logs/commit.txt
           bash run.sh > verification-logs/all-orders.txt
           diff -u replay.txt verification-logs/all-orders.txt
+          python3 -B ../reference_boxes.py | tee verification-logs/reference-boxes.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -122,7 +123,7 @@ jobs:
           export AUDIT_BUILD="$(mktemp -d "$RUNNER_TEMP/820.XXXXXX")"
           export AUDIT_ROOTS='Nonstarred.Cutoff820.Replacement Nonstarred.Cutoff820.FixedGap Nonstarred.Cutoff820.Arithmetic Nonstarred.Cutoff820.Coverage Nonstarred.Cutoff820.JointCharges Nonstarred.OneSidedAssemblyLean.CenterAnchor'
           export AUDIT_JOBS=2
-          for m in RankReduction Compensate CutFamily FamilyPitch FewScalar SlotCounts PitchData FirstColumn HighOmitter DenseChecks DenseResidual OddContact OddBudget EvenStock PositiveWings EnclosureArea DensePrice DenseGeometry DriftData Drift MiddleData ColumnTail ColumnData ColumnScan Pitch83 OmitterStock StockArea; do
+          for m in RankReduction Compensate CutFamily FamilyPitch FewScalar SlotCounts PitchData FirstColumn HighOmitter DenseChecks DenseResidual OddContact OddBudget EvenStock PositiveWings EnclosureArea DensePrice DenseGeometry DriftData Drift MiddleData ColumnTail ColumnData ColumnScan Pitch83 OmitterStock StockArea PivotStock AlignedStock StockLengths AreaScale ScaleCosts ScaleBoxes RootedStock StockSeries MiddlePrice MiddleStock FirstEstimate MiddleWindow CastCosts ReferenceStock ReferenceWindow BoxTerms BoxCover; do
             AUDIT_ROOTS+=" Nonstarred.Cutoff820.AllOrders.$m"
           done
           if [[ -f Nonstarred/Cutoff820/Main.lean ]]; then

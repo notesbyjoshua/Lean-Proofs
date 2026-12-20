@@ -2,17 +2,21 @@
 
 ## Part 6 branch results
 
-[DenseGeometry](Cutoff820/AllOrders/DenseGeometry.lean) proves **dense_three_eighths**. If an admissible family at n ≥ 820 violates the upper bound and has more than N = n−1 short rows, its strict thresholds and center can be chosen with
+[MiddlePrice](Cutoff820/AllOrders/MiddlePrice.lean) proves **dense_seven_twenty_fifths**. If an admissible family at n ≥ 820 violates the upper bound and has more than N = n−1 short rows, its strict thresholds and center can be chosen with
 
-    17 N < 200 s     and     8 s < 3 N.
+    17 N < 200 s     and     25 s < 7 N.
 
-The same witnesses retain both price tests and the earlier common-pair thresholds. There is no additional hypothesis on s². [DenseResidual](Cutoff820/AllOrders/DenseResidual.lean) closes the lower end including n = 841. [HighOmitter](Cutoff820/AllOrders/HighOmitter.lean) excludes s > 0.502 N. The new step-two count and wing estimate exclude the entire closed interval from 3N/8 to 0.502 N.
+The same witnesses retain both price tests and the earlier common-pair thresholds. There is no additional hypothesis on s². [DenseResidual](Cutoff820/AllOrders/DenseResidual.lean) closes the lower end including n = 841. [HighOmitter](Cutoff820/AllOrders/HighOmitter.lean) excludes s > 0.502 N. The step-two count and wing estimate exclude the closed interval from 3N/8 to 0.502 N. The two-step and three-step counts with four pitch options exclude the rest down to and including 7N/25.
 
 [DensePrice](Cutoff820/AllOrders/DensePrice.lean) and DenseGeometry also establish the second estimate with the first verified pitch price, retaining the actual noninterval progression count. [OddContact](Cutoff820/AllOrders/OddContact.lean), [OddBudget](Cutoff820/AllOrders/OddBudget.lean) and [EvenStock](Cutoff820/AllOrders/EvenStock.lean) justify the parity improvement. [EnclosureArea](Cutoff820/AllOrders/EnclosureArea.lean) and [PositiveWings](Cutoff820/AllOrders/PositiveWings.lean) prove both geometric bounds for the positive enclosure set.
 
 **All nine pitch prices are proved.** [Pitch83](Cutoff820/AllOrders/Pitch83.lean) proves the eight remaining usable-slot estimates, for every admissible family with the indicated pivot. [OmitterStock](Cutoff820/AllOrders/OmitterStock.lean) proves the fixed-step count. [StockArea](Cutoff820/AllOrders/StockArea.lean) bounds the number of length-constrained endpoint pairs with the one-eighth correction.
 
-**Open.** The formal cutoff remains 1,220,000. The remaining dense range needs the sharper progression stock estimates, first comparison and certified uniform boxes. The few-short-row and small-omitter arguments, including the scaled range, are unfinished. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
+**Dense comparison.** [FirstEstimate](Cutoff820/AllOrders/FirstEstimate.lean) proves the joint count for genuine rows including the rooted series. [MiddleStock](Cutoff820/AllOrders/MiddleStock.lean) proves the second estimate with the nonunit stock, enclosure and parity corrections. [MiddleWindow](Cutoff820/AllOrders/MiddleWindow.lean) reduces every dense counterexample to the simultaneous scalar inequalities MiddlePossible. [ReferenceWindow](Cutoff820/AllOrders/ReferenceWindow.lean) proves **dense_reference** at the single scale 819 using continuous lengths. [BoxCover](Cutoff820/AllOrders/BoxCover.lean) proves the conditional implication from closed-box certificates to the full dense bound.
+
+**Arithmetic only.** The fixed-step replay passes 2,414 boxes without an odd omitter and 380 with one. The concrete Lean proof of reference_coverage remains open. See [the audit](Cutoff820/AllOrders/AUDIT.md) for the exact next target.
+
+**Open.** The formal cutoff remains 1,220,000. The remaining dense range needs a certified uniform contradiction from those inequalities. The few-short-row and small-omitter arguments, including the scaled range, are unfinished. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
 
 ## All-orders computer-assisted argument
 

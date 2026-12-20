@@ -828,3 +828,17 @@ Two rows using the same x and direction for z cannot be distinct. The shorter do
 **Proved locally.** Primitive.slots83, slots78, slots75, slots72, slots67, slots65, slots58 and slots50 in [Pitch83](Cutoff820/AllOrders/Pitch83.lean) each printed only propext, Classical.choice and Quot.sound. Heights through 164 use a proved pivot skipping rule. Heights 165 through 449 use the original certified coprime table and a quadratic comparison. A sharper inclusion-exclusion error bound covers 450 through 1599. The earlier tail proof applies thereafter. The numerical staircase totals agree with pitch.cpp.
 
 **Additional proved inputs.** fixed_stock uses intersection to recover the common starting residue at any fixed pitch. two_three_stock bounds the noninterval omitter count when 25s ≥ 7N. length_area converts a length-constrained rectangle to the eightfold area inequality. Applying these estimates to all the necessary families and reaching the endpoint remains open.
+
+## December 19, 2026 — Dense reduction at scale 819
+
+**Verified build.** The pitch-column commit 6c6e9a1481e8bfe88ea30aa4b3d98d4a60d2ec64 passed both arithmetic jobs and the clean module and milestone checks in [run 50592821428](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50592821428). The endpoint check rejected the missing Main module as expected. The overall gate failed.
+
+**Proved locally.** dense_seven_twenty_fifths reduces the dense interval to 17N < 200s and 25s < 7N. first_estimate includes the rooted series and the extra stock after residue competition. second_estimate retains the nonunit stock and the parity and enclosure corrections. dense_middle_obstruction uses both estimates for one oriented tuple. normalize_middle and dense_reference turn this into a necessary condition involving only real parameters at scale 819. The proof sums through step 11 in both parity cases, including all rounding costs. The real area and pivot product estimates in ScaleBoxes justify using the feasible point nearest the midpoint of each interval.
+
+**Disproved intermediate.** The upper endpoint of the length interval cannot bound the isolated squared wing correction. At left distance zero it decreases from 749² to 748² when s increases from 70 to 71. The proof of enclosure_box retains the term −2(819−s)² and bounds the two together. Both first_box and second_box now pass.
+
+**Conditional.** certified_sound checks the implication for any tree built from two closed children, the infeasibility test or either valid scalar test. dense_upper_of_coverage still needs the pair of concrete trees. No branch is closed by the output of a Python program.
+
+**Arithmetic only.** An initial fixed-step experiment used the manuscript's extra unit and found 2,422 and 380 successful boxes. The final [generator](Cutoff820/AllOrders/reference_boxes.py) uses the proved firstExcess, giving 2,414 and 380 respectively, with no discarded regions. The maximum depths are 45 and 15. Details and margins are in [REPLAY](Cutoff820/AllOrders/REPLAY.md).
+
+**Open.** Prove reference_coverage in ReferenceCertificates.lean as specified in [AUDIT](Cutoff820/AllOrders/AUDIT.md). After the dense branch, handle the few-short-row and small-omitter ranges, including the scaled range, then prove upper_820_window and rerun the endpoint audit. The unconditional Lean cutoff remains 1,220,000.

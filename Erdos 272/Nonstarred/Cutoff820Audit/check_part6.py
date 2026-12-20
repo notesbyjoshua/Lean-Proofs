@@ -19,15 +19,24 @@ NAMES = (
     "Primitive.slots83", "Primitive.slots78", "Primitive.slots75", "Primitive.slots72",
     "Primitive.slots67", "Primitive.slots65", "Primitive.slots58", "Primitive.slots50",
     "fixed_stock", "two_three_stock", "length_area",
+    "price_menu", "geometric_menu", "pivot_missing", "oriented_ratio",
+    "ratio_exclusion", "dense_seven_twenty_fifths", "shared_rectangle",
+    "balanced_rectangle", "center_residue", "aligned_rectangle",
+    "real_balanced_stock", "real_aligned_stock", "rooted_real", "root_series",
+    "spaced_sum", "second_estimate", "joint_step", "joint_sum", "first_estimate",
+    "stock_antitone", "stock_scale", "scale_enclosure", "scale_first", "scale_second",
+    "pitch_limit", "stock_box", "product_clamp", "joint_product_mono",
+    "simultaneous_estimates", "dense_middle_obstruction",
+    "enclosure_cast", "first_positive", "second_positive", "Reference.scale_sums",
+    "normalize_middle", "dense_reference", "Reference.enclosure_box",
+    "Reference.stock_boxes", "Reference.first_box", "Reference.second_box",
+    "Reference.certified_sound", "Reference.dense_upper_of_coverage",
 )
 
 
 def main():
     check_axioms(
-        "import Nonstarred.Cutoff820.AllOrders.DenseGeometry\n"
-        "import Nonstarred.Cutoff820.AllOrders.Pitch83\n"
-        "import Nonstarred.Cutoff820.AllOrders.OmitterStock\n"
-        "import Nonstarred.Cutoff820.AllOrders.StockArea\n",
+        "import Nonstarred.Cutoff820.AllOrders.BoxCover\n",
         tuple(ROOT + name for name in NAMES),
     )
 

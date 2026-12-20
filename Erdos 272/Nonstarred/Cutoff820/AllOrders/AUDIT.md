@@ -230,4 +230,44 @@ For either range put u equal to the coefficient of r(b−r), x = a+1+lu r/100 an
 | 27 | 58 | 142,451,413 | 150 |
 | 34 | 50 | 133,560,466 | 140 |
 
-The remaining intermediate comparison concerns the counts entering the stock sum and the uniform comparisons across ratios. The pitch bounds have no remaining prefix or price hypotheses.
+The pitch bounds have no remaining prefix or price hypotheses.
+
+## Simultaneous dense estimates
+
+[MiddlePrice](MiddlePrice.lean) narrows the necessary dense range to
+\(17N<200s,\ 25s<7N\), with \(N=n-1\). Both inequalities are strict. The upper exclusion uses the two-step and three-step omitter counts, the pivot displacement and the price menu. The estimate applies when there are more than N short rows. It does not discharge the complementary branch.
+
+For a pivot at c+Z put L=c−1, B=n−c and X=L(B−Z). [AlignedStock](AlignedStock.lean) handles the aligned residue, including a pivot between consecutive sites. [StockLengths](StockLengths.lean) keeps continuous lengths in the clipped area, including the one-eighth correction. The family and the pivot in [FirstEstimate](FirstEstimate.lean) and [MiddleStock](MiddleStock.lean) are the same.
+
+* At step d the rooted allowance is X/d² + N/d + 1. If a rooted progression exists, every genuine row at that step uses the centre residue. Otherwise a noncentral residue can use the balanced stock S, and the increment beyond the allowance is at most S−X/d². Take its maximum with the aligned stock A. The noncentral alternative is impossible at d=1 and also at d=2 without an odd omitter.
+* [StockSeries](StockSeries.lean) sums the allowances through ⌊N/2⌋ using the Basel sum, an upper bound for π and the harmonic bound. It obtains 329X/200 + N + 8N²/819. The geometric increment is summed only through ⌊N/(s−1)⌋. Add sN−s²/2 for rooted crooked rows and 3N for the remaining rows.
+* The second comparison uses the full nonunit stock without the subtraction of X/d². Odd parity records the existence of an actual omitter all of whose sites have odd distance from c. The compensation in this case enters with weight (100−2t)/100. The bound must hold at every price available at Z.
+* [MiddleWindow](MiddleWindow.lean) shows that a violating family produces one numerical tuple satisfying both strict inequalities. Reflection preserves short-row counts, the size of the chosen omitter and its minimality. The odd flag is evaluated on the oriented family.
+
+[AreaScale](AreaScale.lean) proves monotonicity in the length threshold and the scaling direction for the one-eighth correction. [ScaleCosts](ScaleCosts.lean) proves the separate excess comparisons under scaling by 0 ≤ q ≤ 1, assuming the stock comparison. In the first, the linear term after subtracting N(N+1)/2 is 7N/2. In the second, the linear terms include 3N−L, which is nonnegative. [ScaleBoxes](ScaleBoxes.lean) bounds a rectangle or product at the feasible point nearest the midpoint. It also accounts for the negative product terms when substituting a larger X in the first estimate. The omitter step range ends at most at 11.
+
+[CastCosts](CastCosts.lean) proves enclosure_cast, first_positive and second_positive. The natural differences in loss4 can be cast because the two shorter truncated lengths sum to at most the longer one. [ReferenceStock](ReferenceStock.lean) bounds both sums by extending them to step 11 using nonnegative terms. [ReferenceWindow](ReferenceWindow.lean) proves dense_reference. A dense counterexample at any order n ≥ 820 would give real parameters L, Z, s with
+
+    L ≥ 0, Z ≥ 0, L+Z ≤ 819, 17·819 ≤ 200s, 25s ≤ 7·819
+
+satisfying ReferencePossible. The scale is 819/(n−1). Neither the omitter length nor the two distances are rounded. All columns available at the scaled displacement are valid on the original board.
+
+### The wing term has to be combined with its quadratic charge
+
+An attempted proof bounding the whole enclosure correction at the upper length endpoint in isolation was invalid. For example at L = 0 and Z = 409.5 the wing bound (819−s)² decreases from 749² to 748² as s increases from 70 to 71. [BoxTerms](BoxTerms.lean) proves the required inequality for the combined quantity
+
+    enclosureCost(819,L,Z,s) − 2(819−s)² ≤ upperQ(B) − 2(819−b)².
+
+Here b is the upper length endpoint. For the area alternative use the lower length endpoint. For the wing alternative put w = max(819−b−l,0) and δ = b−s. The actual wing length is at most w+δ, where w ≤ 819−b. Its possible squared increase is absorbed by the quadratic difference. This justifies the combined test as implemented in the manuscript.
+
+[BoxCover](BoxCover.lean) defines Certified using the two scalar tests, infeasibility, and closed cuts along each axis. The theorem certified_sound proves that any such tree excludes ReferencePossible throughout the box. The result dense_upper_of_coverage remains conditional on both trees.
+
+### Next unproved declaration
+
+In a proposed ReferenceCertificates.lean importing BoxCover, in namespace Erdos272.Nonstarred.Cutoff820.AllOrders.Reference, the next target is
+
+~~~lean
+theorem reference_coverage : ∀ odd : Bool, Certified odd rootBox
+~~~
+
+The [exact arithmetic replay](reference_boxes.py) uses the fixed eleven steps and the first estimate without the manuscript’s extra unit. It gives 2,414 successful closed boxes for false and 380 for true, with no infeasibility discards. The respective maximum excesses divided by 819² are −70133774821/900280174510080000 and −14216539/290734080000. The generator can emit each split and selected test. Lean still has to check those concrete tests and combine the children to prove reference_coverage. This would close the dense branch by dense_upper_of_coverage. The few-short-row and small-omitter cases still require independent proofs.
