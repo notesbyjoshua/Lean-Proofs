@@ -6,6 +6,18 @@
 
 [Commit a5e395d](https://github.com/notesbyjoshua/Lean-Proofs/commit/a5e395deda1029a7d20dc0afd38afd649930cf98) passed the [clean GitHub Actions run](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50700963354). The audit found exactly `propext`, `Classical.choice` and `Quot.sound` for the final theorem. See the [replay record](Cutoff820/AllOrders/REPLAY.md) and [source generation instructions](Cutoff820/AllOrders/Normalized/README.md#full-direct-and-wide-proof-inputs). This theorem leaves the universal claim below 820 outside its scope.
 
+## Below 820
+
+**Written result with scalar checks.** The [758 cutoff argument](Below820/LowerCutoff.md) covers every order from 758 through 819 without an intersection cap. Together with the theorem above it gives the proposed mathematical cutoff **$n\ge758$**. The [rational checks](Below820/check_758.py) and [integer comparisons](Below820/short_758.cpp) passed. These additions have not been formalized. The remaining target in this approach is a uniform proof for $13\le n\le757$.
+
+**Repeated progressions.** The [extension and avoider argument](Below820/Extensions.md) excludes two covered intervals spanning the board with overlap at least $n-3$ for all $n\ge13$. It also gives a direct transfer through the nearest site of a one-sided avoider, an exterior-site count for comparable steps and a size bound on the number of disjoint remainders. A 21-site example shows why large multiplicity alone need not persist at maximal extensions.
+
+The [cardinality argument and scalar checks](Below820/Separation.md) exclude **all counterexamples with pairwise intersections of size at most eight for $n\ge139$**, using the existing theorem for the tail. In that bounded-intersection regime a triple or smaller member suffices from 57 and the pair-free forced common-endpoint branch is excluded from 47. The computation also forces repeated containment of one nine-term AP in any counterexample. For $700\le n\le819$ there must be at least 116 disjoint groups of 40 members each, with a shared nine-term AP inside each group. Different groups can use the same AP. The proof and the [integer checker](Below820/check_separation.py) are outside Lean.
+
+The [written reduction](Below820/Progressions.md) gives a necessary condition for **every** violation of the pair-shadow inequality $|F|\le |P(F)|+1$, with or without two-point members. Either a member contains two distinct eight-term APs each shared with another member, or a covered seven-term AP realizes at least three of its four maximal proper AP subsets as exact traces. In particular the pair-shadow bound holds in the absence of a covered seven-term AP, on arbitrary finite integer sets. The new proof uses a doubling argument for maximal APs and supplies more precise alternatives in the two branches.
+
+The [thirteen-point example](Below820/Progressions.md#why-full-row-rank-cannot-settle-case-4) rules out a general proof by full pair-incidence row rank even with no covered eight-term AP and an empty transversal graph. These structural reductions have not been formalized.
+
 ## Proof components
 
 **Lean proves the exact value for every n ≥ 14,400.** [ScaledWindow](Cutoff820/AllOrders/ScaledWindow.lean) proves **Erdos272.Nonstarred.exact_cutoff_14400** with conclusion ExactValue n (n.choose 2 + 1). It combines lowerBound with upper_scaled_window. The upper bound uses the scaled argument without any upper limit on n. The earlier exact_refined_tail at 1,220,000 remains intact.
@@ -161,7 +173,7 @@ At a fixed $n$ it suffices to test families of exactly $\binom n2+2$ distinct no
 8. At each centre $c$, writing $k$ for its transversal degree and $m$ for the number of those edges absent as family members, the number of avoiders is at least $\binom n2+2-(k-m)-\binom{n-1-m}{2}-\lfloor\min(c-1,n-c)/2\rfloor$. In the empty graph, this is at least $n+1$ at each endpoint. [Rooted count](DisjointTransversals.md#a-cutoff-for-stars-with-many-missing-edges)
 9. In the empty graph, either some intersection has at least eight points, or there are distinct members $A,B,C$ with both $|A\cap B|\ge6$ and $|A\cap C|\ge6$. An endpoint in a common progression of length $k+1$ has at least $n+1+B(k)$ avoiders, where $B(k)$ is the [totient sum](EndpointAnchors/Proof.md#an-endpoint-bound-from-a-long-progression). At most one member has size $n-1$.
 
-These conditions apply to remaining cases in $13\le n<1{,}220{,}000$. In the empty-graph branch with intersections capped at seven, the stronger induced-path theorem requires a member with two long neighbours that intersect in at most five points. The existing certificates $t(13)=82$ and $t(14)=95$ concern the unrestricted maximum. The corresponding targets for the nonstarred maximum are $79$ and $92$.
+These conditions apply to remaining cases in $13\le n<820$. In the empty-graph branch with intersections capped at seven, the stronger induced-path theorem requires a member with two long neighbours that intersect in at most five points. The existing certificates $t(13)=82$ and $t(14)=95$ concern the unrestricted maximum. The corresponding targets for the nonstarred maximum are $79$ and $92$.
 
 ## Conditional and conjectural
 
