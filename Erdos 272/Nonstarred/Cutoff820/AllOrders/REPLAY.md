@@ -1,5 +1,22 @@
 # All-orders verification record
 
+## Accepted 820 endpoint
+
+[Commit a5e395deda1029a7d20dc0afd38afd649930cf98](https://github.com/notesbyjoshua/Lean-Proofs/commit/a5e395deda1029a7d20dc0afd38afd649930cf98) passed [run 50700963354](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50700963354). All four jobs passed. The [companion run](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50700963329) also passed. The researcher can reproduce the full run from this commit with the repository's verify-nonstarred-820.yml workflow. The [generation step](Normalized/README.md#full-direct-and-wide-proof-inputs) is necessary on a fresh checkout.
+
+The kernel job built 492 local modules including all 78 generated modules, then ran 625 milestone queries. Its endpoint gate checks the uniform existence and upper bound statements over the original predicate and specializes the result at 820, 999 and 1000. The separate regression checks instantiate 821, 841, 1349, 1350, 14399, 14400, 1219999 and 1220000. The endpoint gate, admissibility definition and pinned dependencies were unchanged.
+
+The [kernel job log](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50700963354/job/156449490930) contains the following output. The archived [kernel artifact](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50700963354/artifacts/17400677177) also contains generated source hashes, the module closure, the endpoint checks and the milestone and regression logs.
+
+~~~text
+'Erdos272.Nonstarred.upper_820_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos272.Nonstarred.exact_cutoff_820' depends on axioms: [propext, Classical.choice, Quot.sound]
+~~~
+
+## Earlier verification records
+
+The following notes are chronological. Earlier references to an absent Main module or an open endpoint predate the accepted run.
+
 The archive is retained as [all820](all820). SHA-256 digests of the inputs and output follow.
 
 | Item | SHA-256 |

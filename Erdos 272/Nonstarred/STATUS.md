@@ -1,6 +1,12 @@
 # Erdős 272 research status
 
-## Current 820 reduction
+## Verified cutoff at 820
+
+**Lean proves $t_{\mathrm{ns}}(n)=\binom n2+1$ for every integer $n\ge820$.** [Main.lean](Cutoff820/Main.lean) gives the unconditional theorem `Erdos272.Nonstarred.exact_cutoff_820`. Its only hypothesis is the lower bound on the order. It proves both the existence of a family of the stated size and an upper bound for every admissible family.
+
+[Commit a5e395d](https://github.com/notesbyjoshua/Lean-Proofs/commit/a5e395deda1029a7d20dc0afd38afd649930cf98) passed the [clean GitHub Actions run](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50700963354). The audit found exactly `propext`, `Classical.choice` and `Quot.sound` for the final theorem. See the [replay record](Cutoff820/AllOrders/REPLAY.md) and [source generation instructions](Cutoff820/AllOrders/Normalized/README.md#full-direct-and-wide-proof-inputs). This theorem leaves the universal claim below 820 outside its scope.
+
+## Proof components
 
 **Lean proves the exact value for every n ≥ 14,400.** [ScaledWindow](Cutoff820/AllOrders/ScaledWindow.lean) proves **Erdos272.Nonstarred.exact_cutoff_14400** with conclusion ExactValue n (n.choose 2 + 1). It combines lowerBound with upper_scaled_window. The upper bound uses the scaled argument without any upper limit on n. The earlier exact_refined_tail at 1,220,000 remains intact.
 
@@ -8,7 +14,7 @@
 
 **The dense and large-omitter branches are closed in Lean for every n ≥ 820.** [LargeCase](Cutoff820/AllOrders/LargeCase.lean) proves **large_upper**, including equality at 729n = 400s². Here c belongs to the core at s−1 and a shortest row omitting c has size s. [NonunitArm](Cutoff820/AllOrders/NonunitArm.lean) supplies the stock bound for steps ≥2, including triples. [FewCover](Cutoff820/AllOrders/FewCover.lean) verifies all 1,206 boxes for the joint interval comparison.
 
-**Only small omitters remain.** The theorem **small_only** forces 400s² < 729n, 7 ≤ r ≤ s, no pair, at most one triple, both core thresholds, the omitting row and both original price tests in a single witness. The two tests alone do not certify the arithmetic programs. The only remaining orders for this task are 820 through 14,399.
+**Reduction to small omitters.** The theorem **small_only** forces 400s² < 729n, 7 ≤ r ≤ s, no pair, at most one triple, both core thresholds, the omitting row and both original price tests in a single witness. The two tests alone do not certify the arithmetic programs. The finite argument covers 820 through 14,399.
 
 **The active calculation uses 982 integer price intervals.** [FiberData](Cutoff820/AllOrders/FiberData.lean) checks the two trees in the Lean kernel. The 514 nodes have verified subdivisions, masks, ordinary stock and first-contact tests. [FiberCorrection](Cutoff820/AllOrders/FiberCorrection.lean) proves the full-prime-power correction on arbitrary retained boards. [FiberFamily](Cutoff820/AllOrders/FiberFamily.lean) proves the actual family bounds for the two exceptions, stock differences, sharper line rounding, contact growth and the column inputs. [FiberBudget](Cutoff820/AllOrders/FiberBudget.lean) proves soundness of the order-by-order checker given valid tables.
 
@@ -22,9 +28,7 @@
 
 **Conditional reduction.** [RowAssembly](Cutoff820/AllOrders/RowAssembly.lean) proves **wideHeaders** and **exact_of_remaining**. The latter proves the exact value for every n ≥ 820 given **DirectRest** and **WideRest**. The proof handles all 14 intervals using just the first column in stage zero. [RowOne](Cutoff820/AllOrders/RowOne.lean) also proves positivity of the fees used at every level for sizes 7 through 162.
 
-**Candidate under review.** [Main](Cutoff820/Main.lean) depends on generated proofs of DirectRows and WideRows. See the [source generation instructions](Cutoff820/AllOrders/Normalized/README.md#full-direct-and-wide-proof-inputs) and [GitHub replay](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50694613287). The existence of the candidate file does not establish the cutoff.
-
-**Still open.** Prove **DirectRest** and **WideRest**, covering 478 direct and 490 wide intervals. These require higher contact weights, selected pitch bounds and the integer comparisons across each entire order range. The older 983-record format remains a regression. [Audit details](Cutoff820/AllOrders/AUDIT.md) and [reproduction instructions](Cutoff820/AllOrders/Normalized/README.md) distinguish the two formats.
+**Row proofs complete.** The generated theorems `Batch.directRowsDone` and `Batch.wideRowsDone` prove DirectRows and WideRows. They combine the 14 first-only intervals with the remaining 478 direct and 490 wide intervals. [RowFast](Cutoff820/AllOrders/RowFast.lean) verifies the faster contact formula. [RowComplete](Cutoff820/AllOrders/RowComplete.lean) checks the weights, all selected pitch bounds, both stages where applicable, and the match to the original tree. The two row proofs and wideHeaders discharge all three premises of upper_of_numbers.
 
 [SmallWindow](Cutoff820/AllOrders/SmallWindow.lean) proves **small_obstruction**. [FirstWeight](Cutoff820/AllOrders/FirstWeight.lean) gives the full first-contact bound W₁ and a lower bound on the crooked count. Every row A of a violation must satisfy 81n < 1000(s + (|A|−1)(r−1)). Triple rows are excluded from n = 2500 on. From n = 14400 on, n < 16(r−1)², excluding the scaled indices below 30.
 
@@ -34,13 +38,13 @@
 
 [BridgeStock](Cutoff820/AllOrders/BridgeStock.lean) proves the per-length count at a shared pivot, the short-row stock depending on the anchor gap, and the two nonunit stock bounds in finite-sum form.
 
-**Arithmetic checked separately.** [minimum_replay.py](Cutoff820/AllOrders/minimum_replay.py) covers 820–999 in 501,529 intervals with the span correction and no divisor-ideal search. For 1,000–14,399 the original bridge comparison can use the proved unrestricted pair estimate. The arithmetic does not yet have a Lean coverage proof.
+**Arithmetic checked separately.** [minimum_replay.py](Cutoff820/AllOrders/minimum_replay.py) covers 820–999 in 501,529 intervals with the span correction and no divisor-ideal search. For 1,000–14,399 the original bridge comparison can use the proved unrestricted pair estimate. This separate replay is independent of the checked 982-interval argument.
 
 **New finite results.** [FiniteStock](Cutoff820/AllOrders/FiniteStock.lean) proves **ordinary_union_stock** and the shorter-length bound. [FiniteFormula](Cutoff820/AllOrders/FiniteFormula.lean) and [FiniteResidue](Cutoff820/AllOrders/FiniteResidue.lean) verify the closed formula, union threshold and per-line exterior count. [FiniteCuts](Cutoff820/AllOrders/FiniteCuts.lean) and [FiniteCaps](Cutoff820/AllOrders/FiniteCaps.lean) prove the ordinary cut bound for nonfar owners and a separate one-boundary estimate for far cores. [FinitePrices](Cutoff820/AllOrders/FinitePrices.lean) proves **Fees.table_price** for all 156 rows and seven columns using a kernel calculation below size 200 and an analytic bound above it. [FiniteIntervals](Cutoff820/AllOrders/FiniteIntervals.lean) verifies the price updates, the interval coverage implication, and label multiplicity on selected residue lines.
 
 **The finite low-deficit estimate is now proved in Lean.** [FiniteAssembly](Cutoff820/AllOrders/FiniteAssembly.lean) proves the common point, per-line packing, and the three simultaneous bounds on selected residues. [FiniteLow](Cutoff820/AllOrders/FiniteLow.lean) proves **finite_low**, including the split at a heavy residue and the sum over actual pitches. It requires the lower bound on long ordinary rows and explicit predecessor checks for the proposed union sizes. The triangular cut test is internal.
 
-**Arithmetic evidence.** [short_cut_replay.py](Cutoff820/AllOrders/short_cut_replay.py) uses both minimum-row alternatives. With the one-boundary estimate it passes 524,166 intervals for 820–999 and 63,413 intervals for 1,000–14,399. These calculations still require proofs of their inputs and coverage in Lean. [AUDIT](Cutoff820/AllOrders/AUDIT.md#next-lean-target) records the next target.
+**Arithmetic evidence.** [short_cut_replay.py](Cutoff820/AllOrders/short_cut_replay.py) uses both minimum-row alternatives. With the one-boundary estimate it passes 524,166 intervals for 820–999 and 63,413 intervals for 1,000–14,399. The endpoint uses the newer [982-interval proof](Cutoff820/AllOrders/AUDIT.md).
 
 ## Part 6 branch results
 
@@ -58,11 +62,11 @@ The same witnesses retain both price tests and the earlier common-pair threshold
 
 **Dense branch closed in Lean.** [ReferenceCertificates](Cutoff820/AllOrders/ReferenceCertificates.lean) proves reference_coverage and dense_upper. Every admissible family with more than n−1 short rows satisfies the required upper bound for every n ≥ 820. The kernel checks all 2,414 boxes without an odd omitter and 380 with one.
 
-**Open.** Small omitters at 820–14,399 remain to be excluded. There is no upper_820_window or accepted exact_cutoff_820 endpoint.
+**Closed.** The row certificates exclude small omitters at 820–14,399. The endpoint and both halves of the result passed the unchanged audit.
 
 ## All-orders computer-assisted argument
 
-The [new manuscript](Cutoff820/AllOrders/all820/README.md) gives a computer-assisted argument for the nonstarred equality at every n ≥ 820. The [source and proof audit](Cutoff820/AllOrders/AUDIT.md) found no remaining mathematical gap using the cited lemmas. Two toolchains reproduced the supplied arithmetic byte for byte. This is a mathematical assessment, with the full Lean verification still open. [Replay and scope](Cutoff820/AllOrders/REPLAY.md)
+The [new manuscript](Cutoff820/AllOrders/all820/README.md) gives a computer-assisted argument for the nonstarred equality at every n ≥ 820. The [source and proof audit](Cutoff820/AllOrders/AUDIT.md) found no remaining mathematical gap using the cited lemmas. Two toolchains reproduced the supplied arithmetic byte for byte. The formal proof uses the subsequent integer-price refinement. [Replay and scope](Cutoff820/AllOrders/REPLAY.md)
 
 Lean now also verifies [the short-row exclusion](Cutoff820/LargeOmitter/Dense.lean), [simultaneous collapse under a size bound](Cutoff820/LargeOmitter/Collapse.lean), [residue restrictions](Cutoff820/LargeOmitter/Residues.lean), [interval coding](Cutoff820/LargeOmitter/Intervals.lean), [cut loss and inversion](Cutoff820/AllOrders/Cuts.lean) and [the telescoping estimate](Cutoff820/AllOrders/Clipped.lean). See the [separate large-omitter notes](Cutoff820/LargeOmitter/README.md).
 
@@ -78,9 +82,9 @@ Lean proves [Jain’s fixed-progression bound](Cutoff820/AllOrders/Jain.lean) fo
 
 [PrimitiveBound](Cutoff820/AllOrders/PrimitiveBound.lean) now proves the primitive-pair sieve uniformly in both arm lengths and the crossing index. [Completion](Cutoff820/AllOrders/Completion.lean) bounds the cost of omitted slots. [SievePitch](Cutoff820/AllOrders/SievePitch.lean) combines it with the large-height estimate in [PitchSum](Cutoff820/AllOrders/PitchSum.lean). [GridSupply](Cutoff820/AllOrders/GridSupply.lean) and [SafePacking](Cutoff820/AllOrders/SafePacking.lean) count usable pairs outside positive enclosures.
 
-[FamilyPitch](Cutoff820/AllOrders/FamilyPitch.lean) verifies the summed pitch inequality from admissibility, a common pivot on or right of the root, an applicable column and finite numerical certificate hypotheses. It derives the arm bounds, controls the actual rooted AP family and uses the factor n−1. The other eight pitch comparisons and weighted prefix certificates, the remaining clique and occupied-triple estimates, clipped pair corrections, parity savings and complete branch assembly remain open in Lean. The full 820 cutoff remains unverified in Lean.
+[FamilyPitch](Cutoff820/AllOrders/FamilyPitch.lean) verifies the summed pitch inequality from admissibility, a common pivot on or right of the root, an applicable column and finite numerical certificate hypotheses. It derives the arm bounds, controls the actual rooted AP family and uses the factor n−1. The later pitch comparisons and branch assembly are recorded above.
 
-## Kernel-checked cutoff
+## Earlier kernel-checked cutoff at 1,220,000
 
 Lean proves $t_{\mathrm{ns}}(n)=\binom n2+1$ for every $n\ge1{,}220{,}000$. The theorem exact_refined_tail uses the actual Admissible predicate and assumes only the bound on $n$. The geometric band sum (22), short-family bound (25), and uniform comparisons produce the center required by the checked mixed-family and near-star arguments. [Final declaration](OneSidedAssemblyLean/CenterAnchor.lean) · [Center audit](OneSidedAssemblyLean/CENTER_AUDIT.md) · [Replay](OneSidedAssemblyLean/README.md)
 
@@ -100,7 +104,7 @@ In this earlier Lean route at 820 the first unresolved general singleton \(H_3\)
 For arbitrary anchor gap \(m\) on retained board \(U\), the crooked count is at most \(|U|-2+2D(m)\), where \(D(m)\) counts chains \(d\mid g\mid m\) and \(D(m)^2\le140m\). [Chain proof](Cutoff820/DivisorBudget/FixedPair.lean) · [Singleton theorem](Cutoff820/DivisorBudget/Singleton.lean) · [Derivation](ResearchLog.md#divisor-chains-and-arbitrary-gaps-at-820)
 
 
-The repaired finite arithmetic covers every order from 820 through 999 under the proposed bounds. The repair uses the larger first-contact size cap and splits failed board groups. Lean checks the threshold and embedding lemmas, selected fixed-pair cases, the combination of joint charges, and the scalar tail comparison. The cutoff remains conditional on the arbitrary-board pair bound, first-contact weights, concentrated and transversal exclusions, and other upstream estimates. [Audit ledger](Cutoff820Audit/AUDIT_820.md) · [Reproduction](Cutoff820Audit/REPRODUCE.md)
+The repaired finite arithmetic covers every order from 820 through 999 under the proposed bounds. The repair uses the larger first-contact size cap and splits failed board groups. Lean checks the threshold and embedding lemmas, selected fixed-pair cases, the combination of joint charges, and the scalar tail comparison. That earlier route was conditional on the arbitrary-board pair bound, first-contact weights, concentrated and transversal exclusions, and other upstream estimates. [Audit ledger](Cutoff820Audit/AUDIT_820.md) · [Reproduction](Cutoff820Audit/REPRODUCE.md)
 
 Lean proves the exact fixed-pair bound $|U|-2$ on arbitrary retained boards when the gap is a prime power, including gaps of one. Rows may extend beyond the anchors. For general gaps the current fixed-pair estimate still includes non-hitting exceptional slots. Ordered capped-deletion weights now charge an exceptional pair at rate $j-1$ if it already hits the contact witness and at rate $j$ otherwise. The concentration work checks the quadratic loss outside two enclosure wings, and the common class in the two-point bound has no exception allowance when the transversal gap is a prime power. The full exclusions and the sharper arithmetic exception estimate used by the 820 certificate remain open. [Fixed-pair proof](Cutoff820/FixedGap.lean) · [Contact packing](Cutoff820/ContactPacking.lean) · [Exclusion budgets](Cutoff820/ExclusionBudgets.lean)
 

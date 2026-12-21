@@ -91,7 +91,7 @@ Rows are numbered from zero with the direct rows first. Row 1 uses the rooted st
 
 ## Full direct and wide proof inputs
 
-The proposed endpoint imports Generated.Direct and Generated.Wide. To
+The verified endpoint imports Generated.Direct and Generated.Wide. To
 materialize the input modules from a clean checkout, run from AllOrders
 
 ```bash
