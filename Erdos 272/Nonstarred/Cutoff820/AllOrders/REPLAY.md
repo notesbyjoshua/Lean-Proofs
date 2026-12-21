@@ -298,3 +298,13 @@ All thirty new proof modules compiled with warnings treated as errors. The 485-q
  Classical.choice,
  Quot.sound]
 ~~~
+
+### Row certificate replay
+
+The staged local audit reached 596 declarations through RowPackets. It included the wide budget checks and the first-column and four selected pitch certificates. Local compilation of RowCache and RowTwo was interrupted. Their GitHub replay is [9c347c7](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50693744269).
+
+The [full candidate at d12cd3c](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50694613287) adds RowFast and RowComplete. Before replaying the closure, materialize the generated source as described in [Normalized/README](Normalized/README.md#full-direct-and-wide-proof-inputs). The generated files are ignored by Git. The kernel job regenerates them at the tested commit, includes Main in its roots and records the hashes in generated.sha256. The same check_endpoint.py still requires the uniform lower and upper bounds and audits the final axiom dependencies. Its regression script tests eight boundary orders.
+
+The direct and wide inputs have 26,907 and 248,545 scalar visits respectively, in addition to 4,103 visits already covered by RowOne. These counts describe the inputs. Successful generation alone cannot establish the mathematical statements.
+
+The 9c347c7 runner printed the four successful RowCache queries before receiving a shutdown signal. The d12cd3c job also checked those queries, then reported two failures in RowFast. The next version uses the precomputed divisor data for the two small contact caches as well, keeping the same mathematical excess equalities. Its proof must be checked again.

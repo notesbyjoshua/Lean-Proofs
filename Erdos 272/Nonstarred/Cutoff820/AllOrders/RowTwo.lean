@@ -15,15 +15,17 @@ def Solved (q : Box) (i : Interval) :=
 def fullTest (q : Box) (i : Interval) (t : Table) :=
   every (fun n => compareGoal q i t n (exactBudget n q.a)) q.l (q.N+1-q.l)
 
-theorem second {q : Box} {i : Interval} {w c u v : ℕ}
+theorem second {f : ℕ → ℕ} {q : Box} {i : Interval} {w c u v : ℕ}
     (hb : 820 ≤ q.l ∧ q.l ≤ q.N ∧ q.N ≤ 14399 ∧ 7 ≤ q.a ∧ q.a ≤ 34)
     (hi : i.stage = 0 ∧ i.j = 2) (he : q.A-1 = q.B → u = v)
-    (hw : firstWeight q + (q.B*u + excessAt q.N 2 u (q.N-1)) +
-      (q.A-1)*((q.A-1)*v + excessAt q.N 2 v (q.N-1)) ≤ w)
+    (hf : every (Contact.agrees q.N 2 f) 1 (q.N-1))
+    (hw : firstWeight q + (q.B*u + fastSum q.N f u (q.N-1)) +
+      (q.A-1)*((q.A-1)*v + fastSum q.N f v (q.N-1)) ≤ w)
     (hl : NumericLow q i (twoTable q w c) 0 1)
     (ht : fullTest q i (twoTable q w c)) : Solved q i := by
   obtain ⟨h₁,h₂,h₃,h₄,h₅⟩ := hb
-  rw [excess_eq (by omega : 1 ≤ q.N),excess_eq (by omega : 1 ≤ q.N)] at hw
+  rw [← fast_eq hf u,← fast_eq hf v,excess_eq (by omega : 1 ≤ q.N),
+    excess_eq (by omega : 1 ≤ q.N)] at hw
   have hW : WeightOK q (twoTable q w c) 2 :=
     weight_ok h₃ (by decide) (by decide) he hw
   have hF : WeightOK q (twoTable q w c) 1 := by simp [WeightOK,twoTable]
@@ -50,17 +52,15 @@ set_option maxRecDepth 16384
 theorem direct_second :
     Solved ⟨820,909,9,11,9,25⟩ ⟨191411204,203460917,0,2,794,1⟩ := by
   refine second (w := 102182) (c := 82778) (u := 6) (v := 9)
-    (by decide) (by decide) (by decide) ?_ (Pitch.low5_0_1 rfl) ?_
-  · rw [fast_eq (N := 909) v909_2_ok,fast_eq (N := 909) v909_2_ok]
-    decide +kernel
+    (by decide) (by decide) (by decide) v909_2_ok ?_ (Pitch.low5_0_1 rfl) ?_
+  · decide +kernel
   decide +kernel
 
 theorem wide_second :
     Solved ⟨1000,1062,8,10,8,43⟩ ⟨217710243,231344080,0,2,990,1⟩ := by
   refine second (w := 123360) (c := 93548) (u := 6) (v := 10)
-    (by decide) (by decide) (by decide) ?_ (Pitch.low486_0_1 rfl) ?_
-  · rw [fast_eq (N := 1062) v1062_2_ok,fast_eq (N := 1062) v1062_2_ok]
-    decide +kernel
+    (by decide) (by decide) (by decide) v1062_2_ok ?_ (Pitch.low486_0_1 rfl) ?_
+  · decide +kernel
   decide +kernel
 
 /-- A checked row can be reused wherever the same box and interval occur. -/
@@ -90,7 +90,7 @@ theorem exact_of_unlisted
     (hd : ∀ g ∈ direct, g.tree.all (Unlisted extraRows))
     (hw : ∀ g ∈ wide, g.tree.all (Unlisted extraRows))
     (n : ℕ) (hn : 820 ≤ n) : ExactValue n (n.choose 2 + 1) := by
-  apply exact_of_remaining _ _ n hn
+  refine exact_of_remaining ?_ ?_ n hn
   · exact fun g hg => Cover.combine (hd g hg) (hd g hg) fun _ h _ => include_rows h
   exact fun g hg => Cover.combine (hw g hg) (hw g hg) fun _ h _ => include_rows h
 

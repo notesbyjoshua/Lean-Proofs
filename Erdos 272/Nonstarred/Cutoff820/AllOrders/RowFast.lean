@@ -78,7 +78,7 @@ def cost (v : Option ℕ) (j m : ℕ) (i : Info) :=
 
 theorem cost_eq {m b : ℕ} (hm : 1 ≤ m) (hb : 2 ≤ b) (hd : b ∣ m)
     (v : Option ℕ) (j : ℕ) : cost v j m (prepare b) = computeTerm v j m b := by
-  simp only [cost,prepare,rank_eq,erase_eq hm hb hd,computeTerm]
+  cases v <;> simp only [cost,prepare,rank_eq,erase_eq hm hb hd,computeTerm]
 
 def evaluate (v : Option ℕ) (j m : ℕ) : List Info → ℕ
   | [] => 0
@@ -138,7 +138,7 @@ theorem add_blocks {f : ℕ → ℕ} {N v l a b x y : ℕ}
   induction b with
   | zero => rfl
   | succ b ih =>
-    rw [← Nat.add_assoc,partialSum,partialSum f N v (l+a),ih,Nat.add_assoc l a b]
+    rw [Nat.add_succ,partialSum,partialSum,ih,Nat.add_assoc l a b]
     exact (Nat.add_assoc _ _ _)
 
 theorem excess_from {f : ℕ → ℕ} {N j top v y : ℕ} (hf : Valid (regime N) j top f)
@@ -152,7 +152,7 @@ theorem excess_from {f : ℕ → ℕ} {N j top v y : ℕ} (hf : Valid (regime N)
   | succ a ih =>
     intro ha
     simp only [excessAt,partialSum,ih (by omega),contribution,Nat.zero_add,hf _ (by omega) ha]
-    <;> rfl
+    rfl
 
 #print axioms rank_eq
 #print axioms erase_eq

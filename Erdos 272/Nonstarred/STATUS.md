@@ -22,6 +22,8 @@
 
 **Conditional reduction.** [RowAssembly](Cutoff820/AllOrders/RowAssembly.lean) proves **wideHeaders** and **exact_of_remaining**. The latter proves the exact value for every n ≥ 820 given **DirectRest** and **WideRest**. The proof handles all 14 intervals using just the first column in stage zero. [RowOne](Cutoff820/AllOrders/RowOne.lean) also proves positivity of the fees used at every level for sizes 7 through 162.
 
+**Candidate under review.** [Main](Cutoff820/Main.lean) depends on generated proofs of DirectRows and WideRows. See the [source generation instructions](Cutoff820/AllOrders/Normalized/README.md#full-direct-and-wide-proof-inputs) and [GitHub replay](https://github.com/notesbyjoshua/Lean-Proofs/actions/runs/50694613287). The existence of the candidate file does not establish the cutoff.
+
 **Still open.** Prove **DirectRest** and **WideRest**, covering 478 direct and 490 wide intervals. These require higher contact weights, selected pitch bounds and the integer comparisons across each entire order range. The older 983-record format remains a regression. [Audit details](Cutoff820/AllOrders/AUDIT.md) and [reproduction instructions](Cutoff820/AllOrders/Normalized/README.md) distinguish the two formats.
 
 [SmallWindow](Cutoff820/AllOrders/SmallWindow.lean) proves **small_obstruction**. [FirstWeight](Cutoff820/AllOrders/FirstWeight.lean) gives the full first-contact bound W₁ and a lower bound on the crooked count. Every row A of a violation must satisfy 81n < 1000(s + (|A|−1)(r−1)). Triple rows are excluded from n = 2500 on. From n = 14400 on, n < 16(r−1)², excluding the scaled indices below 30.
